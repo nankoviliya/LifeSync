@@ -8,8 +8,84 @@ import { SettingsSection } from '@/features/settings/components/SettingsSection'
 import { SettingsSubNav } from '@/features/settings/components/SettingsSubNav';
 import { useAppTranslations } from '@/hooks/useAppTranslations';
 
+interface SwitchSetting {
+  titleKey: string;
+  title: string;
+  descriptionKey: string;
+  description: string;
+  ariaLabelKey: string;
+  ariaLabel: string;
+  first?: boolean;
+}
+
+const appearanceSwitches: SwitchSetting[] = [
+  {
+    titleKey: 'settings-reduce-motion-title',
+    title: 'Reduce motion',
+    descriptionKey: 'settings-reduce-motion-desc',
+    description: 'Turn off non-essential animations.',
+    ariaLabelKey: 'settings-reduce-motion-aria',
+    ariaLabel: 'Reduce motion (coming soon)',
+  },
+  {
+    titleKey: 'settings-compact-title',
+    title: 'Compact mode',
+    descriptionKey: 'settings-compact-desc',
+    description: 'Tighter density across the app.',
+    ariaLabelKey: 'settings-compact-mode-aria',
+    ariaLabel: 'Compact mode (coming soon)',
+  },
+];
+
+const notificationSwitches: SwitchSetting[] = [
+  {
+    first: true,
+    titleKey: 'settings-digest-title',
+    title: 'Weekly digest',
+    descriptionKey: 'settings-digest-desc',
+    description: 'Every Sunday evening, your week in review.',
+    ariaLabelKey: 'settings-weekly-digest-aria',
+    ariaLabel: 'Weekly digest (coming soon)',
+  },
+  {
+    titleKey: 'settings-budget-alerts-title',
+    title: 'Budget alerts',
+    descriptionKey: 'settings-budget-alerts-desc',
+    description: "Ping when you're close to a limit.",
+    ariaLabelKey: 'settings-budget-alerts-aria',
+    ariaLabel: 'Budget alerts (coming soon)',
+  },
+  {
+    titleKey: 'settings-product-updates-title',
+    title: 'Product updates',
+    descriptionKey: 'settings-product-updates-desc',
+    description: 'Occasional emails when we ship something new.',
+    ariaLabelKey: 'settings-product-updates-aria',
+    ariaLabel: 'Product updates (coming soon)',
+  },
+];
+
 export const Settings = () => {
   const { translate } = useAppTranslations();
+
+  const renderSwitchRow = (setting: SwitchSetting) => (
+    <SettingsRow
+      key={setting.titleKey}
+      first={setting.first}
+      title={translate(setting.titleKey, { defaultValue: setting.title })}
+      description={translate(setting.descriptionKey, {
+        defaultValue: setting.description,
+      })}
+      control={
+        <Switch
+          disabled
+          aria-label={translate(setting.ariaLabelKey, {
+            defaultValue: setting.ariaLabel,
+          })}
+        />
+      }
+    />
+  );
 
   const navItems = [
     {
@@ -80,38 +156,7 @@ export const Settings = () => {
               })}
               control={<AppearanceThemeControl />}
             />
-            <SettingsRow
-              title={translate('settings-reduce-motion-title', {
-                defaultValue: 'Reduce motion',
-              })}
-              description={translate('settings-reduce-motion-desc', {
-                defaultValue: 'Turn off non-essential animations.',
-              })}
-              control={
-                <Switch
-                  disabled
-                  aria-label={translate('settings-reduce-motion-aria', {
-                    defaultValue: 'Reduce motion (coming soon)',
-                  })}
-                />
-              }
-            />
-            <SettingsRow
-              title={translate('settings-compact-title', {
-                defaultValue: 'Compact mode',
-              })}
-              description={translate('settings-compact-desc', {
-                defaultValue: 'Tighter density across the app.',
-              })}
-              control={
-                <Switch
-                  disabled
-                  aria-label={translate('settings-compact-mode-aria', {
-                    defaultValue: 'Compact mode (coming soon)',
-                  })}
-                />
-              }
-            />
+            {appearanceSwitches.map(renderSwitchRow)}
           </SettingsSection>
 
           {/* Notifications — visual only */}
@@ -124,55 +169,7 @@ export const Settings = () => {
               defaultValue: 'Pick what lands in your inbox.',
             })}
           >
-            <SettingsRow
-              first
-              title={translate('settings-digest-title', {
-                defaultValue: 'Weekly digest',
-              })}
-              description={translate('settings-digest-desc', {
-                defaultValue: 'Every Sunday evening, your week in review.',
-              })}
-              control={
-                <Switch
-                  disabled
-                  aria-label={translate('settings-weekly-digest-aria', {
-                    defaultValue: 'Weekly digest (coming soon)',
-                  })}
-                />
-              }
-            />
-            <SettingsRow
-              title={translate('settings-budget-alerts-title', {
-                defaultValue: 'Budget alerts',
-              })}
-              description={translate('settings-budget-alerts-desc', {
-                defaultValue: "Ping when you're close to a limit.",
-              })}
-              control={
-                <Switch
-                  disabled
-                  aria-label={translate('settings-budget-alerts-aria', {
-                    defaultValue: 'Budget alerts (coming soon)',
-                  })}
-                />
-              }
-            />
-            <SettingsRow
-              title={translate('settings-product-updates-title', {
-                defaultValue: 'Product updates',
-              })}
-              description={translate('settings-product-updates-desc', {
-                defaultValue: 'Occasional emails when we ship something new.',
-              })}
-              control={
-                <Switch
-                  disabled
-                  aria-label={translate('settings-product-updates-aria', {
-                    defaultValue: 'Product updates (coming soon)',
-                  })}
-                />
-              }
-            />
+            {notificationSwitches.map(renderSwitchRow)}
           </SettingsSection>
 
           {/* Security — visual only */}
