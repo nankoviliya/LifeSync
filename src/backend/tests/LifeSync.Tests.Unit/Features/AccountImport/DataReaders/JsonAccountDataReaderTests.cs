@@ -76,4 +76,46 @@ public class JsonAccountDataReaderTests
         await Assert.ThrowsAsync<JsonException>(() =>
             dataReader.ReadAsync(file, CancellationToken.None));
     }
+
+    [Fact]
+    public async Task ReadAsync_WithNamedAndNumericExpenseTypes_ShouldDeserializeBoth()
+    {
+        JsonAccountDataReader dataReader = new();
+
+        string json = """
+                      {
+                        "ProfileData": {
+                          "BalanceAmount": 500.0,
+                          "BalanceCurrency": "EUR",
+                          "LanguageCode": "en"
+                        },
+                        "ExpenseTransactions": [
+                          {
+                            "Amount": 25.5,
+                            "Currency": "EUR",
+                            "Date": "2026-01-10T12:00:00",
+                            "Description": "Named enum expense",
+                            "ExpenseType": "Needs"
+                          },
+                          {
+                            "Amount": 12.0,
+                            "Currency": "EUR",
+                            "Date": "2026-01-11T12:00:00Z",
+                            "Description": "Numeric enum expense",
+                            "ExpenseType": 1
+                          }
+                        ],
+                        "IncomeTransactions": []
+                      }
+                      """;
+
+        IFormFile file = ImportData.CreateSubstituteFormFile("compat.json", json);
+
+        ImportAccountData? result = await dataReader.ReadAsync(file, CancellationToken.None);
+
+        result.Should().NotBeNull();
+        result!.ExpenseTransactions.Should().HaveCount(2);
+        result.ExpenseTransactions[0].ExpenseType.Should().Be(LifeSync.API.Models.Expenses.ExpenseType.Needs);
+        result.ExpenseTransactions[1].ExpenseType.Should().Be(LifeSync.API.Models.Expenses.ExpenseType.Wants);
+    }
 }

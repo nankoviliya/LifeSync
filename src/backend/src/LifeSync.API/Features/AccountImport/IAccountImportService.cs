@@ -92,9 +92,20 @@ public class AccountImportService : BaseService, IAccountImportService
             return MessageResult.Failure($"Language with code: {languageCode} not found");
         }
 
+        bool hasExistingTransactions =
+            await _databaseContext.ExpenseTransactions.AnyAsync(e => e.UserId == userId.Value, ct) ||
+            await _databaseContext.IncomeTransactions.AnyAsync(i => i.UserId == userId.Value, ct);
+        if (hasExistingTransactions)
+        {
+            _logger.LogWarning("Import rejected because user {UserId} already has transactions", userId);
+            return MessageResult.Failure("Account already contains transactions. Import into an empty account to avoid duplicate transactions.");
+        }
+
         await using IDbContextTransaction? tx = await _databaseContext.Database.BeginTransactionAsync(ct);
         try
         {
+            user.UpdateCurrencyPreference(data.ProfileData.BalanceCurrency.ToRequiredString(), 1m);
+
             user.UpdateBalance(
                 new Money(data.ProfileData.BalanceAmount.ToRequiredStruct(),
                     data.ProfileData.BalanceCurrency.ToRequiredString())
@@ -102,26 +113,26 @@ public class AccountImportService : BaseService, IAccountImportService
 
             user.UpdateLanguage(language.Id.ToRequiredStruct());
 
-            IEnumerable<ExpenseTransaction> incomeTransactions = data.ExpenseTransactions.Select(e =>
+            IEnumerable<ExpenseTransaction> expenseTransactions = data.ExpenseTransactions.Select(e =>
                 ExpenseTransaction.From(
                     new Money(e.Amount, e.Currency).ToRequiredReference(),
-                    e.Date.ToRequiredStruct(),
+                    NormalizeToUtc(e.Date).ToRequiredStruct(),
                     e.Description.ToRequiredString(),
                     e.ExpenseType,
                     userId)
             ).ToList();
 
-            IEnumerable<IncomeTransaction> expenseTransactions = data.IncomeTransactions.Select(i =>
+            IEnumerable<IncomeTransaction> incomeTransactions = data.IncomeTransactions.Select(i =>
                 IncomeTransaction.From(
                     new Money(i.Amount, i.Currency).ToRequiredReference(),
-                    i.Date.ToRequiredStruct(),
+                    NormalizeToUtc(i.Date).ToRequiredStruct(),
                     i.Description.ToRequiredString(),
                     userId)
             ).ToList();
 
             _databaseContext.Update(user);
-            await _databaseContext.AddRangeAsync(incomeTransactions, ct);
             await _databaseContext.AddRangeAsync(expenseTransactions, ct);
+            await _databaseContext.AddRangeAsync(incomeTransactions, ct);
 
             await _databaseContext.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
