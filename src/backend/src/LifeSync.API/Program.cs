@@ -21,8 +21,12 @@ builder.Services.AddJsonOptions();
 
 builder.Services.AddDefaultAWSOptions(builder.Configuration.GetAWSOptions());
 
-// If env is not development, we use AWS Secrets Manager to get the secrets
-if (!builder.Environment.IsDevelopment())
+if (builder.Environment.IsEnvironment("SelfHosted"))
+{
+    builder.Configuration.AddKeyPerFile("/run/secrets", optional: false);
+    builder.Services.AddHealthChecks();
+}
+else if (!builder.Environment.IsDevelopment())
 {
     builder.Services.AddAWSService<IAmazonSecretsManager>();
 }
@@ -92,7 +96,14 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowFrontend");
 
-app.UseHttpsRedirection();
+if (app.Environment.IsEnvironment("SelfHosted"))
+{
+    app.MapHealthChecks("/health");
+}
+else
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseRateLimiter();
 

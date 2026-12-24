@@ -85,9 +85,10 @@ public static class ServiceCollectionExtensions
 
         public IServiceCollection AddApplicationSecrets(IWebHostEnvironment environment)
         {
-            if (environment.IsDevelopment())
+            if (environment.IsDevelopment() || environment.IsEnvironment("SelfHosted"))
             {
-                services.AddScoped<ISecretsProvider, LocalSecretsProvider>();
+                services.AddScoped<LocalSecretsProvider>();
+                services.AddScoped<ISecretsProvider>(sp => sp.GetRequiredService<LocalSecretsProvider>());
             }
             else
             {

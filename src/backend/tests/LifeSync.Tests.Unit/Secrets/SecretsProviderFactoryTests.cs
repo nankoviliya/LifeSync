@@ -44,6 +44,7 @@ public class SecretsProviderFactoryTests
     }
 
     [Theory]
+    [InlineData("SelfHosted", typeof(LocalSecretsProvider))]
     [InlineData("Development", typeof(LocalSecretsProvider))]
     [InlineData("Production", typeof(CloudSecretsProvider))]
     public void CreateSecretsProvider_ShouldReturnExpectedProvider(string environmentName, Type expectedType)

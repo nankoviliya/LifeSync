@@ -17,7 +17,7 @@ public class SecretsProviderFactory : ISecretsProviderFactory
 
     public ISecretsProvider CreateSecretsProvider()
     {
-        if (environment.IsDevelopment())
+        if (environment.IsDevelopment() || environment.IsEnvironment("SelfHosted"))
         {
             return serviceProvider.GetRequiredService<LocalSecretsProvider>();
         }
