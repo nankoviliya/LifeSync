@@ -1,14 +1,124 @@
 # LifeSync
 
+## Run LifeSync with Docker (Portable Self-Hosting)
+
+Use this route to run the React frontend, .NET API and PostgreSQL 17 together with
+no local database installation, no AWS account and no committed secrets.
+
+**Prerequisites:**
+- Docker Engine / Docker Desktop (Linux containers) with Docker Compose v2.20+
+- Python 3.8+ (for one-time secret generation)
+- Internet access on first build to pull base images and packages
+
+The Dockerfiles use official multi-architecture base images (`postgres:17`,
+`mcr.microsoft.com/dotnet/*:10.0`, `node:22-alpine`, `nginx:alpine`) and build
+natively for both **ARM64** (e.g. Raspberry Pi 5) and **x86-64**.
+
+### 1. First start
+
+From the repository root (on Windows PowerShell replace `python3` with `py -3`):
+
+```sh
+python3 hosting/init.py
+docker compose -f compose.host.yaml config -q
+docker compose -f compose.host.yaml up -d --build --wait --wait-timeout 180
+docker compose -f compose.host.yaml ps
+```
+
+Open **http://localhost:8088** in your browser. Use `localhost` so the browser
+treats it as a secure context for HttpOnly auth cookies.
+
+- Only the web container is bound to host loopback (`127.0.0.1:8088`).
+- Nginx proxies `/api/` and `/health` to the API container and serves the React SPA.
+- PostgreSQL has no host port and stores data in a persistent named Docker volume.
+- The API runs with `ASPNETCORE_ENVIRONMENT=SelfHosted`, loads mounted secrets from
+  `/run/secrets`, logs to container stdout and applies EF Core migrations on startup.
+- Containers use `restart: unless-stopped` so they recover after host reboots while
+  respecting manual `stop` commands. Do not expose this plain-HTTP setup directly
+  to external networks without a TLS reverse proxy or private tunnel.
+
+### 2. Stop, resume and update
+
+Stop without removing data:
+
+```sh
+docker compose -f compose.host.yaml stop
+```
+
+Resume without rebuilding:
+
+```sh
+docker compose -f compose.host.yaml up -d --no-build --wait --wait-timeout 180
+```
+
+Rebuild after pulling source changes (back up PostgreSQL first):
+
+```sh
+docker compose -f compose.host.yaml up -d --build --wait --wait-timeout 180
+```
+
+The named PostgreSQL volume persists across container replacements. Never delete
+the volume to troubleshoot startup. To run a second isolated instance on the same
+machine, give it a distinct Compose project name (`-p`), a different `LIFESYNC_PORT`
+and its own initialized `hosting/secrets` directory.
+
+### 3. Configuration and troubleshooting
+
+No `.env` file is required. Optional shell overrides:
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `LIFESYNC_PORT` | `8088` | Loopback port on `127.0.0.1` |
+| `LIFESYNC_DATABASE` | `lifesync` | Set before first database initialization |
+| `LIFESYNC_USER` | `lifesync` | Set before first database initialization |
+| `LIFESYNC_ISSUER` | `lifesync-host` | JWT issuer |
+| `LIFESYNC_AUDIENCE` | `lifesync-web` | JWT audience |
+| `LIFESYNC_TOKEN_MINUTES` | `30` | Access token lifetime |
+
+- `hosting/init.py` refuses to overwrite existing files in `hosting/secrets/`.
+  Keep `hosting/secrets/` private, outside Git and backed up securely — new
+  credentials will not unlock an existing PostgreSQL volume.
+- To diagnose startup issues locally:
+  ```sh
+  docker compose -f compose.host.yaml ps -a
+  docker compose -f compose.host.yaml logs --tail 50 web api database
+  ```
+- A `200 OK` (`Healthy`) response from `http://localhost:8088/health` confirms
+  both Nginx and the API are up.
+
+### 4. Migrating an account via JSON export/import
+
+LifeSync supports migrating data between installations (for example from a
+Windows SQL Server instance to a Raspberry Pi PostgreSQL instance) using the
+built-in JSON account export and import:
+
+1. **Keep the source installation and database intact.** Treat exported JSON
+   files as private financial data and store them outside Git repositories.
+2. **Test with synthetic data first** before exporting real personal records.
+3. Export your account JSON from the source installation (`GET /api/accountExport?Format=Json`
+   or via the Profile page).
+4. Register and sign in to a **new, empty destination account** and import the
+   JSON file once (`POST /api/accountImport` or via the Profile page).
+   - The importer resolves languages by `LanguageCode`, accepts both named
+     (`"Needs"`, `"Wants"`, `"Savings"`) and numeric `ExpenseType` values, and
+     normalizes SQL Server `DateTimeKind.Unspecified` timestamps to UTC for
+     PostgreSQL.
+   - Importing into an account that already has transactions is rejected to
+     prevent duplicate transactions on accidental retries.
+   - Account identity, login credentials and original transaction GUIDs do not
+     transfer.
+5. Export again from the destination account and verify balance, currency,
+   language, transaction counts, amounts, dates, descriptions and expense types
+   match before retiring the old installation.
+
+---
+
 ## Table of Contents
 
 - [Project Overview](#project-overview)
 - [Features](#features)
 - [Technologies Used](#technologies-used)
-- [Setup and Installation](#setup-and-installation)
-- [Running the Application](#running-the-application)
-  - [With Docker](#with-docker)
-  - [Locally](#locally)
+- [Native Development Setup](#native-development-setup)
 - [Quick Start with LifeSync StartupScripts](#quick-start-with-lifesync-startupscripts)
 
 ## Project Overview
@@ -17,175 +127,55 @@ LifeSync aims to provide a unified platform for managing personal tasks on a dai
 
 1. **LifeSync.API**: The backend API developed using .NET, responsible for handling business logic and data management.
 2. **LifeSync.Client**: The frontend application built with React and TypeScript, offering an intuitive user interface for interacting with the API.
-3. **LifeSync.Tests.Unit**: Unit tests written in .NET xUnit to ensure code reliability and maintainability.
+3. **LifeSync.Tests.Unit** & **LifeSync.Tests.Integration**: Unit and integration test suites written in .NET xUnit.
 
 ## Features
 
 - **Personal Finance Management**: Track income and expenses.
-- **User Profile**: Track and manage personal balance and other info.
-- **User Authentication**: Secure login and user management.
+- **User Profile**: Track and manage personal balance, language and account export/import.
+- **User Authentication**: Secure login, refresh tokens and user management.
 
 ## Technologies Used
 
-### Backend
-- .NET 10
-- ASP.NET Core
-- Entity Framework Core
+- **Backend**: .NET 10, ASP.NET Core, FastEndpoints, Entity Framework Core
+- **Frontend**: React, TypeScript, Vite, Tailwind CSS, shadcn/ui
+- **Testing**: xUnit, FluentAssertions, NSubstitute, Testcontainers.PostgreSql
+- **Database**: PostgreSQL 17
 
-### Frontend
-- React
-- TypeScript
+## Native Development Setup
 
-### Testing
-- xUnit
+If you prefer running services natively without `compose.host.yaml`:
 
-### Database
-- SQL Server
+### 1. PostgreSQL
 
-## Setup and Installation
+Install PostgreSQL 17 (default port `5432`) or start the dev Compose stack with
+`docker compose up -d --wait`.
 
-Follow these steps to set up your development environment for LifeSync.
+### 2. Local Secrets for ASP.NET Core
 
-### 1. Install and Configure MSSQL Developer Edition
+```bash
+cd src/backend/src/LifeSync.API
+dotnet user-secrets init
+dotnet user-secrets set "AppSecrets:JWT:SecretKey" "YOUR_SECRET_KEY"
+dotnet user-secrets set "AppSecrets:Database:Username" "postgres"
+dotnet user-secrets set "AppSecrets:Database:Password" "YOUR_DB_PASSWORD"
+```
 
-1. **Download & Install:**
-   - Download [MSSQL Developer Edition](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) and run the installer. Follow the prompts in the installation wizard.
+### 3. Migrations and Running
 
-2. **Configure the Server:**
-   - Launch SQL Server Management Studio (SSMS) and connect to your server instance (typically `localhost` on port `1433`).
-   - *(Optional)* Adjust the authentication mode (Windows or Mixed Mode) as needed.
+```bash
+# Backend API
+cd src/backend/src/LifeSync.API
+dotnet ef database update
+dotnet run
 
-3. **Verify the Connection:**
-   - Ensure the server is running and you can connect to it.
-
----
-
-### 2. Configure Local Secrets for ASP.NET Core
-
-To securely store sensitive information (e.g., JWT secret, database credentials), use ASP.NET Core’s user secrets.
-
-1. **Initialize User Secrets:**
-   - Open a terminal in your ASP.NET Core project folder (the folder containing your `.csproj` file) and run:
-     ```bash
-     dotnet user-secrets init
-     ```
-
-2. **Add Your Local Secrets:**
-   - Create or update your local secrets with the following JSON (replace placeholder values with your actual credentials):
-     ```json
-     {
-       "AppSecrets": {
-         "JWT": {
-           "SecretKey": "INSERT_YOUR_SECRET",
-           "Issuer": "LifeSyncApp",
-           "Audience": "LifeSyncAppUsers",
-           "ExpiryMinutes": 60
-         },
-         "Database": {
-           "Username": "INSERT_YOUR_USERNAME",
-           "Password": "INSERT_YOUR_PASSWORD",
-           "Engine": "",
-           "Host": "localhost",
-           "Port": 1433,
-           "DbInstanceIdentifier": "LifeSync"
-         }
-       }
-     }
-     ```
-   - Alternatively, set individual secrets via the command line:
-     ```bash
-     dotnet user-secrets set "AppSecrets:JWT:SecretKey" "YOUR_SECRET_KEY"
-     dotnet user-secrets set "AppSecrets:Database:Username" "YOUR_DB_USERNAME"
-     dotnet user-secrets set "AppSecrets:Database:Password" "YOUR_DB_PASSWORD"
-     ```
-   **Important:** User secrets are stored locally (typically under your user profile) and are not committed to source control.
-
-   For more details, refer to [Microsoft's documentation on Secret Manager](https://docs.microsoft.com/en-us/aspnet/core/security/app-secrets).
-
----
-
-### 3. Apply Entity Framework Core Migrations
-
-1. **Update the Connection String:**
-   - Ensure your ASP.NET Core configuration (in *appsettings.json* or via user secrets) correctly points to your `LifeSync` MSSQL database.
-
-2. **Run Migrations:**
-   - Open a terminal in your project’s solution directory and run:
-     ```bash
-     dotnet ef database update
-     ```
-   - This command applies all pending EF Core migrations to the `LifeSync` database.
-
-   For further information, see the [EF Core Migrations documentation](https://docs.microsoft.com/en-us/ef/core/managing-schemas/migrations/).
-
----
-
-## Running the Application
-
-You can run the whole stack with Docker (no local MSSQL or secrets setup required), or run each project manually.
-
-### With Docker
-
-This is the fastest way to get everything running. It builds and starts the API, both frontends, and SQL Server in containers.
-
-**Prerequisites:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine + Compose) installed and running.
-
-**Steps:**
-
-1. From the repository root, start all services:
-   ```bash
-   docker compose up -d --wait
-   ```
-   The first run builds the images and applies the database setup; subsequent runs reuse them.
-
-2. Once the containers are healthy, access the apps:
-   - API: `http://localhost:7200`
-   - React frontend: `http://localhost:4200`
-   - Angular frontend: `http://localhost:4300`
-   - SQL Server: `localhost:1433`
-
-3. To stop the stack (keeps the database volume):
-   ```bash
-   docker compose down
-   ```
-
-> Configuration is read from the `.env` file in the repository root. No additional setup is needed for local development.
-
-### Locally
-
-#### 1. Run the Backend API
-
-1. **Start the API:**
-   - Navigate to your ASP.NET Core backend project folder.
-   - Run:
-     ```bash
-     dotnet run
-     ```
-   - Your backend server will start (by default, it listens on a port such as `http://localhost:5000` or as configured in your project).
-
-2. **Verify the API:**
-   - Open your browser and navigate to the API’s URL (e.g., `http://localhost:5000`) to confirm that it is running properly.
-
----
-
-#### 2. Run the React Frontend
-
-1. **Install Dependencies:**
-   - Navigate to your React project folder.
-   - Run:
-     ```bash
-     npm install
-     ```
-
-2. **Start the Frontend:**
-   - Once the dependencies are installed, run:
-     ```bash
-     npm start
-     ```
-   - The frontend should start automatically (typically on port 3000 or 4200). If it doesn’t open automatically, navigate to the URL provided in the terminal.
-
----
+# React frontend
+cd src/frontend/life-sync-react-client
+npm ci
+npm run dev
+```
 
 ## Quick Start with LifeSync StartupScripts
 
-Instead of running the backend API and React frontend manually, you can simply use the provided LifeSync shortcut located in the `LifeSync.StartupScripts` folder. This shortcut automates the process of launching both the backend and frontend with one click.
+On Windows, you can use the helper scripts in `LifeSync.StartupScripts` to
+launch the native backend and frontend together.

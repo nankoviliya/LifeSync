@@ -1,0 +1,8 @@
+*
+!src/
+**/bin
+**/obj
+**/.env*
+**/secrets
+**/*.pfx
+**/*.key

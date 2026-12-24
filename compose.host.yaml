@@ -1,0 +1,62 @@
+name: lifesync-host
+services:
+  database:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${LIFESYNC_DATABASE:-lifesync}
+      POSTGRES_USER: ${LIFESYNC_USER:-lifesync}
+      POSTGRES_PASSWORD_FILE: /run/secrets/DB_PASSWD
+    secrets: [DB_PASSWD]
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    restart: unless-stopped
+    build:
+      context: src/backend
+      dockerfile: Dockerfile.host
+    depends_on:
+      database:
+        condition: service_healthy
+    secrets: [DB_PASSWD, JWT_SECRET_KEY]
+    environment:
+      ASPNETCORE_ENVIRONMENT: SelfHosted
+      ASPNETCORE_HTTP_PORTS: "8080"
+      DOCKER: "true"
+      DB_HOST: database
+      DB_PORT: "5432"
+      DB_USER: ${LIFESYNC_USER:-lifesync}
+      DB_NAME: ${LIFESYNC_DATABASE:-lifesync}
+      JWT_ISSUER: ${LIFESYNC_ISSUER:-lifesync-host}
+      JWT_AUDIENCE: ${LIFESYNC_AUDIENCE:-lifesync-web}
+      JWT_EXPIRY_MINUTES: ${LIFESYNC_TOKEN_MINUTES:-30}
+
+  web:
+    restart: unless-stopped
+    build:
+      context: src/frontend/life-sync-react-client
+      dockerfile: Dockerfile.host
+    depends_on:
+      api:
+        condition: service_started
+        restart: true
+    ports: ["127.0.0.1:${LIFESYNC_PORT:-8088}:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+
+secrets:
+  DB_PASSWD:
+    file: ./hosting/secrets/DB_PASSWD
+  JWT_SECRET_KEY:
+    file: ./hosting/secrets/JWT_SECRET_KEY
+volumes:
+  data:

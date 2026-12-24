@@ -1,0 +1,11 @@
+*
+!package.json
+!package-lock.json
+!src/
+!public/
+!index.html
+!tsconfig.json
+!vite-env.d.ts
+!vite.config.ts
+!docker/nginx/host.conf
+**/.env*
