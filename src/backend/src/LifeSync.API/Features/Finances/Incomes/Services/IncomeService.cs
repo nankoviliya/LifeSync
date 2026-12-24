@@ -52,7 +52,7 @@ public class IncomeService : BaseService, IIncomeService
 
             IncomeTransaction transactionData = IncomeTransaction.From(
                 incomeAmount.ToRequiredReference(),
-                request.Date.ToRequiredStruct(),
+                NormalizeToUtc(request.Date).ToRequiredStruct(),
                 request.Description.ToRequiredString(),
                 userId);
 

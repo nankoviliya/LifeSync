@@ -120,12 +120,14 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
 
         if (filters.StartDate.HasValue)
         {
-            query = query.Where(x => x.Date >= filters.StartDate.Value);
+            DateTime startDateUtc = NormalizeToUtc(filters.StartDate.Value);
+            query = query.Where(x => x.Date >= startDateUtc);
         }
 
         if (filters.EndDate.HasValue)
         {
-            query = query.Where(x => x.Date <= filters.EndDate.Value);
+            DateTime endDateUtc = NormalizeToUtc(filters.EndDate.Value);
+            query = query.Where(x => x.Date <= endDateUtc);
         }
 
         if (filters.ExpenseTypes is not null && filters.ExpenseTypes.Count > 0)
@@ -152,12 +154,14 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
 
         if (filters.StartDate.HasValue)
         {
-            query = query.Where(x => x.Date >= filters.StartDate.Value);
+            DateTime startDateUtc = NormalizeToUtc(filters.StartDate.Value);
+            query = query.Where(x => x.Date >= startDateUtc);
         }
 
         if (filters.EndDate.HasValue)
         {
-            query = query.Where(x => x.Date <= filters.EndDate.Value);
+            DateTime endDateUtc = NormalizeToUtc(filters.EndDate.Value);
+            query = query.Where(x => x.Date <= endDateUtc);
         }
 
         query = query.AsNoTracking().OrderByDescending(x => x.Date);

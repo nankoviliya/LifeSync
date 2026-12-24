@@ -52,7 +52,7 @@ public class ExpenseService : BaseService, IExpenseService
 
             ExpenseTransaction transactionData = ExpenseTransaction.From(
                 expenseAmount.ToRequiredReference(),
-                request.Date.ToRequiredStruct(),
+                NormalizeToUtc(request.Date).ToRequiredStruct(),
                 request.Description.ToRequiredString(),
                 request.ExpenseType,
                 userId);
