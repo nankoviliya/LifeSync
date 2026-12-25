@@ -258,7 +258,7 @@ public class User : IdentityUser
     /// <summary>
     /// Gets total income for a specific period
     /// </summary>
-    public Money GetTotalIncome(DateTime startDate, DateTime endDate)
+    public Money GetTotalIncome(DateOnly startDate, DateOnly endDate)
     {
         Money total = Money.Zero(CurrencyPreference);
 
@@ -273,7 +273,7 @@ public class User : IdentityUser
     /// <summary>
     /// Gets total expenses for a specific period
     /// </summary>
-    public Money GetTotalExpenses(DateTime startDate, DateTime endDate)
+    public Money GetTotalExpenses(DateOnly startDate, DateOnly endDate)
     {
         Money total = Money.Zero(CurrencyPreference);
 
@@ -288,7 +288,7 @@ public class User : IdentityUser
     /// <summary>
     /// Gets net income (income - expenses) for a specific period
     /// </summary>
-    public Money GetNetIncome(DateTime startDate, DateTime endDate)
+    public Money GetNetIncome(DateOnly startDate, DateOnly endDate)
     {
         Money totalIncome = GetTotalIncome(startDate, endDate);
         Money totalExpenses = GetTotalExpenses(startDate, endDate);
@@ -298,7 +298,7 @@ public class User : IdentityUser
     /// <summary>
     /// Gets total expenses by type for a specific period
     /// </summary>
-    public Money GetExpensesByType(ExpenseType expenseType, DateTime startDate, DateTime endDate)
+    public Money GetExpensesByType(ExpenseType expenseType, DateOnly startDate, DateOnly endDate)
     {
         Money total = Money.Zero(CurrencyPreference);
 

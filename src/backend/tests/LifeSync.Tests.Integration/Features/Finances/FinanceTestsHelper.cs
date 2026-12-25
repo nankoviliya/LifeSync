@@ -10,14 +10,17 @@ public static class FinanceTestsHelper
 {
     public static AddIncomeRequest DefaultAddIncomeRequest = new()
     {
-        Amount = 500, Currency = "BGN", Date = DateTime.UtcNow, Description = "Salary - August 2025"
+        Amount = 500,
+        Currency = "BGN",
+        Date = DateOnly.FromDateTime(DateTime.UtcNow),
+        Description = "Salary - August 2025"
     };
 
     public static AddExpenseRequest DefaultAddExpenseRequest = new()
     {
         Amount = 500,
         Currency = "BGN",
-        Date = DateTime.UtcNow,
+        Date = DateOnly.FromDateTime(DateTime.UtcNow),
         Description = "Groceries - Store Name",
         ExpenseType = ExpenseType.Needs
     };

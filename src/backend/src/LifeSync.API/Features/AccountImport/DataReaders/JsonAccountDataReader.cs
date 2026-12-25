@@ -8,7 +8,9 @@ public class JsonAccountDataReader : IAccountDataReader
 {
     private static readonly JsonSerializerOptions CachedJsonSerializerOptions = new()
     {
-        WriteIndented = true, PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() }
+        WriteIndented = true,
+        PropertyNameCaseInsensitive = true,
+        Converters = { new JsonStringEnumConverter() }
     };
 
     public AccountImportFileFormat Format => AccountImportFileFormat.Json;
@@ -17,9 +19,14 @@ public class JsonAccountDataReader : IAccountDataReader
     {
         await using Stream stream = file.OpenReadStream();
 
-        ImportAccountData? data = await JsonSerializer.DeserializeAsync<ImportAccountData>(
-            stream, CachedJsonSerializerOptions, cancellationToken);
-
-        return data;
+        try
+        {
+            return await JsonSerializer.DeserializeAsync<ImportAccountData>(
+                stream, CachedJsonSerializerOptions, cancellationToken);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
     }
 }

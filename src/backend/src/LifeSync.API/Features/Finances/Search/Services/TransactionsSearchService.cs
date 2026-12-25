@@ -171,7 +171,7 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
             Id = x.Id.ToString(),
             Amount = x.Amount.Amount,
             Currency = x.Amount.CurrencyCode,
-            Date = x.Date.ToString("yyyy-MM-dd"),
+            Date = x.Date,
             Description = x.Description,
             ExpenseType = x.ExpenseType,
             TransactionType = TransactionType.Expense
@@ -183,7 +183,7 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
             Id = x.Id.ToString(),
             Amount = x.Amount.Amount,
             Currency = x.Amount.CurrencyCode,
-            Date = x.Date.ToString("yyyy-MM-dd"),
+            Date = x.Date,
             Description = x.Description,
             TransactionType = TransactionType.Income
         };

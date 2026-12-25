@@ -20,7 +20,7 @@ public class AddIncomeRequestValidator : AbstractValidator<AddIncomeRequest>
         RuleFor(x => x.Date)
             .NotEmpty()
             .WithMessage("Date is required.")
-            .LessThanOrEqualTo(DateTime.Now)
+            .LessThanOrEqualTo(_ => DateOnly.FromDateTime(DateTime.UtcNow))
             .WithMessage("Income date cannot be in the future.");
 
         RuleFor(x => x.Description)

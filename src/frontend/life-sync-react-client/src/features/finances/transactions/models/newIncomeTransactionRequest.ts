@@ -1,6 +1,6 @@
 export interface INewIncomeTransactionRequest {
   amount: number;
   currency: string;
-  date: Date;
+  date: string;
   description: string;
 }

@@ -24,12 +24,16 @@ public class SearchTransactionsEndpointTests : IntegrationTestsBase
 
         LoginResponse loginResponse = await LoginUserAsync(registerUserRequest.Email, registerUserRequest.Password);
 
-        await HttpClient.AddExpenseTransaction(FinanceTestsHelper.DefaultAddExpenseRequest, loginResponse.AccessToken);
-        await HttpClient.AddIncomeTransaction(FinanceTestsHelper.DefaultAddIncomeRequest, loginResponse.AccessToken);
+        await HttpClient.AddExpenseTransaction(
+            FinanceTestsHelper.DefaultAddExpenseRequest with { Date = new DateOnly(2025, 9, 1) }, loginResponse.AccessToken);
+        await HttpClient.AddIncomeTransaction(
+            FinanceTestsHelper.DefaultAddIncomeRequest with { Date = new DateOnly(2025, 9, 30) }, loginResponse.AccessToken);
+        await HttpClient.AddIncomeTransaction(
+            FinanceTestsHelper.DefaultAddIncomeRequest with { Date = new DateOnly(2025, 10, 1) }, loginResponse.AccessToken);
     }
 
     [Fact]
-    public async Task Search_ShouldReturnTargetElements_WhenFiltersAreWorkingCorrectly()
+    public async Task Search_ShouldIncludeBothBoundaries_WhenFilteringByDateRange()
     {
         RegisterRequest registerUserRequest = DefaultUserAccount.RegisterUserRequest;
 
@@ -40,6 +44,8 @@ public class SearchTransactionsEndpointTests : IntegrationTestsBase
 
         SearchTransactionsFilters filters = new()
         {
+            StartDate = new DateOnly(2025, 9, 1),
+            EndDate = new DateOnly(2025, 9, 30),
             TransactionTypes = [TransactionType.Expense, TransactionType.Income]
         };
 
@@ -53,13 +59,14 @@ public class SearchTransactionsEndpointTests : IntegrationTestsBase
             await searchTransactionsResponse.Content.ReadFromJsonAsync<SearchTransactionsResponse>(
                 new JsonSerializerOptions
                 {
-                    PropertyNameCaseInsensitive = true, Converters = { new JsonStringEnumConverter() }
+                    PropertyNameCaseInsensitive = true,
+                    Converters = { new JsonStringEnumConverter() }
                 });
 
         responseData.Should().NotBeNull();
-        responseData.TransactionsCount.Should().BeGreaterThan(0);
-        responseData.Transactions.Count.Should().BeGreaterThan(0);
-        responseData.ExpenseSummary.Should().NotBeNull();
-        responseData.IncomeSummary.Should().NotBeNull();
+        responseData.TransactionsCount.Should().Be(2);
+        responseData.Transactions.Select(t => t.Date).Should().Equal(new DateOnly(2025, 9, 30), new DateOnly(2025, 9, 1));
+        responseData.ExpenseSummary.TotalSpent.Should().Be(500);
+        responseData.IncomeSummary.TotalIncome.Should().Be(500);
     }
 }

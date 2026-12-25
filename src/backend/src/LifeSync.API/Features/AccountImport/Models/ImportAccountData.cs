@@ -30,7 +30,7 @@ public record ImportAccountExpenseTransaction
 
     public required ExpenseType ExpenseType { get; init; }
 
-    public required DateTime Date { get; init; }
+    public required DateOnly Date { get; init; }
 }
 
 public record ImportAccountIncomeTransaction
@@ -41,5 +41,5 @@ public record ImportAccountIncomeTransaction
 
     public required string Description { get; init; }
 
-    public required DateTime Date { get; init; }
+    public required DateOnly Date { get; init; }
 }

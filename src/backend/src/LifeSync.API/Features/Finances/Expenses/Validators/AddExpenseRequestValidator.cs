@@ -20,7 +20,7 @@ public class AddExpenseRequestValidator : AbstractValidator<AddExpenseRequest>
         RuleFor(x => x.Date)
             .NotEmpty()
             .WithMessage("Date is required.")
-            .LessThanOrEqualTo(DateTime.Now)
+            .LessThanOrEqualTo(_ => DateOnly.FromDateTime(DateTime.UtcNow))
             .WithMessage("Expense date cannot be in the future.");
 
         RuleFor(x => x.Description)

@@ -3,12 +3,14 @@ using LifeSync.API.Features.AccountExport;
 using LifeSync.API.Features.AccountExport.Models;
 using LifeSync.API.Features.Authentication.Login.Models;
 using LifeSync.API.Features.Authentication.Register.Models;
+using LifeSync.Tests.Integration.Features.Finances;
 using LifeSync.Tests.Integration.Infrastructure;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace LifeSync.Tests.Integration.Features.AccountExport;
 
@@ -26,6 +28,9 @@ public class AccountExportEndpointTests : IntegrationTestsBase
 
         HttpClient.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", loginResponse.AccessToken);
+
+        await HttpClient.AddExpenseTransaction(FinanceTestsHelper.DefaultAddExpenseRequest, loginResponse.AccessToken);
+        await HttpClient.AddIncomeTransaction(FinanceTestsHelper.DefaultAddIncomeRequest, loginResponse.AccessToken);
 
         HttpResponseMessage exportResponse =
             await HttpClient.GetAsync($"/api/accountExport?format={ExportAccountFileFormat.Json}");
@@ -53,15 +58,15 @@ public class AccountExportEndpointTests : IntegrationTestsBase
         exportedData.ProfileData.BalanceAmount.Should().BeGreaterThanOrEqualTo(0);
 
         // Transactions present and well-formed
-        exportedData.ExpenseTransactions.Should().NotBeNull();
-        exportedData.IncomeTransactions.Should().NotBeNull();
+        exportedData.ExpenseTransactions.Should().ContainSingle();
+        exportedData.IncomeTransactions.Should().ContainSingle();
 
         foreach (ExportAccountExpenseTransaction tx in exportedData.ExpenseTransactions)
         {
             tx.Id.Should().NotBeEmpty();
             tx.Amount.Should().BeGreaterThan(0);
             tx.Currency.Should().NotBeNullOrEmpty();
-            tx.Date.Should().BeBefore(DateTime.UtcNow);
+            tx.Date.Should().Be(FinanceTestsHelper.DefaultAddExpenseRequest.Date);
         }
 
         foreach (ExportAccountIncomeTransaction tx in exportedData.IncomeTransactions)
@@ -69,7 +74,7 @@ public class AccountExportEndpointTests : IntegrationTestsBase
             tx.Id.Should().NotBeEmpty();
             tx.Amount.Should().BeGreaterThan(0);
             tx.Currency.Should().NotBeNullOrEmpty();
-            tx.Date.Should().BeBefore(DateTime.UtcNow);
+            tx.Date.Should().Be(FinanceTestsHelper.DefaultAddIncomeRequest.Date);
         }
 
         // No sensitive data exposed
@@ -82,6 +87,9 @@ public class AccountExportEndpointTests : IntegrationTestsBase
     {
         byte[] bytes = Convert.FromBase64String(encodedData);
         string json = Encoding.UTF8.GetString(bytes);
-        return JsonSerializer.Deserialize<ExportAccountData>(json)!;
+        return JsonSerializer.Deserialize<ExportAccountData>(json, new JsonSerializerOptions
+        {
+            Converters = { new JsonStringEnumConverter() }
+        })!;
     }
 }

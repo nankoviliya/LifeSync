@@ -15,7 +15,9 @@ public static class ImportData
             ProfileData =
                 new ImportAccountProfile
                 {
-                    BalanceAmount = 1000.50m, BalanceCurrency = "BGN", LanguageCode = languageCode
+                    BalanceAmount = 1000.50m,
+                    BalanceCurrency = "BGN",
+                    LanguageCode = languageCode
                 },
             ExpenseTransactions = new List<ImportAccountExpenseTransaction>
             {
@@ -25,7 +27,7 @@ public static class ImportData
                     Currency = "BGN",
                     Description = "Test Expense",
                     ExpenseType = ExpenseType.Needs,
-                    Date = new DateTime(2025, 1, 15)
+                    Date = new DateOnly(2025, 1, 15)
                 }
             },
             IncomeTransactions = new List<ImportAccountIncomeTransaction>
@@ -35,7 +37,7 @@ public static class ImportData
                     Amount = 2000.00m,
                     Currency = "BGN",
                     Description = "Test Income",
-                    Date = new DateTime(2025, 1, 1)
+                    Date = new DateOnly(2025, 1, 1)
                 }
             }
         };

@@ -15,14 +15,10 @@ export const Finances = () => {
   const { translate } = useAppTranslations();
   const { user } = useAuth();
 
-  const { control, watch, handleReset } = useTransactionsFilters();
-  const filters = watch();
+  const { control, filters, applyFilters, handleReset } =
+    useTransactionsFilters();
   const { data, isLoading, isSuccess, isError, refetch } =
     useTransactions(filters);
-
-  const onFiltersApply = () => {
-    refetch();
-  };
 
   const hasTransactions = isSuccess && data && data.transactions.length > 0;
 
@@ -58,7 +54,7 @@ export const Finances = () => {
         <div>
           <TransactionsFilters
             control={control}
-            onFiltersApply={onFiltersApply}
+            onFiltersApply={applyFilters}
             resetFilters={handleReset}
           />
         </div>

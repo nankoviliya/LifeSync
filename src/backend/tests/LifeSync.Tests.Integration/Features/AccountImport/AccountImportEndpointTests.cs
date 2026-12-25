@@ -41,7 +41,7 @@ public class AccountImportEndpointTests : IntegrationTestsBase
                     Currency = "BGN",
                     Description = "Groceries - Store Name#1",
                     ExpenseType = ExpenseType.Needs,
-                    Date = new DateTime(2025, 11, 23, 19, 57, 18, DateTimeKind.Utc)
+                    Date = new DateOnly(2025, 11, 23)
                 }
             },
             IncomeTransactions = new List<ImportAccountIncomeTransaction>
@@ -51,7 +51,7 @@ public class AccountImportEndpointTests : IntegrationTestsBase
                     Amount = 700.0m,
                     Currency = "BGN",
                     Description = "Salary - October 2025",
-                    Date = new DateTime(2025, 11, 23, 19, 57, 18, DateTimeKind.Utc)
+                    Date = new DateOnly(2025, 11, 23)
                 }
             }
         };

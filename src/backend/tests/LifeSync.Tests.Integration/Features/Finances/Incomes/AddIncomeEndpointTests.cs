@@ -30,7 +30,10 @@ public class AddIncomeEndpointTests : IntegrationTestsBase
 
         AddIncomeRequest request = new()
         {
-            Amount = 500, Currency = "BGN", Date = DateTime.UtcNow, Description = "Salary - August 2025"
+            Amount = 500,
+            Currency = "BGN",
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
+            Description = "Salary - August 2025"
         };
 
         HttpResponseMessage addIncomeResponse =
@@ -69,7 +72,10 @@ public class AddIncomeEndpointTests : IntegrationTestsBase
 
         AddIncomeRequest request = new()
         {
-            Amount = 500, Currency = "BGN", Date = DateTime.UtcNow, Description = "Salary - August 2025"
+            Amount = 500,
+            Currency = "BGN",
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
+            Description = "Salary - August 2025"
         };
 
         HttpResponseMessage addIncomeResponse =

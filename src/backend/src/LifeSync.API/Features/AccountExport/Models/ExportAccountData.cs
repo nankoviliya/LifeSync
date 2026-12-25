@@ -42,7 +42,7 @@ public record ExportAccountExpenseTransaction
 
     public ExpenseType ExpenseType { get; init; }
 
-    public DateTime Date { get; init; }
+    public DateOnly Date { get; init; }
 }
 
 public record ExportAccountIncomeTransaction
@@ -55,5 +55,5 @@ public record ExportAccountIncomeTransaction
 
     public string Description { get; init; } = default!;
 
-    public DateTime Date { get; init; }
+    public DateOnly Date { get; init; }
 }

@@ -65,7 +65,7 @@ public class ImportAccountExpenseTransactionValidator : AbstractValidator<Import
 
         RuleFor(x => x.Date)
             .NotEmpty()
-            .LessThanOrEqualTo(DateTime.UtcNow);
+            .LessThanOrEqualTo(_ => DateOnly.FromDateTime(DateTime.UtcNow));
     }
 }
 
@@ -90,6 +90,6 @@ public class ImportAccountIncomeTransactionValidator : AbstractValidator<ImportA
 
         RuleFor(x => x.Date)
             .NotEmpty()
-            .LessThanOrEqualTo(DateTime.UtcNow);
+            .LessThanOrEqualTo(_ => DateOnly.FromDateTime(DateTime.UtcNow));
     }
 }

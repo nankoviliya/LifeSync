@@ -14,12 +14,12 @@ public class IncomeTransaction : Entity
 
     public static IncomeTransaction From(
         RequiredReference<Money> amount,
-        RequiredStruct<DateTime> date,
+        RequiredStruct<DateOnly> date,
         RequiredString description,
         RequiredString userId)
     {
         Money amountValue = amount;
-        DateTime dateValue = date;
+        DateOnly dateValue = date;
         string descriptionValue = description;
         string userIdValue = userId;
 
@@ -33,7 +33,7 @@ public class IncomeTransaction : Entity
 
     private IncomeTransaction(
         Money amount,
-        DateTime date,
+        DateOnly date,
         string description,
         string userId)
     {
@@ -45,7 +45,7 @@ public class IncomeTransaction : Entity
 
     public Money Amount { get; private set; } = default!;
 
-    public DateTime Date { get; private set; }
+    public DateOnly Date { get; private set; }
 
     public string Description { get; private set; } = default!;
 
@@ -65,7 +65,7 @@ public class IncomeTransaction : Entity
     /// <summary>
     /// Updates the transaction date
     /// </summary>
-    public void UpdateDate(RequiredStruct<DateTime> newDate)
+    public void UpdateDate(RequiredStruct<DateOnly> newDate)
     {
         ValidateDate(newDate);
         Date = newDate;
@@ -84,7 +84,7 @@ public class IncomeTransaction : Entity
     /// <summary>
     /// Checks if the income occurred within a date range
     /// </summary>
-    public bool IsWithinDateRange(DateTime startDate, DateTime endDate)
+    public bool IsWithinDateRange(DateOnly startDate, DateOnly endDate)
     {
         return Date >= startDate && Date <= endDate;
     }
@@ -139,19 +139,19 @@ public class IncomeTransaction : Entity
         }
     }
 
-    private static void ValidateDate(DateTime date)
+    private static void ValidateDate(DateOnly date)
     {
         if (date == default)
         {
             throw new ArgumentException("Date cannot be default value.", nameof(date));
         }
 
-        if (date > DateTime.UtcNow.AddDays(1))
+        if (date > DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1))
         {
             throw new ArgumentException("Income date cannot be in the future.", nameof(date));
         }
 
-        if (date < new DateTime(1900, 1, 1))
+        if (date < new DateOnly(1900, 1, 1))
         {
             throw new ArgumentException("Income date is too far in the past.", nameof(date));
         }

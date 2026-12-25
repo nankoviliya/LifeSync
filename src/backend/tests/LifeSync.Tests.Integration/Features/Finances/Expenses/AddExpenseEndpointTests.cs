@@ -32,7 +32,7 @@ public class AddExpenseEndpointTests : IntegrationTestsBase
         {
             Amount = 500,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Groceries - Store Name",
             ExpenseType = ExpenseType.Needs
         };
@@ -76,7 +76,7 @@ public class AddExpenseEndpointTests : IntegrationTestsBase
         {
             Amount = 500,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Groceries - Store Name",
             ExpenseType = ExpenseType.Needs
         };

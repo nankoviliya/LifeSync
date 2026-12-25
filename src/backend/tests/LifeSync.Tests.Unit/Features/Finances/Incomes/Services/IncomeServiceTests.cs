@@ -80,7 +80,7 @@ public class IncomeServiceTests
         {
             Amount = 1500,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Monthly salary"
         };
 
@@ -106,7 +106,7 @@ public class IncomeServiceTests
         {
             Amount = 2000,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Bonus"
         };
 
@@ -129,7 +129,7 @@ public class IncomeServiceTests
         {
             Amount = 500,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Test income"
         };
 
@@ -151,7 +151,7 @@ public class IncomeServiceTests
         {
             Amount = 1000,
             Currency = "EUR",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Freelance payment"
         };
 
@@ -175,7 +175,7 @@ public class IncomeServiceTests
         {
             Amount = 800,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Test"
         };
 
@@ -206,7 +206,7 @@ public class IncomeServiceTests
         {
             Amount = 1200,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Consulting fee"
         };
 
@@ -225,7 +225,7 @@ public class IncomeServiceTests
     [Fact]
     public async Task AddIncomeAsync_ShouldCreateIncomeWithCorrectDate()
     {
-        DateTime specificDate = new DateTime(2024, 11, 1, 9, 0, 0, DateTimeKind.Utc);
+        DateOnly specificDate = new(2024, 11, 1);
 
         AddIncomeRequest request = new()
         {
@@ -254,7 +254,7 @@ public class IncomeServiceTests
         {
             Amount = 1000,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Income 1"
         };
 
@@ -262,7 +262,7 @@ public class IncomeServiceTests
         {
             Amount = 500,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Income 2"
         };
 

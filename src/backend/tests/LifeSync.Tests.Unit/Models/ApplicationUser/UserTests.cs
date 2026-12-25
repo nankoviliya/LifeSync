@@ -358,18 +358,18 @@ public class UserTests
     public void GetTotalIncome_WithIncomeTransactionsInRange_ShouldReturnTotal()
     {
         var user = CreateTestUser();
-        var startDate = new DateTime(2024, 1, 1);
-        var endDate = new DateTime(2024, 12, 31);
+        var startDate = new DateOnly(2024, 1, 1);
+        var endDate = new DateOnly(2024, 12, 31);
 
         var income1 = IncomeTransaction.From(
             new Money(100m, "USD").ToRequiredReference(),
-            new DateTime(2024, 6, 1).ToRequiredStruct(),
+            new DateOnly(2024, 6, 1).ToRequiredStruct(),
             "Salary".ToRequiredString(),
             "user1".ToRequiredString());
 
         var income2 = IncomeTransaction.From(
             new Money(50m, "USD").ToRequiredReference(),
-            new DateTime(2024, 7, 1).ToRequiredStruct(),
+            new DateOnly(2024, 7, 1).ToRequiredStruct(),
             "Bonus".ToRequiredString(),
             "user1".ToRequiredString());
 
@@ -385,19 +385,19 @@ public class UserTests
     public void GetTotalExpenses_WithExpenseTransactionsInRange_ShouldReturnTotal()
     {
         var user = CreateTestUser();
-        var startDate = new DateTime(2024, 1, 1);
-        var endDate = new DateTime(2024, 12, 31);
+        var startDate = new DateOnly(2024, 1, 1);
+        var endDate = new DateOnly(2024, 12, 31);
 
         var expense1 = ExpenseTransaction.From(
             new Money(30m, "USD").ToRequiredReference(),
-            new DateTime(2024, 6, 1).ToRequiredStruct(),
+            new DateOnly(2024, 6, 1).ToRequiredStruct(),
             "Groceries".ToRequiredString(),
             ExpenseType.Needs,
             "user1".ToRequiredString());
 
         var expense2 = ExpenseTransaction.From(
             new Money(20m, "USD").ToRequiredReference(),
-            new DateTime(2024, 7, 1).ToRequiredStruct(),
+            new DateOnly(2024, 7, 1).ToRequiredStruct(),
             "Entertainment".ToRequiredString(),
             ExpenseType.Wants,
             "user1".ToRequiredString());
@@ -414,18 +414,18 @@ public class UserTests
     public void GetNetIncome_WithIncomeAndExpenses_ShouldReturnDifference()
     {
         var user = CreateTestUser();
-        var startDate = new DateTime(2024, 1, 1);
-        var endDate = new DateTime(2024, 12, 31);
+        var startDate = new DateOnly(2024, 1, 1);
+        var endDate = new DateOnly(2024, 12, 31);
 
         var income = IncomeTransaction.From(
             new Money(100m, "USD").ToRequiredReference(),
-            new DateTime(2024, 6, 1).ToRequiredStruct(),
+            new DateOnly(2024, 6, 1).ToRequiredStruct(),
             "Salary".ToRequiredString(),
             "user1".ToRequiredString());
 
         var expense = ExpenseTransaction.From(
             new Money(30m, "USD").ToRequiredReference(),
-            new DateTime(2024, 6, 15).ToRequiredStruct(),
+            new DateOnly(2024, 6, 15).ToRequiredStruct(),
             "Rent".ToRequiredString(),
             ExpenseType.Needs,
             "user1".ToRequiredString());
@@ -442,19 +442,19 @@ public class UserTests
     public void GetExpensesByType_WithSpecificType_ShouldReturnFilteredTotal()
     {
         var user = CreateTestUser();
-        var startDate = new DateTime(2024, 1, 1);
-        var endDate = new DateTime(2024, 12, 31);
+        var startDate = new DateOnly(2024, 1, 1);
+        var endDate = new DateOnly(2024, 12, 31);
 
         var needsExpense = ExpenseTransaction.From(
             new Money(100m, "USD").ToRequiredReference(),
-            new DateTime(2024, 6, 1).ToRequiredStruct(),
+            new DateOnly(2024, 6, 1).ToRequiredStruct(),
             "Rent".ToRequiredString(),
             ExpenseType.Needs,
             "user1".ToRequiredString());
 
         var wantsExpense = ExpenseTransaction.From(
             new Money(50m, "USD").ToRequiredReference(),
-            new DateTime(2024, 6, 15).ToRequiredStruct(),
+            new DateOnly(2024, 6, 15).ToRequiredStruct(),
             "Entertainment".ToRequiredString(),
             ExpenseType.Wants,
             "user1".ToRequiredString());
