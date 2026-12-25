@@ -7,16 +7,16 @@ namespace LifeSync.API.Features.Finances.Search.Models;
 
 public record SearchTransactionsRequest
 {
+    public DateOnly? StartDate { get; init; }
+
+    public DateOnly? EndDate { get; init; }
+
     [FromQuery] public SearchTransactionsFilters Filters { get; set; } = default!;
 }
 
 public record SearchTransactionsFilters
 {
     public string? Description { get; init; }
-
-    public DateOnly? StartDate { get; init; }
-
-    public DateOnly? EndDate { get; init; }
 
     public List<ExpenseType>? ExpenseTypes { get; init; } = [];
 

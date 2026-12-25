@@ -1,11 +1,13 @@
+using FastEndpoints;
 using FluentValidation;
 using LifeSync.API.Features.Finances.Expenses.Models;
+using LifeSync.API.Shared.Services;
 
 namespace LifeSync.API.Features.Finances.Expenses.Validators;
 
-public class AddExpenseRequestValidator : AbstractValidator<AddExpenseRequest>
+public class AddExpenseRequestValidator : Validator<AddExpenseRequest>
 {
-    public AddExpenseRequestValidator()
+    public AddExpenseRequestValidator(TransactionDateValidation dates)
     {
         RuleFor(x => x.Amount)
             .GreaterThan(0)
@@ -20,8 +22,13 @@ public class AddExpenseRequestValidator : AbstractValidator<AddExpenseRequest>
         RuleFor(x => x.Date)
             .NotEmpty()
             .WithMessage("Date is required.")
-            .LessThanOrEqualTo(_ => DateOnly.FromDateTime(DateTime.UtcNow))
-            .WithMessage("Expense date cannot be in the future.");
+            .Custom((date, context) =>
+            {
+                if (date > dates.GetToday(context))
+                {
+                    context.AddFailure("Expense date cannot be in the future.");
+                }
+            });
 
         RuleFor(x => x.Description)
             .NotEmpty()

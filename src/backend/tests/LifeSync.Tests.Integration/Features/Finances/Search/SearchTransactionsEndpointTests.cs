@@ -42,14 +42,14 @@ public class SearchTransactionsEndpointTests : IntegrationTestsBase
         HttpClient.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", loginResponse.AccessToken);
 
-        SearchTransactionsFilters filters = new()
+        SearchTransactionsRequest request = new()
         {
             StartDate = new DateOnly(2025, 9, 1),
             EndDate = new DateOnly(2025, 9, 30),
-            TransactionTypes = [TransactionType.Expense, TransactionType.Income]
+            Filters = new SearchTransactionsFilters { TransactionTypes = [TransactionType.Expense, TransactionType.Income] }
         };
 
-        string queryString = TestFilterBuilder.Build(filters);
+        string queryString = TestFilterBuilder.Build(request);
         HttpResponseMessage searchTransactionsResponse =
             await HttpClient.GetAsync($"/api/finances/transactions{queryString}");
 

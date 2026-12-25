@@ -1,11 +1,22 @@
 using FluentValidation;
+using LifeSync.API.Shared.Services;
 
 namespace LifeSync.API.Features.AccountImport.Models;
 
 public class ImportAccountDataValidator : AbstractValidator<ImportAccountData>
 {
-    public ImportAccountDataValidator()
+    public ImportAccountDataValidator(TransactionDateValidation dates)
     {
+        RuleFor(x => x).Custom((data, context) =>
+        {
+            DateOnly? today = dates.GetToday(context);
+            if (data.ExpenseTransactions?.Any(t => t?.Date > today) == true ||
+                data.IncomeTransactions?.Any(t => t?.Date > today) == true)
+            {
+                context.AddFailure("Date", "Transaction date cannot be in the future.");
+            }
+        });
+
         RuleFor(x => x.ProfileData)
             .NotNull()
             .SetValidator(new ImportAccountProfileValidator());
@@ -63,9 +74,7 @@ public class ImportAccountExpenseTransactionValidator : AbstractValidator<Import
         RuleFor(x => x.ExpenseType)
             .IsInEnum();
 
-        RuleFor(x => x.Date)
-            .NotEmpty()
-            .LessThanOrEqualTo(_ => DateOnly.FromDateTime(DateTime.UtcNow));
+        RuleFor(x => x.Date).NotEmpty();
     }
 }
 
@@ -88,8 +97,6 @@ public class ImportAccountIncomeTransactionValidator : AbstractValidator<ImportA
             .MinimumLength(MinDescriptionLength)
             .MaximumLength(MaxDescriptionLength);
 
-        RuleFor(x => x.Date)
-            .NotEmpty()
-            .LessThanOrEqualTo(_ => DateOnly.FromDateTime(DateTime.UtcNow));
+        RuleFor(x => x.Date).NotEmpty();
     }
 }

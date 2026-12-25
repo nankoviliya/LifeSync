@@ -19,6 +19,28 @@ public class AddExpenseEndpointTests : IntegrationTestsBase
     }
 
     [Fact]
+    public async Task Add_ShouldRejectFutureDateWithoutChangingBalance_WhenTodayDiffersAcrossTimeZones()
+    {
+        RegisterRequest account = DefaultUserAccount.RegisterUserRequest with { Email = "dates@example.com" };
+        await HttpClient.InsertDefaultUserAsync(account);
+        LoginResponse login = await LoginUserAsync(account.Email, account.Password);
+        decimal balance = account.Balance;
+        DateTime localNow = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "Pacific/Kiritimati");
+        AddExpenseRequest request = FinanceTestsHelper.DefaultAddExpenseRequest with { Date = DateOnly.FromDateTime(localNow) };
+
+        HttpClient.DefaultRequestHeaders.Add("X-Time-Zone", "Pacific/Pago_Pago");
+        using HttpResponseMessage rejected = await HttpClient.AddExpenseTransaction(request, login.AccessToken);
+
+        rejected.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await DbContext.Users.AsNoTracking().SingleAsync(x => x.Email == account.Email)).Balance.Amount.Should().Be(balance);
+
+        HttpClient.DefaultRequestHeaders.Remove("X-Time-Zone");
+        HttpClient.DefaultRequestHeaders.Add("X-Time-Zone", "Pacific/Kiritimati");
+        using HttpResponseMessage accepted = await HttpClient.AddExpenseTransaction(request, login.AccessToken);
+        accepted.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
     public async Task Add_AddsANewExpense_WhenRequestIsValid()
     {
         RegisterRequest registerUserRequest = DefaultUserAccount.RegisterUserRequest;

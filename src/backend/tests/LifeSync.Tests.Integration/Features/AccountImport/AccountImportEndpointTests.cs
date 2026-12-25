@@ -60,7 +60,14 @@ public class AccountImportEndpointTests : IntegrationTestsBase
         using MultipartFormDataContent form = AccountImportDataHelper.CreateImportForm(
             AccountImportFileFormat.Json, jsonContent, "import.json", "application/json");
 
-        // Act
+        HttpClient.DefaultRequestHeaders.Add("X-Time-Zone", "Invalid/Zone");
+        using MultipartFormDataContent invalidZoneForm = AccountImportDataHelper.CreateImportForm(
+            AccountImportFileFormat.Json, jsonContent, "import.json", "application/json");
+        using HttpResponseMessage rejected = await HttpClient.PostAsync("/api/accountImport", invalidZoneForm);
+        rejected.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        HttpClient.DefaultRequestHeaders.Remove("X-Time-Zone");
+        HttpClient.DefaultRequestHeaders.Add("X-Time-Zone", "Europe/Sofia");
         HttpResponseMessage importResponse = await HttpClient.PostAsync("/api/accountImport", form);
 
         // Assert - response

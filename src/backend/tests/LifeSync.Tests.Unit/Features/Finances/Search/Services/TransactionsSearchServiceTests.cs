@@ -278,10 +278,10 @@ public class TransactionsSearchServiceTests
 
         SearchTransactionsRequest request = new()
         {
+            StartDate = new DateOnly(2024, 10, 5),
             Filters = new SearchTransactionsFilters
             {
-                TransactionTypes = [TransactionType.Expense],
-                StartDate = new DateOnly(2024, 10, 5)
+                TransactionTypes = [TransactionType.Expense]
             }
         };
 
@@ -301,10 +301,10 @@ public class TransactionsSearchServiceTests
 
         SearchTransactionsRequest request = new()
         {
+            EndDate = new DateOnly(2024, 10, 5),
             Filters = new SearchTransactionsFilters
             {
-                TransactionTypes = [TransactionType.Expense],
-                EndDate = new DateOnly(2024, 10, 5)
+                TransactionTypes = [TransactionType.Expense]
             }
         };
 
@@ -324,11 +324,11 @@ public class TransactionsSearchServiceTests
 
         SearchTransactionsRequest request = new()
         {
+            StartDate = new DateOnly(2024, 10, 2),
+            EndDate = new DateOnly(2024, 10, 9),
             Filters = new SearchTransactionsFilters
             {
-                TransactionTypes = [TransactionType.Expense],
-                StartDate = new DateOnly(2024, 10, 2),
-                EndDate = new DateOnly(2024, 10, 9)
+                TransactionTypes = [TransactionType.Expense]
             }
         };
 

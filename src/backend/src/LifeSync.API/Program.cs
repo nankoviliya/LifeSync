@@ -6,6 +6,7 @@ using LifeSync.API.BackgroundJobs;
 using LifeSync.API.Extensions;
 using LifeSync.API.OpenApi;
 using LifeSync.API.Persistence;
+using LifeSync.API.Shared.Services;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -28,6 +29,9 @@ if (!builder.Environment.IsDevelopment())
 }
 
 builder.Services.AddApplicationSecrets(builder.Environment);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<TransactionDateValidation>();
 builder.Services.AddValidatorsFromAssemblyContaining<IApiMarker>();
 
 builder.Services.AddIdentityServices();
