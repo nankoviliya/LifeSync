@@ -1,0 +1,43 @@
+name: lifesync-portable
+
+services:
+  setup:
+    image: postgres:17
+    profiles: [setup]
+    network_mode: none
+    entrypoint: ["/bin/sh", "/init.sh"]
+    volumes:
+      - ./hosting/init.sh:/init.sh:ro
+      - api-secrets:/api
+      - database-secrets:/database
+      - data:/var/lib/postgresql/data:ro
+
+  database:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lifesync
+      POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_PASSWORD
+    volumes:
+      - data:/var/lib/postgresql/data
+      - database-secrets:/run/secrets:ro
+      - ./hosting/init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+    networks: [backend]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$(cat /run/secrets/DB_PASSWD)"
+          psql -X -w -h database -U lifesync -d lifesync -c 'SELECT 1' >/dev/null
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+networks:
+  backend:
+    internal: true
+
+volumes:
+  data:
+  api-secrets:
+  database-secrets:
