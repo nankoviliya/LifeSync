@@ -17,8 +17,8 @@ public class SecretsManagerTests
         IsDocker = false,
         DbName = "TestDb",
         DbHost = "TestDbHost",
-        DbPasswd = "TestDbPasswd",
-        DbPort = 1433,
+        DbPasswd = "TestDb;Passwd",
+        DbPort = 5544,
         DbUser = "TestDbUser",
         JwtSecretKey = "TestSigningKey",
         JwtIssuer = "TestIssuer",
@@ -31,8 +31,8 @@ public class SecretsManagerTests
         IsDocker = true,
         DbName = "TestDb",
         DbHost = "TestDbHost",
-        DbPasswd = "TestDbPasswd",
-        DbPort = 1433,
+        DbPasswd = "TestDb;Passwd",
+        DbPort = 5544,
         DbUser = "TestDbUser",
         JwtSecretKey = "TestSigningKey",
         JwtIssuer = "TestIssuer",
@@ -47,6 +47,16 @@ public class SecretsManagerTests
         secretsManager = new SecretsManager(secretsProvider);
     }
 
+    private static void AssertConnectionString(string connectionString, AppSecrets expected)
+    {
+        var settings = new System.Data.Common.DbConnectionStringBuilder { ConnectionString = connectionString };
+        settings["Host"].Should().Be(expected.DbHost);
+        settings["Port"].Should().Be(expected.DbPort.ToString());
+        settings["Database"].Should().Be(expected.DbName);
+        settings["Username"].Should().Be(expected.DbUser);
+        settings["Password"].Should().Be(expected.DbPasswd);
+    }
+
     [Fact]
     public async Task GetConnectionStringAsync_ShouldReturnConnectionString_WhenResponseIsNotNull()
     {
@@ -55,7 +65,7 @@ public class SecretsManagerTests
 
         var connectionString = await secretsManager.GetConnectionStringAsync();
 
-        connectionString.Should().Be("Server=localhost;Database=TestDb;Trusted_Connection=True;TrustServerCertificate=True;");
+        AssertConnectionString(connectionString, expectedBaseSecrets);
     }
     
     [Fact]
@@ -66,7 +76,7 @@ public class SecretsManagerTests
 
         var connectionString = await secretsManager.GetConnectionStringAsync();
 
-        connectionString.Should().Be("Data Source=TestDbHost,1433;Initial Catalog=TestDb;User Id=TestDbUser;Password=TestDbPasswd;TrustServerCertificate=True;Integrated Security=False;");
+        AssertConnectionString(connectionString, expectedDockerSecrets);
     }
 
     [Fact]

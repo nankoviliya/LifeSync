@@ -40,99 +40,41 @@ LifeSync aims to provide a unified platform for managing personal tasks on a dai
 - xUnit
 
 ### Database
-- SQL Server
+- PostgreSQL 17
 
 ## Setup and Installation
 
 Follow these steps to set up your development environment for LifeSync.
 
-### 1. Install and Configure MSSQL Developer Edition
+### 1. Prepare PostgreSQL 17
 
-1. **Download & Install:**
-   - Download [MSSQL Developer Edition](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) and run the installer. Follow the prompts in the installation wizard.
-
-2. **Configure the Server:**
-   - Launch SQL Server Management Studio (SSMS) and connect to your server instance (typically `localhost` on port `1433`).
-   - *(Optional)* Adjust the authentication mode (Windows or Mixed Mode) as needed.
-
-3. **Verify the Connection:**
-   - Ensure the server is running and you can connect to it.
-
----
+Create an empty development database named `LifeSync` owned by your development role. The API applies migrations on startup. The PostgreSQL baseline does not copy SQL Server records. Transfer account data with a JSON export and import into a matching-currency account.
 
 ### 2. Configure Local Secrets for ASP.NET Core
 
-To securely store sensitive information (e.g., JWT secret, database credentials), use ASP.NET Core’s user secrets.
+In `src/backend/src/LifeSync.API`, set the following keys with `dotnet user-secrets set "<key>" "<value>"`. Run the API in the Development environment.
 
-1. **Initialize User Secrets:**
-   - Open a terminal in your ASP.NET Core project folder (the folder containing your `.csproj` file) and run:
-     ```bash
-     dotnet user-secrets init
-     ```
+- Set `DOCKER=false`, `DB_HOST=localhost`, `DB_PORT=5432` and `DB_NAME=LifeSync`.
+- Set `DB_USER` and `DB_PASSWD` to your PostgreSQL role and password.
+- Set `JWT_SECRET_KEY` to a random signing key, `JWT_ISSUER` and `JWT_AUDIENCE` to your application identifiers, and `JWT_EXPIRY_MINUTES` to a positive integer.
 
-2. **Add Your Local Secrets:**
-   - Create or update your local secrets with the following JSON (replace placeholder values with your actual credentials):
-     ```json
-     {
-       "AppSecrets": {
-         "JWT": {
-           "SecretKey": "INSERT_YOUR_SECRET",
-           "Issuer": "LifeSyncApp",
-           "Audience": "LifeSyncAppUsers",
-           "ExpiryMinutes": 60
-         },
-         "Database": {
-           "Username": "INSERT_YOUR_USERNAME",
-           "Password": "INSERT_YOUR_PASSWORD",
-           "Engine": "",
-           "Host": "localhost",
-           "Port": 1433,
-           "DbInstanceIdentifier": "LifeSync"
-         }
-       }
-     }
-     ```
-   - Alternatively, set individual secrets via the command line:
-     ```bash
-     dotnet user-secrets set "AppSecrets:JWT:SecretKey" "YOUR_SECRET_KEY"
-     dotnet user-secrets set "AppSecrets:Database:Username" "YOUR_DB_USERNAME"
-     dotnet user-secrets set "AppSecrets:Database:Password" "YOUR_DB_PASSWORD"
-     ```
-   **Important:** User secrets are stored locally (typically under your user profile) and are not committed to source control.
-
-   For more details, refer to [Microsoft's documentation on Secret Manager](https://docs.microsoft.com/en-us/aspnet/core/security/app-secrets).
-
----
-
-### 3. Apply Entity Framework Core Migrations
-
-1. **Update the Connection String:**
-   - Ensure your ASP.NET Core configuration (in *appsettings.json* or via user secrets) correctly points to your `LifeSync` MSSQL database.
-
-2. **Run Migrations:**
-   - Open a terminal in your project’s solution directory and run:
-     ```bash
-     dotnet ef database update
-     ```
-   - This command applies all pending EF Core migrations to the `LifeSync` database.
-
-   For further information, see the [EF Core Migrations documentation](https://docs.microsoft.com/en-us/ef/core/managing-schemas/migrations/).
+To apply migrations manually, run `dotnet ef database update` from the same directory with `ASPNETCORE_ENVIRONMENT=Development`.
 
 ---
 
 ## Running the Application
 
-You can run the whole stack with Docker (no local MSSQL or secrets setup required), or run each project manually.
+You can run the whole stack with Docker (no local PostgreSQL installation required), or run each project manually.
 
 ### With Docker
 
-This is the fastest way to get everything running. It builds and starts the API, both frontends, and SQL Server in containers.
+This is the fastest way to get everything running. It builds and starts the API, both frontends, and PostgreSQL 17 in containers.
 
 **Prerequisites:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine + Compose) installed and running.
 
 **Steps:**
 
-1. From the repository root, start all services:
+1. Create a repository-root `.env` with the keys above, using `DOCKER=true`, `DB_HOST=database` and `DB_PORT=5432`. Add `ASPNETCORE_ENVIRONMENT=Development` and `NETWORK_NAME=life-sync-network`. PostgreSQL initializes the database and role from these settings on first use of the new volume. From the repository root, start all services:
    ```bash
    docker compose up -d --wait
    ```
@@ -142,14 +84,12 @@ This is the fastest way to get everything running. It builds and starts the API,
    - API: `http://localhost:7200`
    - React frontend: `http://localhost:4200`
    - Angular frontend: `http://localhost:4300`
-   - SQL Server: `localhost:1433`
+   - PostgreSQL 17: `127.0.0.1:5433`. Set `POSTGRES_HOST_PORT` in `.env` to change the host port. Keep `DB_PORT=5432` for the API container.
 
 3. To stop the stack (keeps the database volume):
    ```bash
    docker compose down
    ```
-
-> Configuration is read from the `.env` file in the repository root. No additional setup is needed for local development.
 
 ### Locally
 
