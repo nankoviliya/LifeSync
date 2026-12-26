@@ -11,5 +11,16 @@
   "nav-money-label": "Деньги",
   "nav-current-badge": "Текущий",
   "nav-account-menu-aria": "Меню аккаунта",
-  "nav-sign-out-label": "Выйти"
+  "nav-sign-out-label": "Выйти",
+  "home-greeting-morning": "Доброе утро.",
+  "home-greeting-morning-named": "Доброе утро, {{name}}.",
+  "home-greeting-afternoon": "Добрый день.",
+  "home-greeting-afternoon-named": "Добрый день, {{name}}.",
+  "home-greeting-evening": "Добрый вечер.",
+  "home-greeting-evening-named": "Добрый вечер, {{name}}.",
+  "home-money-subtitle": "Баланс и последние операции",
+  "home-balance-preview-label": "Текущий баланс",
+  "home-balance-unavailable": "Баланс недоступен",
+  "home-preview-money-aria": "Показать баланс в Деньгах",
+  "home-hide-money-aria": "Скрыть баланс в Деньгах"
 }

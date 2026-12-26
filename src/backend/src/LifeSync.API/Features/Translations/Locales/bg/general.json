@@ -11,5 +11,16 @@
   "nav-money-label": "Пари",
   "nav-current-badge": "Текущ",
   "nav-account-menu-aria": "Меню на профила",
-  "nav-sign-out-label": "Изход"
+  "nav-sign-out-label": "Изход",
+  "home-greeting-morning": "Добро утро.",
+  "home-greeting-morning-named": "Добро утро, {{name}}.",
+  "home-greeting-afternoon": "Добър ден.",
+  "home-greeting-afternoon-named": "Добър ден, {{name}}.",
+  "home-greeting-evening": "Добър вечер.",
+  "home-greeting-evening-named": "Добър вечер, {{name}}.",
+  "home-money-subtitle": "Баланс и последни транзакции",
+  "home-balance-preview-label": "Текущ баланс",
+  "home-balance-unavailable": "Балансът не е наличен",
+  "home-preview-money-aria": "Преглед на баланса в Пари",
+  "home-hide-money-aria": "Скрий баланса в Пари"
 }
