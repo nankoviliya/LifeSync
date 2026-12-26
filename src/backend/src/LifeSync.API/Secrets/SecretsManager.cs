@@ -2,6 +2,7 @@ using LifeSync.API.Secrets.Common;
 using LifeSync.API.Secrets.Contracts;
 using LifeSync.API.Secrets.Exceptions;
 using LifeSync.API.Secrets.Models;
+using Npgsql;
 
 namespace LifeSync.API.Secrets;
 
@@ -29,20 +30,14 @@ public class SecretsManager(
         
         var dbSecret = appSecrets.Database;
 
-        if (appSecrets.IsDocker)
+        return new NpgsqlConnectionStringBuilder
         {
-            return $"Data Source={dbSecret.Host},{dbSecret.Port};" +
-                   $"Initial Catalog={dbSecret.DbInstanceIdentifier};" +
-                   $"User Id={dbSecret.Username};" +
-                   $"Password={dbSecret.Password};" +
-                   $"TrustServerCertificate=True;" +
-                   $"Integrated Security=False;";
-        } 
-        
-        return $"Server=localhost;" +
-               $"Database={dbSecret.DbInstanceIdentifier};" +
-               $"Trusted_Connection=True;" +
-               $"TrustServerCertificate=True;";
+            Host = dbSecret.Host,
+            Port = dbSecret.Port,
+            Database = dbSecret.DbInstanceIdentifier,
+            Username = dbSecret.Username,
+            Password = dbSecret.Password
+        }.ConnectionString;
     }
 
     public async Task<JwtSecrets> GetJwtSecretsAsync()

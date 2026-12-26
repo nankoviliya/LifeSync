@@ -24,6 +24,12 @@ public class GetFrontendSettingsEndpointTests : IntegrationTestsBase
 
         settings.Should().NotBeNull();
         settings.CurrencyOptions.Should().NotBeEmpty();
-        settings.LanguageOptions.Should().NotBeEmpty();
+        settings.LanguageOptions.Should().BeEquivalentTo(new[]
+        {
+            new { Code = "bg", Id = new Guid("A0B10001-1A2B-4C3D-9E10-000000000001") },
+            new { Code = "en", Id = new Guid("A0B10002-1A2B-4C3D-9E10-000000000002") },
+            new { Code = "uk", Id = new Guid("A0B10003-1A2B-4C3D-9E10-000000000003") },
+            new { Code = "ru", Id = new Guid("A0B10004-1A2B-4C3D-9E10-000000000004") }
+        });
     }
 }
