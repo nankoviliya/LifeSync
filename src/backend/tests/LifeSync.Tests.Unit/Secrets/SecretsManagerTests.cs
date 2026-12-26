@@ -14,9 +14,8 @@ public class SecretsManagerTests
 
     private readonly AppSecrets expectedBaseSecrets = new AppSecrets
     {
-        IsDocker = false,
         DbName = "TestDb",
-        DbHost = "TestDbHost",
+        DbHost = "localhost",
         DbPasswd = "TestDb;Passwd",
         DbPort = 5544,
         DbUser = "TestDbUser",
@@ -25,10 +24,9 @@ public class SecretsManagerTests
         JwtAudience = "TestAudience",
         JwtExpiryMinutes = 10
     };
-    
-    private readonly AppSecrets expectedDockerSecrets = new AppSecrets
+
+    private readonly AppSecrets expectedServiceSecrets = new AppSecrets
     {
-        IsDocker = true,
         DbName = "TestDb",
         DbHost = "TestDbHost",
         DbPasswd = "TestDb;Passwd",
@@ -58,7 +56,7 @@ public class SecretsManagerTests
     }
 
     [Fact]
-    public async Task GetConnectionStringAsync_ShouldReturnConnectionString_WhenResponseIsNotNull()
+    public async Task GetConnectionStringAsync_Loopback_UsesConfiguredHost()
     {
         secretsProvider.GetAppSecretsAsync()
             .Returns(Task.FromResult(expectedBaseSecrets));
@@ -67,16 +65,16 @@ public class SecretsManagerTests
 
         AssertConnectionString(connectionString, expectedBaseSecrets);
     }
-    
+
     [Fact]
-    public async Task GetConnectionStringAsync_ShouldReturnDockerConnectionString_WhenDockerEnvSelected()
+    public async Task GetConnectionStringAsync_ServiceHost_UsesConfiguredHost()
     {
         secretsProvider.GetAppSecretsAsync()
-            .Returns(Task.FromResult(expectedDockerSecrets));
+            .Returns(Task.FromResult(expectedServiceSecrets));
 
         var connectionString = await secretsManager.GetConnectionStringAsync();
 
-        AssertConnectionString(connectionString, expectedDockerSecrets);
+        AssertConnectionString(connectionString, expectedServiceSecrets);
     }
 
     [Fact]

@@ -1,4 +1,3 @@
-using Amazon.SecretsManager;
 using FastEndpoints;
 using FluentValidation;
 using LifeSync.API;
@@ -20,15 +19,7 @@ builder.Host.UseSerilog();
 
 builder.Services.AddJsonOptions();
 
-builder.Services.AddDefaultAWSOptions(builder.Configuration.GetAWSOptions());
-
-// If env is not development, we use AWS Secrets Manager to get the secrets
-if (!builder.Environment.IsDevelopment())
-{
-    builder.Services.AddAWSService<IAmazonSecretsManager>();
-}
-
-builder.Services.AddApplicationSecrets(builder.Environment);
+builder.Services.AddApplicationSecrets();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<TransactionDateValidation>();
@@ -92,11 +83,17 @@ if (app.Environment.IsDevelopment())
     {
         c.SwaggerEndpoint("/openapi/v1.json", "My API V1");
     });
+    app.UseCors("AllowFrontend");
+    app.UseHttpsRedirection();
 }
-
-app.UseCors("AllowFrontend");
-
-app.UseHttpsRedirection();
+else
+{
+    app.MapGet("/health/live", () => Results.Ok());
+    app.MapGet("/health/ready", async (ApplicationDbContext context, CancellationToken cancellationToken) =>
+        await context.Database.CanConnectAsync(cancellationToken)
+            ? Results.Ok()
+            : Results.StatusCode(StatusCodes.Status503ServiceUnavailable));
+}
 
 app.UseRateLimiter();
 

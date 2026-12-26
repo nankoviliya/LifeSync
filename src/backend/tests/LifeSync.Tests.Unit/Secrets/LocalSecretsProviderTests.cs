@@ -1,21 +1,21 @@
 ﻿using FluentAssertions;
-using LifeSync.API.Secrets;
+using LifeSync.API.Extensions;
 using LifeSync.API.Secrets.Common;
+using LifeSync.API.Secrets.Contracts;
 using LifeSync.API.Secrets.Models;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using NSubstitute;
 using System.Text;
 
 namespace LifeSync.Tests.Unit.Secrets;
 
 public class LocalSecretsProviderTests
 {
-    private LocalSecretsProvider localSecretsProvider;
-
-    private IConfiguration configuration;
-
     private readonly AppSecrets expectedSecrets = new AppSecrets
     {
-        IsDocker = true,
         DbName = "TestDb",
         DbUser = "admin",
         DbPasswd = "YourStrongPassword123!",
@@ -31,7 +31,6 @@ public class LocalSecretsProviderTests
     {
         var configurationJson = @"
             {
-                ""DOCKER"": true,
                 ""JWT_SECRET_KEY"": ""TestSigningKey"",
                 ""JWT_ISSUER"": ""TestIssuer"",
                 ""JWT_AUDIENCE"": ""TestAudience"",
@@ -49,37 +48,91 @@ public class LocalSecretsProviderTests
         return builder.Build();
     }
 
-    private IConfiguration CreateInvalidMockConfiguration()
+    private static ServiceProvider CreateServices(IConfiguration configuration, string environmentName)
     {
-        var configurationJson = @"{}";
-
-        var builder = new ConfigurationBuilder()
-            .AddJsonStream(new MemoryStream(Encoding.UTF8.GetBytes(configurationJson)));
-
-        return builder.Build();
+        var environment = Substitute.For<IWebHostEnvironment>();
+        environment.EnvironmentName.Returns(environmentName);
+        var services = new ServiceCollection();
+        services.AddSingleton(environment);
+        services.AddSingleton(configuration);
+        services.AddApplicationSecrets();
+        return services.BuildServiceProvider();
     }
 
     [Fact]
-    public async Task GetAppSecretsAsync_ShouldReturnAppSecrets_WhenResponseIsNotNull()
+    public async Task GetAppSecretsAsync_Development_ReadsConfiguration()
     {
-        configuration = CreateValidMockConfiguration();
-        localSecretsProvider = new LocalSecretsProvider(configuration);
+        using ServiceProvider services = CreateServices(CreateValidMockConfiguration(), Environments.Development);
 
-        var result = await localSecretsProvider.GetAppSecretsAsync();
+        AppSecrets result = await services.GetRequiredService<ISecretsProvider>().GetAppSecretsAsync();
 
-        result.Should().NotBeNull();
         result.Should().BeEquivalentTo(expectedSecrets);
     }
 
     [Fact]
-    public async Task GetAppSecretsAsync_ShouldThrowException_WhenAppSecretsAreNull()
+    public async Task GetAppSecretsAsync_DevelopmentMissingSettings_Throws()
     {
-        configuration = CreateInvalidMockConfiguration();
-        localSecretsProvider = new LocalSecretsProvider(configuration);
+        using ServiceProvider services = CreateServices(new ConfigurationBuilder().Build(), Environments.Development);
 
-        Func<Task> act = async () => await localSecretsProvider.GetAppSecretsAsync();
+        Func<Task> act = () => services.GetRequiredService<ISecretsProvider>().GetAppSecretsAsync();
 
         await act.Should().ThrowAsync<Exception>()
             .WithMessage(SecretsConstants.ApplicationSecretsRetrievalErrorMessage);
+    }
+
+    [Fact]
+    public async Task GetAppSecretsAsync_Production_UsesMountedSecrets()
+    {
+        DirectoryInfo directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            IConfiguration configuration = CreateValidMockConfiguration();
+            configuration["SECRETS_PATH"] = directory.FullName;
+            string password = Guid.NewGuid().ToString();
+            string key = Guid.NewGuid().ToString("N");
+            File.WriteAllText(Path.Combine(directory.FullName, "DB_PASSWD"), password + Environment.NewLine);
+            File.WriteAllText(Path.Combine(directory.FullName, "JWT_SECRET_KEY"), key);
+            using ServiceProvider services = CreateServices(configuration, Environments.Production);
+
+            AppSecrets result = await services.GetRequiredService<ISecretsProvider>().GetAppSecretsAsync();
+
+            result.DbPasswd.Should().Be(password);
+            result.JwtSecretKey.Should().Be(key);
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
+    }
+
+    [Theory]
+    [InlineData("DB_PASSWD", null)]
+    [InlineData("DB_PASSWD", " ")]
+    [InlineData("JWT_SECRET_KEY", null)]
+    [InlineData("JWT_SECRET_KEY", " ")]
+    [InlineData("JWT_SECRET_KEY", "short")]
+    public async Task GetAppSecretsAsync_ProductionInvalidFile_RejectsConfigurationFallback(string name, string? content)
+    {
+        DirectoryInfo directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            IConfiguration configuration = CreateValidMockConfiguration();
+            configuration["SECRETS_PATH"] = directory.FullName;
+            string other = name == "DB_PASSWD" ? "JWT_SECRET_KEY" : "DB_PASSWD";
+            File.WriteAllText(Path.Combine(directory.FullName, other), Guid.NewGuid().ToString());
+            if (content is not null)
+            {
+                File.WriteAllText(Path.Combine(directory.FullName, name), content);
+            }
+            using ServiceProvider services = CreateServices(configuration, Environments.Production);
+
+            Func<Task> act = () => services.GetRequiredService<ISecretsProvider>().GetAppSecretsAsync();
+
+            await act.Should().ThrowAsync<InvalidOperationException>().WithMessage($"*{name}*");
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
     }
 }
