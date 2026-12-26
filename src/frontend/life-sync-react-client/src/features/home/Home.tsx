@@ -1,4 +1,3 @@
-import { AppShellHeader } from '@/components/layouts/AppShellHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AllocationCard } from '@/features/home/components/AllocationCard';
@@ -16,12 +15,16 @@ export const Home = () => {
 
   return (
     <>
-      <AppShellHeader
-        title={translate('page-dashboard-title', { defaultValue: 'Dashboard' })}
-        subtitle={translate('page-dashboard-subtitle', {
-          defaultValue: 'Today',
-        })}
-      />
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-6">
+        <div className="min-w-0">
+          <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground md:mb-1.5 md:text-[11.5px]">
+            {translate('page-dashboard-subtitle', { defaultValue: 'Today' })}
+          </div>
+          <h1 className="m-0 truncate text-[22px] font-semibold tracking-[-0.025em] md:text-[28px]">
+            {translate('page-dashboard-title', { defaultValue: 'Dashboard' })}
+          </h1>
+        </div>
+      </div>
 
       {isLoading && (
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-6">

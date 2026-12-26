@@ -1,5 +1,4 @@
 import { EmptyState } from '@/components/composites/EmptyState';
-import { AppShellHeader } from '@/components/layouts/AppShellHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MoneyStatStrip } from '@/features/finances/components/MoneyStatStrip';
@@ -24,13 +23,21 @@ export const Finances = () => {
 
   return (
     <>
-      <AppShellHeader
-        title={translate('page-money-title', { defaultValue: 'Money' })}
-        subtitle={translate('page-money-subtitle', {
-          defaultValue: 'month to date',
-        })}
-        actions={<NewTransactionButtons />}
-      />
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-6">
+        <div className="min-w-0">
+          <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground md:mb-1.5 md:text-[11.5px]">
+            {translate('page-money-subtitle', {
+              defaultValue: 'month to date',
+            })}
+          </div>
+          <h1 className="m-0 truncate text-[22px] font-semibold tracking-[-0.025em] md:text-[28px]">
+            {translate('page-money-title', { defaultValue: 'Money' })}
+          </h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <NewTransactionButtons />
+        </div>
+      </div>
 
       {isLoading && (
         <div className="mb-[18px] grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
