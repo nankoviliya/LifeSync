@@ -3,5 +3,13 @@
   "main-error-fallback-refresh-button-label": "Refresh",
   "theme-light-label": "Light",
   "theme-dark-label": "Dark",
-  "theme-system-label": "System"
+  "theme-system-label": "System",
+  "nav-open-menu-aria": "Open navigation",
+  "nav-close-menu-aria": "Close navigation",
+  "nav-go-to-title": "Go to",
+  "nav-home-label": "Home",
+  "nav-money-label": "Money",
+  "nav-current-badge": "Current",
+  "nav-account-menu-aria": "Account menu",
+  "nav-sign-out-label": "Sign out"
 }

@@ -1,7 +1,6 @@
 import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 
-import { AppShellHeader } from '@/components/layouts/AppShellHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ExportAccountData } from '@/features/userProfile/components/dataExport/ExportAccountData';
@@ -24,13 +23,17 @@ export const UserProfile = () => {
 
   return (
     <>
-      <AppShellHeader
-        title={translate('page-profile-title', { defaultValue: 'Profile' })}
-        subtitle={translate('page-profile-subtitle', {
-          defaultValue: 'Account',
-        })}
-        actions={
-          !isEditing ? (
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-6">
+        <div className="min-w-0">
+          <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground md:mb-1.5 md:text-[11.5px]">
+            {translate('page-profile-subtitle', { defaultValue: 'Account' })}
+          </div>
+          <h1 className="m-0 truncate text-[22px] font-semibold tracking-[-0.025em] md:text-[28px]">
+            {translate('page-profile-title', { defaultValue: 'Profile' })}
+          </h1>
+        </div>
+        {!isEditing && (
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               variant="secondary"
@@ -41,9 +44,9 @@ export const UserProfile = () => {
                 defaultValue: 'Edit profile',
               })}
             </Button>
-          ) : undefined
-        }
-      />
+          </div>
+        )}
+      </div>
       <div className="p-1 md:p-2">
         {isLoading && <UserProfileDataContainerSkeleton />}
         {!isLoading && user && (

@@ -3,5 +3,13 @@
   "main-error-fallback-refresh-button-label": "Обнови",
   "theme-light-label": "Светла",
   "theme-dark-label": "Тъмна",
-  "theme-system-label": "Системна"
+  "theme-system-label": "Системна",
+  "nav-open-menu-aria": "Отвори навигацията",
+  "nav-close-menu-aria": "Затвори навигацията",
+  "nav-go-to-title": "Отиди на",
+  "nav-home-label": "Начало",
+  "nav-money-label": "Пари",
+  "nav-current-badge": "Текущ",
+  "nav-account-menu-aria": "Меню на профила",
+  "nav-sign-out-label": "Изход"
 }
