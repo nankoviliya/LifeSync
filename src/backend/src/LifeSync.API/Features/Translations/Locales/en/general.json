@@ -11,5 +11,16 @@
   "nav-money-label": "Money",
   "nav-current-badge": "Current",
   "nav-account-menu-aria": "Account menu",
-  "nav-sign-out-label": "Sign out"
+  "nav-sign-out-label": "Sign out",
+  "home-greeting-morning": "Good morning.",
+  "home-greeting-morning-named": "Good morning, {{name}}.",
+  "home-greeting-afternoon": "Good afternoon.",
+  "home-greeting-afternoon-named": "Good afternoon, {{name}}.",
+  "home-greeting-evening": "Good evening.",
+  "home-greeting-evening-named": "Good evening, {{name}}.",
+  "home-money-subtitle": "Balance and recent transactions",
+  "home-balance-preview-label": "Current balance",
+  "home-balance-unavailable": "Balance unavailable",
+  "home-preview-money-aria": "Preview Money balance",
+  "home-hide-money-aria": "Hide Money balance"
 }

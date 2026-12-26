@@ -11,5 +11,16 @@
   "nav-money-label": "Гроші",
   "nav-current-badge": "Поточний",
   "nav-account-menu-aria": "Меню облікового запису",
-  "nav-sign-out-label": "Вийти"
+  "nav-sign-out-label": "Вийти",
+  "home-greeting-morning": "Доброго ранку.",
+  "home-greeting-morning-named": "Доброго ранку, {{name}}.",
+  "home-greeting-afternoon": "Доброго дня.",
+  "home-greeting-afternoon-named": "Доброго дня, {{name}}.",
+  "home-greeting-evening": "Доброго вечора.",
+  "home-greeting-evening-named": "Доброго вечора, {{name}}.",
+  "home-money-subtitle": "Баланс і останні операції",
+  "home-balance-preview-label": "Поточний баланс",
+  "home-balance-unavailable": "Баланс недоступний",
+  "home-preview-money-aria": "Переглянути баланс у Грошах",
+  "home-hide-money-aria": "Сховати баланс у Грошах"
 }
