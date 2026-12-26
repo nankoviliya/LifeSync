@@ -18,7 +18,7 @@ FROM dev AS build
 
 COPY ./src /app
 WORKDIR /app/LifeSync.API
-RUN dotnet publish "LifeSync.API.csproj" -c Release -o /out
+RUN dotnet publish "LifeSync.API.csproj" -c Release -o /out && chmod -R a+rX /out
 
 #Stage 3: Run Stage
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime

@@ -4,7 +4,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 ENV VITE_APP_API_URL=/api/
-RUN npm run build
+RUN npm run build && chmod -R a+rX dist
 
 FROM nginx:alpine
 COPY --from=build /app/dist /usr/share/nginx/html
