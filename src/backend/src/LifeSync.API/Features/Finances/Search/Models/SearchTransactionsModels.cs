@@ -7,16 +7,16 @@ namespace LifeSync.API.Features.Finances.Search.Models;
 
 public record SearchTransactionsRequest
 {
+    public DateOnly? StartDate { get; init; }
+
+    public DateOnly? EndDate { get; init; }
+
     [FromQuery] public SearchTransactionsFilters Filters { get; set; } = default!;
 }
 
 public record SearchTransactionsFilters
 {
     public string? Description { get; init; }
-
-    public DateTime? StartDate { get; init; }
-
-    public DateTime? EndDate { get; init; }
 
     public List<ExpenseType>? ExpenseTypes { get; init; } = [];
 
@@ -44,7 +44,7 @@ public abstract class FinancialTransactionDto
 
     public string Currency { get; init; } = default!;
 
-    public string Date { get; init; } = default!;
+    public DateOnly Date { get; init; }
 
     public string Description { get; init; } = default!;
 

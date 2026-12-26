@@ -80,7 +80,7 @@ public class ExpenseServiceTests
         {
             Amount = 100,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Groceries",
             ExpenseType = ExpenseType.Needs
         };
@@ -108,7 +108,7 @@ public class ExpenseServiceTests
         {
             Amount = 100,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Shopping",
             ExpenseType = ExpenseType.Wants
         };
@@ -132,7 +132,7 @@ public class ExpenseServiceTests
         {
             Amount = 50,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Test",
             ExpenseType = ExpenseType.Needs
         };
@@ -155,7 +155,7 @@ public class ExpenseServiceTests
         {
             Amount = 100,
             Currency = "USD",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Test",
             ExpenseType = ExpenseType.Needs
         };
@@ -180,7 +180,7 @@ public class ExpenseServiceTests
         {
             Amount = 200,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Investment",
             ExpenseType = ExpenseType.Savings
         };
@@ -204,7 +204,7 @@ public class ExpenseServiceTests
         {
             Amount = 100,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Test",
             ExpenseType = ExpenseType.Needs
         };
@@ -236,7 +236,7 @@ public class ExpenseServiceTests
         {
             Amount = 75,
             Currency = "BGN",
-            Date = DateTime.UtcNow,
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
             Description = "Utilities",
             ExpenseType = ExpenseType.Needs
         };
@@ -256,7 +256,7 @@ public class ExpenseServiceTests
     [Fact]
     public async Task AddExpenseAsync_ShouldCreateExpenseWithCorrectDate()
     {
-        DateTime specificDate = new DateTime(2024, 10, 15, 14, 30, 0, DateTimeKind.Utc);
+        DateOnly specificDate = new(2024, 10, 15);
 
         AddExpenseRequest request = new()
         {

@@ -19,6 +19,28 @@ public class AddIncomeEndpointTests : IntegrationTestsBase
     }
 
     [Fact]
+    public async Task Add_ShouldRejectFutureDateWithoutChangingBalance_WhenTodayDiffersAcrossTimeZones()
+    {
+        RegisterRequest account = DefaultUserAccount.RegisterUserRequest with { Email = "dates@example.com" };
+        await HttpClient.InsertDefaultUserAsync(account);
+        LoginResponse login = await LoginUserAsync(account.Email, account.Password);
+        decimal balance = account.Balance;
+        DateTime localNow = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "Pacific/Kiritimati");
+        AddIncomeRequest request = FinanceTestsHelper.DefaultAddIncomeRequest with { Date = DateOnly.FromDateTime(localNow) };
+
+        HttpClient.DefaultRequestHeaders.Add("X-Time-Zone", "Pacific/Pago_Pago");
+        using HttpResponseMessage rejected = await HttpClient.AddIncomeTransaction(request, login.AccessToken);
+
+        rejected.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await DbContext.Users.AsNoTracking().SingleAsync(x => x.Email == account.Email)).Balance.Amount.Should().Be(balance);
+
+        HttpClient.DefaultRequestHeaders.Remove("X-Time-Zone");
+        HttpClient.DefaultRequestHeaders.Add("X-Time-Zone", "Pacific/Kiritimati");
+        using HttpResponseMessage accepted = await HttpClient.AddIncomeTransaction(request, login.AccessToken);
+        accepted.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
     public async Task Add_AddsANewIncome_WhenRequestIsValid()
     {
         RegisterRequest registerUserRequest = DefaultUserAccount.RegisterUserRequest;
@@ -30,7 +52,10 @@ public class AddIncomeEndpointTests : IntegrationTestsBase
 
         AddIncomeRequest request = new()
         {
-            Amount = 500, Currency = "BGN", Date = DateTime.UtcNow, Description = "Salary - August 2025"
+            Amount = 500,
+            Currency = "BGN",
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
+            Description = "Salary - August 2025"
         };
 
         HttpResponseMessage addIncomeResponse =
@@ -69,7 +94,10 @@ public class AddIncomeEndpointTests : IntegrationTestsBase
 
         AddIncomeRequest request = new()
         {
-            Amount = 500, Currency = "BGN", Date = DateTime.UtcNow, Description = "Salary - August 2025"
+            Amount = 500,
+            Currency = "BGN",
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
+            Description = "Salary - August 2025"
         };
 
         HttpResponseMessage addIncomeResponse =

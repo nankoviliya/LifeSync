@@ -12,14 +12,14 @@ public class IncomeTransactionTests
     public void From_WithValidData_ShouldCreateIncomeTransaction()
     {
         var amount = new Money(1000m, "USD").ToRequiredReference();
-        var date = new DateTime(2024, 6, 15).ToRequiredStruct();
+        var date = new DateOnly(2024, 6, 15).ToRequiredStruct();
         var description = "Monthly Salary".ToRequiredString();
         var userId = "user123".ToRequiredString();
 
         var income = IncomeTransaction.From(amount, date, description, userId);
 
         income.Amount.Amount.Should().Be(1000m);
-        income.Date.Should().Be(new DateTime(2024, 6, 15));
+        income.Date.Should().Be(new DateOnly(2024, 6, 15));
         income.Description.Should().Be("Monthly Salary");
         income.UserId.Should().Be("user123");
     }
@@ -31,7 +31,7 @@ public class IncomeTransactionTests
 
         Action act = () => IncomeTransaction.From(
             amount,
-            DateTime.UtcNow.ToRequiredStruct(),
+            DateOnly.FromDateTime(DateTime.UtcNow).ToRequiredStruct(),
             "Test".ToRequiredString(),
             "user123".ToRequiredString());
 
@@ -46,7 +46,7 @@ public class IncomeTransactionTests
 
         Action act = () => IncomeTransaction.From(
             amount,
-            DateTime.UtcNow.ToRequiredStruct(),
+            DateOnly.FromDateTime(DateTime.UtcNow).ToRequiredStruct(),
             "Test".ToRequiredString(),
             "user123".ToRequiredString());
 
@@ -57,7 +57,7 @@ public class IncomeTransactionTests
     [Fact]
     public void From_WithFutureDate_ShouldThrowArgumentException()
     {
-        var futureDate = DateTime.UtcNow.AddDays(2).ToRequiredStruct();
+        var futureDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(2).ToRequiredStruct();
 
         Action act = () => IncomeTransaction.From(
             new Money(1000m, "USD").ToRequiredReference(),
@@ -72,7 +72,7 @@ public class IncomeTransactionTests
     [Fact]
     public void From_WithDateTooFarInPast_ShouldThrowArgumentException()
     {
-        var oldDate = new DateTime(1899, 12, 31).ToRequiredStruct();
+        var oldDate = new DateOnly(1899, 12, 31).ToRequiredStruct();
 
         Action act = () => IncomeTransaction.From(
             new Money(1000m, "USD").ToRequiredReference(),
@@ -91,7 +91,7 @@ public class IncomeTransactionTests
 
         Action act = () => IncomeTransaction.From(
             new Money(1000m, "USD").ToRequiredReference(),
-            DateTime.UtcNow.ToRequiredStruct(),
+            DateOnly.FromDateTime(DateTime.UtcNow).ToRequiredStruct(),
             longDescription.ToRequiredString(),
             "user123".ToRequiredString());
 
@@ -114,11 +114,11 @@ public class IncomeTransactionTests
     public void UpdateDate_WithValidDate_ShouldUpdateDate()
     {
         var income = CreateTestIncome();
-        var newDate = new DateTime(2024, 7, 1).ToRequiredStruct();
+        var newDate = new DateOnly(2024, 7, 1).ToRequiredStruct();
 
         income.UpdateDate(newDate);
 
-        income.Date.Should().Be(new DateTime(2024, 7, 1));
+        income.Date.Should().Be(new DateOnly(2024, 7, 1));
     }
 
     [Fact]
@@ -134,9 +134,9 @@ public class IncomeTransactionTests
     [Fact]
     public void IsWithinDateRange_WithDateInRange_ShouldReturnTrue()
     {
-        var income = CreateTestIncome(date: new DateTime(2024, 6, 15));
-        var startDate = new DateTime(2024, 6, 1);
-        var endDate = new DateTime(2024, 6, 30);
+        var income = CreateTestIncome(date: new DateOnly(2024, 6, 15));
+        var startDate = new DateOnly(2024, 6, 1);
+        var endDate = new DateOnly(2024, 6, 30);
 
         var result = income.IsWithinDateRange(startDate, endDate);
 
@@ -146,9 +146,9 @@ public class IncomeTransactionTests
     [Fact]
     public void IsWithinDateRange_WithDateOutsideRange_ShouldReturnFalse()
     {
-        var income = CreateTestIncome(date: new DateTime(2024, 7, 15));
-        var startDate = new DateTime(2024, 6, 1);
-        var endDate = new DateTime(2024, 6, 30);
+        var income = CreateTestIncome(date: new DateOnly(2024, 7, 15));
+        var startDate = new DateOnly(2024, 6, 1);
+        var endDate = new DateOnly(2024, 6, 30);
 
         var result = income.IsWithinDateRange(startDate, endDate);
 
@@ -158,7 +158,7 @@ public class IncomeTransactionTests
     [Fact]
     public void IsInMonth_WithMatchingMonth_ShouldReturnTrue()
     {
-        var income = CreateTestIncome(date: new DateTime(2024, 6, 15));
+        var income = CreateTestIncome(date: new DateOnly(2024, 6, 15));
 
         var result = income.IsInMonth(2024, 6);
 
@@ -168,7 +168,7 @@ public class IncomeTransactionTests
     [Fact]
     public void IsInMonth_WithDifferentMonth_ShouldReturnFalse()
     {
-        var income = CreateTestIncome(date: new DateTime(2024, 6, 15));
+        var income = CreateTestIncome(date: new DateOnly(2024, 6, 15));
 
         var result = income.IsInMonth(2024, 7);
 
@@ -178,7 +178,7 @@ public class IncomeTransactionTests
     [Fact]
     public void IsInYear_WithMatchingYear_ShouldReturnTrue()
     {
-        var income = CreateTestIncome(date: new DateTime(2024, 6, 15));
+        var income = CreateTestIncome(date: new DateOnly(2024, 6, 15));
 
         var result = income.IsInYear(2024);
 
@@ -188,7 +188,7 @@ public class IncomeTransactionTests
     [Fact]
     public void IsInYear_WithDifferentYear_ShouldReturnFalse()
     {
-        var income = CreateTestIncome(date: new DateTime(2024, 6, 15));
+        var income = CreateTestIncome(date: new DateOnly(2024, 6, 15));
 
         var result = income.IsInYear(2023);
 
@@ -255,7 +255,7 @@ public class IncomeTransactionTests
         var (income1, income2) = EntityTestHelper.CreateTwoWithSameId(() =>
             IncomeTransaction.From(
                 new Money(1000m, "USD").ToRequiredReference(),
-                new DateTime(2024, 6, 15).ToRequiredStruct(),
+                new DateOnly(2024, 6, 15).ToRequiredStruct(),
                 "Test".ToRequiredString(),
                 "user123".ToRequiredString()));
 
@@ -270,7 +270,7 @@ public class IncomeTransactionTests
         var (income1, income2) = EntityTestHelper.CreateTwoWithDifferentIds(() =>
             IncomeTransaction.From(
                 new Money(1000m, "USD").ToRequiredReference(),
-                new DateTime(2024, 6, 15).ToRequiredStruct(),
+                new DateOnly(2024, 6, 15).ToRequiredStruct(),
                 "Test".ToRequiredString(),
                 "user123".ToRequiredString()));
 
@@ -283,13 +283,13 @@ public class IncomeTransactionTests
     {
         var income1 = IncomeTransaction.From(
             new Money(1000m, "USD").ToRequiredReference(),
-            new DateTime(2024, 6, 15).ToRequiredStruct(),
+            new DateOnly(2024, 6, 15).ToRequiredStruct(),
             "Salary".ToRequiredString(),
             "user123".ToRequiredString());
 
         var income2 = IncomeTransaction.From(
             new Money(500m, "EUR").ToRequiredReference(),
-            new DateTime(2023, 1, 1).ToRequiredStruct(),
+            new DateOnly(2023, 1, 1).ToRequiredStruct(),
             "Bonus".ToRequiredString(),
             "user999".ToRequiredString());
 
@@ -300,11 +300,11 @@ public class IncomeTransactionTests
         income1.Should().Be(income2);
     }
 
-    private IncomeTransaction CreateTestIncome(decimal amount = 1000m, DateTime? date = null)
+    private IncomeTransaction CreateTestIncome(decimal amount = 1000m, DateOnly? date = null)
     {
         return IncomeTransaction.From(
             new Money(amount, "USD").ToRequiredReference(),
-            (date ?? new DateTime(2024, 6, 15)).ToRequiredStruct(),
+            (date ?? new DateOnly(2024, 6, 15)).ToRequiredStruct(),
             "Monthly Salary".ToRequiredString(),
             "user123".ToRequiredString());
     }

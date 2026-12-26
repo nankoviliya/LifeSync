@@ -12,7 +12,7 @@ public class ExpenseTransactionTests
     public void From_WithValidData_ShouldCreateExpenseTransaction()
     {
         var amount = new Money(50m, "USD").ToRequiredReference();
-        var date = new DateTime(2024, 6, 15).ToRequiredStruct();
+        var date = new DateOnly(2024, 6, 15).ToRequiredStruct();
         var description = "Groceries".ToRequiredString();
         var expenseType = ExpenseType.Needs;
         var userId = "user123".ToRequiredString();
@@ -20,7 +20,7 @@ public class ExpenseTransactionTests
         var expense = ExpenseTransaction.From(amount, date, description, expenseType, userId);
 
         expense.Amount.Amount.Should().Be(50m);
-        expense.Date.Should().Be(new DateTime(2024, 6, 15));
+        expense.Date.Should().Be(new DateOnly(2024, 6, 15));
         expense.Description.Should().Be("Groceries");
         expense.ExpenseType.Should().Be(ExpenseType.Needs);
         expense.UserId.Should().Be("user123");
@@ -33,7 +33,7 @@ public class ExpenseTransactionTests
 
         Action act = () => ExpenseTransaction.From(
             amount,
-            DateTime.UtcNow.ToRequiredStruct(),
+            DateOnly.FromDateTime(DateTime.UtcNow).ToRequiredStruct(),
             "Test".ToRequiredString(),
             ExpenseType.Needs,
             "user123".ToRequiredString());
@@ -49,7 +49,7 @@ public class ExpenseTransactionTests
 
         Action act = () => ExpenseTransaction.From(
             amount,
-            DateTime.UtcNow.ToRequiredStruct(),
+            DateOnly.FromDateTime(DateTime.UtcNow).ToRequiredStruct(),
             "Test".ToRequiredString(),
             ExpenseType.Needs,
             "user123".ToRequiredString());
@@ -61,7 +61,7 @@ public class ExpenseTransactionTests
     [Fact]
     public void From_WithFutureDate_ShouldThrowArgumentException()
     {
-        var futureDate = DateTime.UtcNow.AddDays(2).ToRequiredStruct();
+        var futureDate = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(2).ToRequiredStruct();
 
         Action act = () => ExpenseTransaction.From(
             new Money(50m, "USD").ToRequiredReference(),
@@ -77,7 +77,7 @@ public class ExpenseTransactionTests
     [Fact]
     public void From_WithDateTooFarInPast_ShouldThrowArgumentException()
     {
-        var oldDate = new DateTime(1899, 12, 31).ToRequiredStruct();
+        var oldDate = new DateOnly(1899, 12, 31).ToRequiredStruct();
 
         Action act = () => ExpenseTransaction.From(
             new Money(50m, "USD").ToRequiredReference(),
@@ -97,7 +97,7 @@ public class ExpenseTransactionTests
 
         Action act = () => ExpenseTransaction.From(
             new Money(50m, "USD").ToRequiredReference(),
-            DateTime.UtcNow.ToRequiredStruct(),
+            DateOnly.FromDateTime(DateTime.UtcNow).ToRequiredStruct(),
             longDescription.ToRequiredString(),
             ExpenseType.Needs,
             "user123".ToRequiredString());
@@ -121,11 +121,11 @@ public class ExpenseTransactionTests
     public void UpdateDate_WithValidDate_ShouldUpdateDate()
     {
         var expense = CreateTestExpense();
-        var newDate = new DateTime(2024, 7, 1).ToRequiredStruct();
+        var newDate = new DateOnly(2024, 7, 1).ToRequiredStruct();
 
         expense.UpdateDate(newDate);
 
-        expense.Date.Should().Be(new DateTime(2024, 7, 1));
+        expense.Date.Should().Be(new DateOnly(2024, 7, 1));
     }
 
     [Fact]
@@ -181,9 +181,9 @@ public class ExpenseTransactionTests
     [Fact]
     public void IsWithinDateRange_WithDateInRange_ShouldReturnTrue()
     {
-        var expense = CreateTestExpense(date: new DateTime(2024, 6, 15));
-        var startDate = new DateTime(2024, 6, 1);
-        var endDate = new DateTime(2024, 6, 30);
+        var expense = CreateTestExpense(date: new DateOnly(2024, 6, 15));
+        var startDate = new DateOnly(2024, 6, 1);
+        var endDate = new DateOnly(2024, 6, 30);
 
         var result = expense.IsWithinDateRange(startDate, endDate);
 
@@ -193,9 +193,9 @@ public class ExpenseTransactionTests
     [Fact]
     public void IsWithinDateRange_WithDateOutsideRange_ShouldReturnFalse()
     {
-        var expense = CreateTestExpense(date: new DateTime(2024, 7, 15));
-        var startDate = new DateTime(2024, 6, 1);
-        var endDate = new DateTime(2024, 6, 30);
+        var expense = CreateTestExpense(date: new DateOnly(2024, 7, 15));
+        var startDate = new DateOnly(2024, 6, 1);
+        var endDate = new DateOnly(2024, 6, 30);
 
         var result = expense.IsWithinDateRange(startDate, endDate);
 
@@ -205,7 +205,7 @@ public class ExpenseTransactionTests
     [Fact]
     public void IsInMonth_WithMatchingMonth_ShouldReturnTrue()
     {
-        var expense = CreateTestExpense(date: new DateTime(2024, 6, 15));
+        var expense = CreateTestExpense(date: new DateOnly(2024, 6, 15));
 
         var result = expense.IsInMonth(2024, 6);
 
@@ -215,7 +215,7 @@ public class ExpenseTransactionTests
     [Fact]
     public void IsInMonth_WithDifferentMonth_ShouldReturnFalse()
     {
-        var expense = CreateTestExpense(date: new DateTime(2024, 6, 15));
+        var expense = CreateTestExpense(date: new DateOnly(2024, 6, 15));
 
         var result = expense.IsInMonth(2024, 7);
 
@@ -225,7 +225,7 @@ public class ExpenseTransactionTests
     [Fact]
     public void IsInYear_WithMatchingYear_ShouldReturnTrue()
     {
-        var expense = CreateTestExpense(date: new DateTime(2024, 6, 15));
+        var expense = CreateTestExpense(date: new DateOnly(2024, 6, 15));
 
         var result = expense.IsInYear(2024);
 
@@ -235,7 +235,7 @@ public class ExpenseTransactionTests
     [Fact]
     public void IsInYear_WithDifferentYear_ShouldReturnFalse()
     {
-        var expense = CreateTestExpense(date: new DateTime(2024, 6, 15));
+        var expense = CreateTestExpense(date: new DateOnly(2024, 6, 15));
 
         var result = expense.IsInYear(2023);
 
@@ -260,7 +260,7 @@ public class ExpenseTransactionTests
         var (expense1, expense2) = EntityTestHelper.CreateTwoWithSameId(() =>
             ExpenseTransaction.From(
                 new Money(50m, "USD").ToRequiredReference(),
-                new DateTime(2024, 6, 15).ToRequiredStruct(),
+                new DateOnly(2024, 6, 15).ToRequiredStruct(),
                 "Test".ToRequiredString(),
                 ExpenseType.Needs,
                 "user123".ToRequiredString()));
@@ -276,7 +276,7 @@ public class ExpenseTransactionTests
         var (expense1, expense2) = EntityTestHelper.CreateTwoWithDifferentIds(() =>
             ExpenseTransaction.From(
                 new Money(50m, "USD").ToRequiredReference(),
-                new DateTime(2024, 6, 15).ToRequiredStruct(),
+                new DateOnly(2024, 6, 15).ToRequiredStruct(),
                 "Test".ToRequiredString(),
                 ExpenseType.Needs,
                 "user123".ToRequiredString()));
@@ -290,14 +290,14 @@ public class ExpenseTransactionTests
     {
         var expense1 = ExpenseTransaction.From(
             new Money(50m, "USD").ToRequiredReference(),
-            new DateTime(2024, 6, 15).ToRequiredStruct(),
+            new DateOnly(2024, 6, 15).ToRequiredStruct(),
             "Groceries".ToRequiredString(),
             ExpenseType.Needs,
             "user123".ToRequiredString());
 
         var expense2 = ExpenseTransaction.From(
             new Money(999m, "EUR").ToRequiredReference(),
-            new DateTime(2023, 1, 1).ToRequiredStruct(),
+            new DateOnly(2023, 1, 1).ToRequiredStruct(),
             "Entertainment".ToRequiredString(),
             ExpenseType.Wants,
             "user999".ToRequiredString());
@@ -309,11 +309,11 @@ public class ExpenseTransactionTests
         expense1.Should().Be(expense2);
     }
 
-    private ExpenseTransaction CreateTestExpense(ExpenseType type = ExpenseType.Needs, DateTime? date = null)
+    private ExpenseTransaction CreateTestExpense(ExpenseType type = ExpenseType.Needs, DateOnly? date = null)
     {
         return ExpenseTransaction.From(
             new Money(50m, "USD").ToRequiredReference(),
-            (date ?? new DateTime(2024, 6, 15)).ToRequiredStruct(),
+            (date ?? new DateOnly(2024, 6, 15)).ToRequiredStruct(),
             "Groceries".ToRequiredString(),
             type,
             "user123".ToRequiredString());

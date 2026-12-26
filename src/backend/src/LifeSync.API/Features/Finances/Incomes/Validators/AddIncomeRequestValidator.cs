@@ -1,11 +1,13 @@
+using FastEndpoints;
 using FluentValidation;
 using LifeSync.API.Features.Finances.Incomes.Models;
+using LifeSync.API.Shared.Services;
 
 namespace LifeSync.API.Features.Finances.Incomes.Validators;
 
-public class AddIncomeRequestValidator : AbstractValidator<AddIncomeRequest>
+public class AddIncomeRequestValidator : Validator<AddIncomeRequest>
 {
-    public AddIncomeRequestValidator()
+    public AddIncomeRequestValidator(TransactionDateValidation dates)
     {
         RuleFor(x => x.Amount)
             .GreaterThan(0)
@@ -20,8 +22,13 @@ public class AddIncomeRequestValidator : AbstractValidator<AddIncomeRequest>
         RuleFor(x => x.Date)
             .NotEmpty()
             .WithMessage("Date is required.")
-            .LessThanOrEqualTo(DateTime.Now)
-            .WithMessage("Income date cannot be in the future.");
+            .Custom((date, context) =>
+            {
+                if (date > dates.GetToday(context))
+                {
+                    context.AddFailure("Income date cannot be in the future.");
+                }
+            });
 
         RuleFor(x => x.Description)
             .NotEmpty()

@@ -8,6 +8,7 @@ using LifeSync.API.Models.Languages;
 using LifeSync.API.Persistence;
 using LifeSync.API.Secrets.Contracts;
 using LifeSync.API.Shared;
+using LifeSync.API.Shared.Services;
 using LifeSync.Common.Required;
 using LifeSync.Common.Results;
 using LifeSync.Tests.Unit.SharedUtils;
@@ -76,7 +77,8 @@ public class AccountImportServiceTests
     }
 
     private ApplicationDbContext CreateContext() => new(_contextOptions, _secretsManager);
-    private IValidator<ImportAccountData> CreateValidator() => new ImportAccountDataValidator();
+    private IValidator<ImportAccountData> CreateValidator() =>
+        new ImportAccountDataValidator(new TransactionDateValidation(new HttpContextAccessor(), TimeProvider.System));
 
     public void Dispose() => _connection.Dispose();
 
@@ -90,6 +92,45 @@ public class AccountImportServiceTests
         AccountImportRequest request = new() { Format = AccountImportFileFormat.Json, File = file };
 
         return (request, testData);
+    }
+
+    [Theory]
+    [InlineData("America/New_York")]
+    [InlineData("Invalid/Zone")]
+    [InlineData("")]
+    [InlineData(null)]
+    public async Task ImportAccountDataAsync_ShouldValidateTodayForEachRequest(string? rejectedZone)
+    {
+        (AccountImportRequest request, ImportAccountData data) = CreateValidTestData();
+        DateOnly date = new(2025, 12, 21);
+        data.ExpenseTransactions[0] = data.ExpenseTransactions[0] with { Date = date };
+        data.IncomeTransactions[0] = data.IncomeTransactions[0] with { Date = date };
+        _dataReader.Format.Returns(request.Format);
+        _dataReader.ReadAsync(request.File, Arg.Any<CancellationToken>()).Returns(data);
+
+        TimeProvider clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(new DateTimeOffset(2025, 12, 20, 23, 30, 0, TimeSpan.Zero));
+        IHttpContextAccessor accessor = Substitute.For<IHttpContextAccessor>();
+        DefaultHttpContext http = new();
+        accessor.HttpContext.Returns(http);
+        if (rejectedZone is not null)
+        {
+            http.Request.Headers["X-Time-Zone"] = rejectedZone;
+        }
+
+        await using ApplicationDbContext context = CreateContext();
+        ImportAccountDataValidator validator = new(new TransactionDateValidation(accessor, clock));
+        AccountImportService service = new(context, [_dataReader], validator, _logger);
+        MessageResult rejected = await service.ImportAccountDataAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
+
+        rejected.IsSuccess.Should().BeFalse();
+        (await context.Users.AsNoTracking().SingleAsync()).Balance.Amount.Should().Be(200);
+        (await context.ExpenseTransactions.AnyAsync()).Should().BeFalse();
+        (await context.IncomeTransactions.AnyAsync()).Should().BeFalse();
+
+        http.Request.Headers["X-Time-Zone"] = "Europe/Sofia";
+        MessageResult accepted = await service.ImportAccountDataAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
+        accepted.IsSuccess.Should().BeTrue();
     }
 
     [Fact]

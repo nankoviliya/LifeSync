@@ -4,8 +4,8 @@ import { ExpenseType, TransactionType } from '@/types/transactionTypes';
 
 export interface ITransactionsFiltersModel {
   description: string | null;
-  startDate: Date | null;
-  endDate: Date | null;
+  startDate: string | null;
+  endDate: string | null;
   expenseTypes: ExpenseType[];
   transactionTypes: TransactionType[];
 }
@@ -49,7 +49,7 @@ export const useTransactions = (filters: ITransactionsFiltersModel) => {
   const { data, isLoading, isSuccess, isError, error, refetch } =
     useReadQuery<ITransactionsGetModel>({
       endpoint: endpointsOptions.getUserTransactions.endpoint,
-      queryKey: [endpointsOptions.getUserTransactions.key],
+      queryKey: [endpointsOptions.getUserTransactions.key, filters],
       config: { params: filters },
       staleTime: 86_400_000,
     });

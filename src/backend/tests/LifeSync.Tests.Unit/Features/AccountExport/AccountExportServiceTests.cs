@@ -175,14 +175,14 @@ public class AccountExportServiceTests
 
         IncomeTransaction incomeTransaction = IncomeTransaction.From(
             new Money(500, "BGN").ToRequiredReference(),
-            DateTime.UtcNow.ToRequiredStruct(),
+            DateOnly.FromDateTime(DateTime.UtcNow).ToRequiredStruct(),
             "Salary".ToRequiredString(),
             _testUserId.ToRequiredString()
         );
 
         ExpenseTransaction expenseTransaction = ExpenseTransaction.From(
             new Money(100, "BGN").ToRequiredReference(),
-            DateTime.UtcNow.ToRequiredStruct(),
+            DateOnly.FromDateTime(DateTime.UtcNow).ToRequiredStruct(),
             "Groceries".ToRequiredString(),
             ExpenseType.Needs,
             _testUserId.ToRequiredString()

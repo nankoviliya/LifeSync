@@ -14,9 +14,26 @@ export const apiClient = axios.create({
   },
 });
 
+const transactionDateEndpoints = new Set([
+  endpoints.finances.addUserExpenseTransaction,
+  endpoints.finances.addUserIncomeTransaction,
+  endpoints.account.importAccountData,
+]);
+
 apiClient.interceptors.request.use((config) => {
   if (config.headers) {
     config.headers.Accept = 'application/json';
+  }
+
+  if (
+    config.method === 'post' &&
+    config.url &&
+    transactionDateEndpoints.has(config.url)
+  ) {
+    config.headers.set(
+      'X-Time-Zone',
+      Intl.DateTimeFormat().resolvedOptions().timeZone,
+    );
   }
 
   config.withCredentials = true;

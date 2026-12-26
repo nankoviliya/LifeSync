@@ -25,7 +25,7 @@ Content-Type: application/json
 }
 
 ### Finances - Get Transactions
-GET {{LifeSync.API_HostAddress}}/finances/transactions?Description=s&StartDate=2025-01-01T00:00:00&EndDate=2025-03-31T23:59:59&expenseTypes[]=Needs&expenseTypes[]=Wants&expenseTypes[]=Savings&transactionTypes[]=Expense&transactionTypes[]=Income
+GET {{LifeSync.API_HostAddress}}/finances/transactions?Description=s&StartDate=2025-01-01&EndDate=2025-03-31&expenseTypes[]=Needs&expenseTypes[]=Wants&expenseTypes[]=Savings&transactionTypes[]=Expense&transactionTypes[]=Income
 Accept: application/json
 Authorization: Bearer {{login.response.body.$.token}}
 

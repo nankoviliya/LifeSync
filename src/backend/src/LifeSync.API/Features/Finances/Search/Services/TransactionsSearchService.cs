@@ -40,7 +40,7 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
 
         if (filters.TransactionTypes.Contains(TransactionType.Expense))
         {
-            IQueryable<ExpenseTransaction> getExpenseTransactionsQuery = GetExpenseTransactionsQuery(userId, filters);
+            IQueryable<ExpenseTransaction> getExpenseTransactionsQuery = GetExpenseTransactionsQuery(userId, request);
 
             List<ExpenseTransaction> userExpenseTransactions =
                 await getExpenseTransactionsQuery.ToListAsync(cancellationToken);
@@ -52,7 +52,7 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
 
         if (filters.TransactionTypes.Contains(TransactionType.Income))
         {
-            IQueryable<IncomeTransaction> getIncomeTransactionsQuery = GetIncomeTransactionsQuery(userId, filters);
+            IQueryable<IncomeTransaction> getIncomeTransactionsQuery = GetIncomeTransactionsQuery(userId, request);
 
             List<IncomeTransaction> userIncomeTransactions =
                 await getIncomeTransactionsQuery.ToListAsync(cancellationToken);
@@ -107,8 +107,9 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
     }
 
     private IQueryable<ExpenseTransaction> GetExpenseTransactionsQuery(RequiredString userId,
-        SearchTransactionsFilters filters)
+        SearchTransactionsRequest request)
     {
+        SearchTransactionsFilters filters = request.Filters;
         IQueryable<ExpenseTransaction> query = _databaseContext.ExpenseTransactions.AsQueryable();
 
         query = query.Where(x => x.UserId.Equals(userId.Value));
@@ -118,14 +119,14 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
             query = query.Where(x => x.Description.Contains(filters.Description));
         }
 
-        if (filters.StartDate.HasValue)
+        if (request.StartDate.HasValue)
         {
-            query = query.Where(x => x.Date >= filters.StartDate.Value);
+            query = query.Where(x => x.Date >= request.StartDate.Value);
         }
 
-        if (filters.EndDate.HasValue)
+        if (request.EndDate.HasValue)
         {
-            query = query.Where(x => x.Date <= filters.EndDate.Value);
+            query = query.Where(x => x.Date <= request.EndDate.Value);
         }
 
         if (filters.ExpenseTypes is not null && filters.ExpenseTypes.Count > 0)
@@ -139,8 +140,9 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
     }
 
     private IQueryable<IncomeTransaction> GetIncomeTransactionsQuery(RequiredString userId,
-        SearchTransactionsFilters filters)
+        SearchTransactionsRequest request)
     {
+        SearchTransactionsFilters filters = request.Filters;
         IQueryable<IncomeTransaction> query = _databaseContext.IncomeTransactions.AsQueryable();
 
         query = query.Where(x => x.UserId.Equals(userId.Value));
@@ -150,14 +152,14 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
             query = query.Where(x => x.Description.Contains(filters.Description));
         }
 
-        if (filters.StartDate.HasValue)
+        if (request.StartDate.HasValue)
         {
-            query = query.Where(x => x.Date >= filters.StartDate.Value);
+            query = query.Where(x => x.Date >= request.StartDate.Value);
         }
 
-        if (filters.EndDate.HasValue)
+        if (request.EndDate.HasValue)
         {
-            query = query.Where(x => x.Date <= filters.EndDate.Value);
+            query = query.Where(x => x.Date <= request.EndDate.Value);
         }
 
         query = query.AsNoTracking().OrderByDescending(x => x.Date);
@@ -171,7 +173,7 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
             Id = x.Id.ToString(),
             Amount = x.Amount.Amount,
             Currency = x.Amount.CurrencyCode,
-            Date = x.Date.ToString("yyyy-MM-dd"),
+            Date = x.Date,
             Description = x.Description,
             ExpenseType = x.ExpenseType,
             TransactionType = TransactionType.Expense
@@ -183,7 +185,7 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
             Id = x.Id.ToString(),
             Amount = x.Amount.Amount,
             Currency = x.Amount.CurrencyCode,
-            Date = x.Date.ToString("yyyy-MM-dd"),
+            Date = x.Date,
             Description = x.Description,
             TransactionType = TransactionType.Income
         };

@@ -79,7 +79,7 @@ public class TransactionsSearchServiceTests
 
         ExpenseTransaction expense1 = ExpenseTransaction.From(
             new Money(100, "BGN").ToRequiredReference(),
-            new DateTime(2024, 10, 1, 0, 0, 0, DateTimeKind.Utc).ToRequiredStruct(),
+            new DateOnly(2024, 10, 1).ToRequiredStruct(),
             "Groceries".ToRequiredString(),
             ExpenseType.Needs,
             _testUserId.ToRequiredString()
@@ -87,7 +87,7 @@ public class TransactionsSearchServiceTests
 
         ExpenseTransaction expense2 = ExpenseTransaction.From(
             new Money(200, "BGN").ToRequiredReference(),
-            new DateTime(2024, 10, 5, 0, 0, 0, DateTimeKind.Utc).ToRequiredStruct(),
+            new DateOnly(2024, 10, 5).ToRequiredStruct(),
             "Entertainment".ToRequiredString(),
             ExpenseType.Wants,
             _testUserId.ToRequiredString()
@@ -95,7 +95,7 @@ public class TransactionsSearchServiceTests
 
         ExpenseTransaction expense3 = ExpenseTransaction.From(
             new Money(300, "BGN").ToRequiredReference(),
-            new DateTime(2024, 10, 10, 0, 0, 0, DateTimeKind.Utc).ToRequiredStruct(),
+            new DateOnly(2024, 10, 10).ToRequiredStruct(),
             "Investment".ToRequiredString(),
             ExpenseType.Savings,
             _testUserId.ToRequiredString()
@@ -103,14 +103,14 @@ public class TransactionsSearchServiceTests
 
         IncomeTransaction income1 = IncomeTransaction.From(
             new Money(1500, "BGN").ToRequiredReference(),
-            new DateTime(2024, 10, 1, 0, 0, 0, DateTimeKind.Utc).ToRequiredStruct(),
+            new DateOnly(2024, 10, 1).ToRequiredStruct(),
             "Salary".ToRequiredString(),
             _testUserId.ToRequiredString()
         );
 
         IncomeTransaction income2 = IncomeTransaction.From(
             new Money(500, "BGN").ToRequiredReference(),
-            new DateTime(2024, 10, 15, 0, 0, 0, DateTimeKind.Utc).ToRequiredStruct(),
+            new DateOnly(2024, 10, 15).ToRequiredStruct(),
             "Bonus".ToRequiredString(),
             _testUserId.ToRequiredString()
         );
@@ -278,10 +278,10 @@ public class TransactionsSearchServiceTests
 
         SearchTransactionsRequest request = new()
         {
+            StartDate = new DateOnly(2024, 10, 5),
             Filters = new SearchTransactionsFilters
             {
-                TransactionTypes = [TransactionType.Expense],
-                StartDate = new DateTime(2024, 10, 5, 0, 0, 0, DateTimeKind.Utc)
+                TransactionTypes = [TransactionType.Expense]
             }
         };
 
@@ -301,10 +301,10 @@ public class TransactionsSearchServiceTests
 
         SearchTransactionsRequest request = new()
         {
+            EndDate = new DateOnly(2024, 10, 5),
             Filters = new SearchTransactionsFilters
             {
-                TransactionTypes = [TransactionType.Expense],
-                EndDate = new DateTime(2024, 10, 5, 0, 0, 0, DateTimeKind.Utc)
+                TransactionTypes = [TransactionType.Expense]
             }
         };
 
@@ -324,11 +324,11 @@ public class TransactionsSearchServiceTests
 
         SearchTransactionsRequest request = new()
         {
+            StartDate = new DateOnly(2024, 10, 2),
+            EndDate = new DateOnly(2024, 10, 9),
             Filters = new SearchTransactionsFilters
             {
-                TransactionTypes = [TransactionType.Expense],
-                StartDate = new DateTime(2024, 10, 2, 0, 0, 0, DateTimeKind.Utc),
-                EndDate = new DateTime(2024, 10, 9, 0, 0, 0, DateTimeKind.Utc)
+                TransactionTypes = [TransactionType.Expense]
             }
         };
 
@@ -387,8 +387,8 @@ public class TransactionsSearchServiceTests
         result.IsSuccess.Should().BeTrue();
         result.Data!.Transactions.Should().HaveCount(5);
 
-        List<DateTime> dates = result.Data.Transactions
-            .Select(t => DateTime.Parse(t.Date))
+        List<DateOnly> dates = result.Data.Transactions
+            .Select(t => t.Date)
             .ToList();
 
         dates.Should().BeInDescendingOrder();
@@ -485,7 +485,7 @@ public class TransactionsSearchServiceTests
 
         ExpenseTransaction anotherExpense = ExpenseTransaction.From(
             new Money(50, "BGN").ToRequiredReference(),
-            DateTime.UtcNow.ToRequiredStruct(),
+            DateOnly.FromDateTime(DateTime.UtcNow).ToRequiredStruct(),
             "Another user expense".ToRequiredString(),
             ExpenseType.Needs,
             anotherUser.Id.ToRequiredString()

@@ -6,7 +6,7 @@ public record AddIncomeRequest
 
     public required string Currency { get; init; }
 
-    public required DateTime Date { get; init; }
+    public required DateOnly Date { get; init; }
 
     public required string Description { get; init; }
 }

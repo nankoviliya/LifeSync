@@ -27,7 +27,7 @@ public static class ExportData
                     Currency = "USD",
                     Description = "Test Expense",
                     ExpenseType = ExpenseType.Needs,
-                    Date = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+                    Date = new DateOnly(2025, 1, 1)
                 }
             ],
             IncomeTransactions =
@@ -38,7 +38,7 @@ public static class ExportData
                     Amount = 1000.00m,
                     Currency = "USD",
                     Description = "Test Income",
-                    Date = new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+                    Date = new DateOnly(2025, 1, 1)
                 }
             ]
         };

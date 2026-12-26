@@ -4,20 +4,21 @@ namespace LifeSync.Tests.Integration.Features.Finances.Search;
 
 public static class TestFilterBuilder
 {
-    public static string Build(SearchTransactionsFilters filters)
+    public static string Build(SearchTransactionsRequest request)
     {
+        SearchTransactionsFilters filters = request.Filters;
         List<string> queryParams = new();
 
         queryParams.Add($"description={Uri.EscapeDataString(filters.Description ?? string.Empty)}");
 
-        if (filters.StartDate.HasValue)
+        if (request.StartDate.HasValue)
         {
-            queryParams.Add($"startDate={filters.StartDate.Value:yyyy-MM-dd}");
+            queryParams.Add($"startDate={request.StartDate.Value:yyyy-MM-dd}");
         }
 
-        if (filters.EndDate.HasValue)
+        if (request.EndDate.HasValue)
         {
-            queryParams.Add($"endDate={filters.EndDate.Value:yyyy-MM-dd}");
+            queryParams.Add($"endDate={request.EndDate.Value:yyyy-MM-dd}");
         }
 
         if (filters.ExpenseTypes != null && filters.ExpenseTypes.Count > 0)
