@@ -21,14 +21,20 @@ public class SecretsManager(
 
         var dbSecret = appSecrets.Database;
 
-        return new NpgsqlConnectionStringBuilder
+        var connection = new NpgsqlConnectionStringBuilder
         {
             Host = dbSecret.Host,
             Port = dbSecret.Port,
             Database = dbSecret.DbInstanceIdentifier,
             Username = dbSecret.Username,
             Password = dbSecret.Password
-        }.ConnectionString;
+        };
+        if (appSecrets.DbVerifyTls is bool verifyTls)
+        {
+            connection.SslMode = verifyTls ? SslMode.VerifyFull : SslMode.Disable;
+        }
+
+        return connection.ConnectionString;
     }
 
     public async Task<JwtSecrets> GetJwtSecretsAsync()

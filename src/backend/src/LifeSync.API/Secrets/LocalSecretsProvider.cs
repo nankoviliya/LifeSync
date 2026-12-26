@@ -9,12 +9,15 @@ namespace LifeSync.API.Secrets;
 public class LocalSecretsProvider : ISecretsProvider
 {
     private readonly IConfiguration _configuration;
+    private readonly bool? _verifyTls;
     private readonly string? _databasePassword;
     private readonly string? _signingKey;
 
     public LocalSecretsProvider(IConfiguration configuration, IWebHostEnvironment environment)
     {
         _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+
+        _verifyTls = configuration.GetValue<bool?>("DB_VERIFY_TLS") ?? (environment.IsProduction() ? true : null);
 
         if (!environment.IsDevelopment())
         {
@@ -58,6 +61,7 @@ public class LocalSecretsProvider : ISecretsProvider
                 DbPasswd = _databasePassword ?? _configuration["DB_PASSWD"] ?? throw new InvalidOperationException("DB_PASSWD configuration is required"),
                 DbHost = _configuration["DB_HOST"] ?? throw new InvalidOperationException("DB_HOST configuration is required"),
                 DbPort = _configuration.GetValue<int?>("DB_PORT") ?? throw new InvalidOperationException("DB_PORT configuration is required"),
+                DbVerifyTls = _verifyTls,
                 DbName = _configuration["DB_NAME"] ?? throw new InvalidOperationException("DB_NAME configuration is required"),
                 JwtSecretKey = _signingKey ?? _configuration["JWT_SECRET_KEY"] ?? throw new InvalidOperationException("JWT_SECRET_KEY configuration is required"),
                 JwtIssuer = _configuration["JWT_ISSUER"] ?? throw new InvalidOperationException("JWT_ISSUER configuration is required"),

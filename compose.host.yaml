@@ -34,6 +34,7 @@ services:
       retries: 20
 
   api:
+    init: true
     build:
       context: src/backend
       target: hosting
@@ -49,6 +50,7 @@ services:
       ASPNETCORE_HTTP_PORTS: "8080"
       SECRETS_PATH: /run/secrets
       DB_HOST: database
+      DB_VERIFY_TLS: "false"
       DB_PORT: "5432"
       DB_NAME: lifesync
       DB_USER: lifesync

@@ -48,6 +48,7 @@ public class SecretsManagerTests
     private static void AssertConnectionString(string connectionString, AppSecrets expected)
     {
         var settings = new System.Data.Common.DbConnectionStringBuilder { ConnectionString = connectionString };
+        settings.ContainsKey("SSL Mode").Should().BeFalse();
         settings["Host"].Should().Be(expected.DbHost);
         settings["Port"].Should().Be(expected.DbPort.ToString());
         settings["Database"].Should().Be(expected.DbName);

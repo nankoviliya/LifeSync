@@ -70,6 +70,50 @@ Production no longer retrieves credentials from AWS Secrets Manager. Before upgr
 
 Production requires HTTPS termination at a trusted reverse proxy. Serve the web application and API on the same origin.
 
+### External PostgreSQL in Production
+
+Use a dedicated PostgreSQL 17 database and a non-admin login that owns it. The API applies migrations on startup. Back up existing data first. Use a server DNS name matching its TLS certificate and allow connections from the API only.
+
+Skip the bundled setup command. Outside the repository, prepare a protected directory containing the two credential files described above and the server's trusted CA certificate in `ca.crt`. Grant the container's API user (UID 1654) read access to the files and traversal of the directory. Export its absolute Docker host path as `LIFESYNC_SECRETS_DIR` in your shell. Also export `DB_HOST`, `DB_NAME`, `DB_USER` and optionally `DB_PORT`.
+
+If another installation shares this host, export a unique `COMPOSE_PROJECT_NAME` and an unused `LIFESYNC_PORT` first. Use Compose with [!override and !reset support](https://docs.docker.com/reference/compose-file/merge/). Save this as `compose.external.yaml` beside `compose.host.yaml`. The override replaces the bundled API settings so the private database's TLS exception cannot carry over. Omit `PGSSLROOTCERT` if the server certificate chains to a CA trusted by the API image. Keep the existing JWT settings when upgrading.
+
+```yaml
+services:
+  database:
+    profiles: [bundled]
+  api:
+    depends_on: !reset {}
+    volumes:
+      - "${LIFESYNC_SECRETS_DIR:?Set LIFESYNC_SECRETS_DIR}:/run/secrets:ro"
+    environment: !override
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      SECRETS_PATH: /run/secrets
+      JWT_ISSUER: lifesync
+      JWT_AUDIENCE: lifesync-web
+      JWT_EXPIRY_MINUTES: "30"
+      TRUSTED_WEB_NETWORK: ${TRUSTED_WEB_NETWORK:-}
+      DB_HOST: ${DB_HOST:?Set DB_HOST}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:?Set DB_NAME}
+      DB_USER: ${DB_USER:?Set DB_USER}
+      DB_VERIFY_TLS: "true"
+      PGSSLROOTCERT: /run/secrets/ca.crt
+```
+
+```sh
+docker compose --env-file /dev/null -f compose.host.yaml -f compose.external.yaml config --services
+```
+
+Confirm that only `api` and `web` are listed. Check that the exported database name and host identify the intended database before starting. On Linux, `--env-file /dev/null` prevents Compose from loading a development `.env` file.
+
+```sh
+docker compose --env-file /dev/null -f compose.host.yaml -f compose.external.yaml up -d --build --wait
+```
+
+Use the same exported settings, `--env-file` and both Compose files for every command. If the images are already built for this project, use `--no-build` in place of `--build`. Production verifies the certificate and host name by default. If verification fails, check the DNS name and CA file. Keep `DB_VERIFY_TLS` enabled for external databases.
+
 You can run the whole stack with Docker (no local PostgreSQL installation required), or run each project manually.
 
 ### With Docker

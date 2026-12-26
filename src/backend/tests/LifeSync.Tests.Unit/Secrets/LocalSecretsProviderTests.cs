@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Npgsql;
 using NSubstitute;
 using System.Text;
 
@@ -80,14 +81,18 @@ public class LocalSecretsProviderTests
             .WithMessage(SecretsConstants.ApplicationSecretsRetrievalErrorMessage);
     }
 
-    [Fact]
-    public async Task GetAppSecretsAsync_Production_UsesMountedSecrets()
+    [Theory]
+    [InlineData(null, SslMode.VerifyFull)]
+    [InlineData("true", SslMode.VerifyFull)]
+    [InlineData("false", SslMode.Disable)]
+    public async Task GetAppSecretsAsync_Production_UsesMountedSecrets(string? verifyTls, SslMode expectedMode)
     {
         DirectoryInfo directory = Directory.CreateTempSubdirectory();
         try
         {
             IConfiguration configuration = CreateValidMockConfiguration();
             configuration["SECRETS_PATH"] = directory.FullName;
+            configuration["DB_VERIFY_TLS"] = verifyTls;
             string password = Guid.NewGuid().ToString();
             string key = Guid.NewGuid().ToString("N");
             File.WriteAllText(Path.Combine(directory.FullName, "DB_PASSWD"), password + Environment.NewLine);
@@ -98,6 +103,8 @@ public class LocalSecretsProviderTests
 
             result.DbPasswd.Should().Be(password);
             result.JwtSecretKey.Should().Be(key);
+            string connection = await services.GetRequiredService<ISecretsManager>().GetConnectionStringAsync();
+            new NpgsqlConnectionStringBuilder(connection).SslMode.Should().Be(expectedMode);
         }
         finally
         {

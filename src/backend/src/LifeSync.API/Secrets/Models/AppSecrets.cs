@@ -19,6 +19,9 @@ public sealed class AppSecrets
     [JsonPropertyName("DB_PORT")]
     public required int DbPort { get; init; }
 
+    [JsonPropertyName("DB_VERIFY_TLS")]
+    public bool? DbVerifyTls { get; init; }
+
     [JsonPropertyName("DB_NAME")]
     public required string DbName { get; init; }
 
