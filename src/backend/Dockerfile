@@ -4,6 +4,7 @@ WORKDIR /app
 
 # restore
 COPY .editorconfig /app/
+COPY src/LifeSync.Common/LifeSync.Common.csproj LifeSync.Common/
 COPY src/LifeSync.API/LifeSync.API.csproj LifeSync.API/
 
 WORKDIR /app/LifeSync.API
@@ -20,7 +21,13 @@ WORKDIR /app/LifeSync.API
 RUN dotnet publish "LifeSync.API.csproj" -c Release -o /out
 
 #Stage 3: Run Stage
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS run
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /out ./
 ENTRYPOINT [ "dotnet", "LifeSync.API.dll" ]
+
+FROM runtime AS hosting
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+USER $APP_UID
+
+FROM runtime AS run

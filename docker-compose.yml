@@ -14,7 +14,13 @@ services:
       - ${NETWORK_NAME}
 
   react-frontend:
-    build: ./src/frontend/life-sync-react-client
+    build:
+      context: ./src/frontend/life-sync-react-client
+      dockerfile: Dockerfile.host
+    environment:
+      API_UPSTREAM: api:8080
+      DNS_RESOLVER: 127.0.0.11
+      TRUSTED_PROXY_IP: 127.0.0.1
     ports:
       - "4200:8080"
     depends_on:

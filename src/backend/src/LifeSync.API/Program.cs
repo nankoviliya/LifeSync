@@ -6,6 +6,7 @@ using LifeSync.API.Extensions;
 using LifeSync.API.OpenApi;
 using LifeSync.API.Persistence;
 using LifeSync.API.Shared.Services;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -88,6 +89,20 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
+    string? trustedNetwork = app.Configuration["TRUSTED_WEB_NETWORK"];
+    if (!string.IsNullOrWhiteSpace(trustedNetwork))
+    {
+        ForwardedHeadersOptions options = new()
+        {
+            ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+            RequireHeaderSymmetry = true
+        };
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+        options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(trustedNetwork));
+        app.UseForwardedHeaders(options);
+    }
+
     app.MapGet("/health/live", () => Results.Ok());
     app.MapGet("/health/ready", async (ApplicationDbContext context, CancellationToken cancellationToken) =>
         await context.Database.CanConnectAsync(cancellationToken)

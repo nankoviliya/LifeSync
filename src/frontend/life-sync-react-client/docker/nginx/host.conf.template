@@ -1,0 +1,34 @@
+geo $trusted_proxy {
+    default 0;
+    ${TRUSTED_PROXY_IP} 1;
+}
+
+map $trusted_proxy $client_ip {
+    default $remote_addr;
+    1 $http_x_forwarded_for;
+}
+
+map "$trusted_proxy:$http_x_forwarded_proto" $client_scheme {
+    default $scheme;
+    "1:https" https;
+}
+
+server {
+    listen 8080;
+    root /usr/share/nginx/html;
+    access_log off;
+
+    location /api/ {
+        client_max_body_size 30000000;
+        resolver ${DNS_RESOLVER} valid=5s;
+        set $api ${API_UPSTREAM};
+        proxy_pass http://$api;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $client_ip;
+        proxy_set_header X-Forwarded-Proto $client_scheme;
+    }
+
+    location / {
+        try_files $uri /index.html;
+    }
+}

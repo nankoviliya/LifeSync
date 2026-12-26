@@ -33,7 +33,58 @@ services:
       timeout: 3s
       retries: 20
 
+  api:
+    build:
+      context: src/backend
+      target: hosting
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    networks: [frontend, backend]
+    volumes:
+      - api-secrets:/run/secrets:ro
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      SECRETS_PATH: /run/secrets
+      DB_HOST: database
+      DB_PORT: "5432"
+      DB_NAME: lifesync
+      DB_USER: lifesync
+      JWT_ISSUER: lifesync
+      JWT_AUDIENCE: lifesync-web
+      JWT_EXPIRY_MINUTES: "30"
+      TRUSTED_WEB_NETWORK: ${TRUSTED_WEB_NETWORK:-}
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "-o", "/dev/null", "http://127.0.0.1:8080/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  web:
+    build:
+      context: src/frontend/life-sync-react-client
+      dockerfile: Dockerfile.host
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [frontend]
+    ports:
+      - "127.0.0.1:${LIFESYNC_PORT:-8088}:8080"
+    environment:
+      API_UPSTREAM: api:8080
+      DNS_RESOLVER: 127.0.0.11
+      TRUSTED_PROXY_IP: ${TRUSTED_PROXY_IP:-127.0.0.1}
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
 networks:
+  frontend:
   backend:
     internal: true
 
