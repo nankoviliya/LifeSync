@@ -271,6 +271,33 @@ public class TransactionsSearchServiceTests
         result.Data.Transactions[0].Description.Should().Be("Groceries");
     }
 
+    [Theory]
+    [InlineData(TransactionType.Expense, "GROCERIES", "Groceries")]
+    [InlineData(TransactionType.Income, "SALARY", "Salary")]
+    public async Task SearchTransactionsAsync_ShouldIgnoreCase_WhenFilteringByDescription(
+        TransactionType transactionType, string search, string expectedDescription)
+    {
+        await SeedTestDataAsync();
+
+        SearchTransactionsRequest request = new()
+        {
+            Filters = new SearchTransactionsFilters
+            {
+                TransactionTypes = [transactionType],
+                Description = search
+            }
+        };
+
+        TransactionsSearchService sut = new(CreateContext(), _logger);
+
+        DataResult<SearchTransactionsResponse> result =
+            await sut.SearchTransactionsAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Data!.Transactions.Should().HaveCount(1);
+        result.Data.Transactions[0].Description.Should().Be(expectedDescription);
+    }
+
     [Fact]
     public async Task SearchTransactionsAsync_ShouldFilterByStartDate()
     {
