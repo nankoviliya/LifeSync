@@ -1,6 +1,7 @@
 services:
   api:
     build: ./src/backend
+    init: true
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
       ConnectionStrings__LifeSync: "Host=database;Database=${DB_NAME};Username=${DB_USER};Password='${DB_PASSWD}'"
