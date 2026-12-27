@@ -32,6 +32,8 @@ LifeSync/
 │   └── scripts/               # Development scripts
 ├── compose.yaml               # Shared services
 ├── compose.override.yaml      # Development settings, loaded automatically
+├── compose.production.yaml    # Private installation, see README
+├── hosting/                   # Creates the production secrets
 └── README.md
 ```
 
