@@ -27,7 +27,6 @@ jobs:
         run: dotnet test --no-build --verbosity normal ./src/backend/LifeSync.slnx
         env:
           ASPNETCORE_ENVIRONMENT: Development
-          DOCKER: "false"
           DB_USER: "postgres"
           DB_PASSWD: "YourStrongPassword123!"
           DB_HOST: "localhost"
