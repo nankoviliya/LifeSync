@@ -12,7 +12,8 @@ export interface Period {
   isCustom: boolean;
 }
 
-const toIsoDate = (date: Date) => formatISO(date, { representation: 'date' });
+export const toIsoDate = (date: Date) =>
+  formatISO(date, { representation: 'date' });
 
 export const getMonthPeriod = (date: Date): Period => ({
   from: toIsoDate(startOfMonth(date)),

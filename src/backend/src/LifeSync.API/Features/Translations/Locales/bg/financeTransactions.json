@@ -1,13 +1,4 @@
 {
-  "add-new-income-transaction-button-label": "Добави нова доходна операция",
-  "add-new-expense-transaction-button-label": "Добави нова разходна операция",
-
-  "new-transaction-input-amount-label": "Сума",
-  "new-transaction-input-currency-label": "Валута",
-  "new-transaction-input-date-label": "Дата",
-  "new-transaction-input-description-label": "Описание",
-  "new-expense-transaction-input-expense-type-label": "Тип разход",
-
   "money-title": "Пари",
   "money-my-balance": "Моят баланс",
   "money-spent-in-month": "Похарчено · {{month}}",
@@ -44,6 +35,20 @@
   "money-clear-filters": "Изчисти филтрите",
   "money-selected-period": "Избран период",
   "money-reset-all": "Нулирай всичко",
+
+  "money-add": "Добави",
+  "money-add-transaction": "Добави транзакция",
+  "money-amount-in": "Сума в {{currency}}",
+  "money-save": "Запази",
+  "money-cancel": "Отказ",
+  "money-close": "Затвори",
+  "money-amount-error": "Въведи сума над 0.",
+  "money-balance-error": "Сумата е по-голяма от баланса ти.",
+  "money-description-required": "Въведи описание.",
+  "money-description-too-long": "Използвай най-много {{max}} знака.",
+  "money-date-required": "Избери дата.",
+  "money-date-future": "Датата не може да е в бъдещето.",
+  "money-save-error": "Транзакцията не можа да се запази. Опитай отново.",
 
   "money-load-error": "Транзакциите не можаха да се заредят.",
   "money-load-retry": "Опитай отново",
