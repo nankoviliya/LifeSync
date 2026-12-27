@@ -77,11 +77,11 @@ This is the fastest way to get everything running. It builds and starts the API,
 
 **Steps:**
 
-1. Create a repository-root `.env` with `ASPNETCORE_ENVIRONMENT=Development`, `NETWORK_NAME=life-sync-network`, `DB_NAME`, `DB_USER`, `DB_PASSWD` and `JWT_SECRET_KEY` (at least 32 characters). Compose builds the API settings from them. PostgreSQL initializes the database and role from these settings on first use of the new volume. From the repository root, start all services:
+1. Create a repository-root `.env` with `ASPNETCORE_ENVIRONMENT=Development`, `NETWORK_NAME=life-sync-network`, `DB_NAME`, `DB_USER`, `DB_PASSWD` and `JWT_SECRET_KEY` (at least 32 characters). `DB_PASSWD` must not contain a single quote. Compose builds the API settings from them. PostgreSQL initializes the database and role from these settings on first use of the new volume. From the repository root, start all services:
    ```bash
-   docker compose up -d --wait
+   docker compose up -d --build --wait
    ```
-   The first run builds the images and applies the database setup; subsequent runs reuse them.
+   This builds the images from the current code and applies the database migrations.
 
 2. Once the containers are healthy, access the apps:
    - API: `http://localhost:7200`

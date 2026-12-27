@@ -7,7 +7,6 @@ using LifeSync.Common.Required;
 using LifeSync.Common.Results;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using NSubstitute;
 using System.Data.Common;
 
 namespace LifeSync.Tests.Unit.Features.FrontendSettings.Services;
@@ -19,7 +18,6 @@ public class FrontendSettingsServiceTests
 
     public FrontendSettingsServiceTests()
     {
-
         _connection = new SqliteConnection("Filename=:memory:");
         _connection.Open();
 

@@ -87,7 +87,7 @@ npm start
 
 ```bash
 docker-compose pull
-docker-compose up -d --wait  # Starts API, frontends, and SQL Server
+docker-compose up -d --build --wait  # Starts API, frontends, and SQL Server
 ```
 
 ### Git Workflow
