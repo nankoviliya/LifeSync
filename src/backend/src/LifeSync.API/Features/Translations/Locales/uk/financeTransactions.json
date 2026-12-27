@@ -1,13 +1,4 @@
 {
-  "add-new-income-transaction-button-label": "Додати нову транзакцію доходів",
-  "add-new-expense-transaction-button-label": "Додати нову транзакцію витрат",
-
-  "new-transaction-input-amount-label": "Сума",
-  "new-transaction-input-currency-label": "Валюта",
-  "new-transaction-input-date-label": "Дата",
-  "new-transaction-input-description-label": "Опис",
-  "new-expense-transaction-input-expense-type-label": "Тип витрат",
-
   "money-title": "Гроші",
   "money-my-balance": "Мій баланс",
   "money-spent-in-month": "Витрачено · {{month}}",
@@ -44,6 +35,20 @@
   "money-clear-filters": "Скинути фільтри",
   "money-selected-period": "Вибраний період",
   "money-reset-all": "Скинути все",
+
+  "money-add": "Додати",
+  "money-add-transaction": "Додати транзакцію",
+  "money-amount-in": "Сума в {{currency}}",
+  "money-save": "Зберегти",
+  "money-cancel": "Скасувати",
+  "money-close": "Закрити",
+  "money-amount-error": "Введіть суму більше 0.",
+  "money-balance-error": "Сума більша за ваш баланс.",
+  "money-description-required": "Введіть опис.",
+  "money-description-too-long": "Не більше {{max}} символів.",
+  "money-date-required": "Виберіть дату.",
+  "money-date-future": "Дата не може бути в майбутньому.",
+  "money-save-error": "Не вдалося зберегти транзакцію. Спробуйте ще раз.",
 
   "money-load-error": "Не вдалося завантажити транзакції.",
   "money-load-retry": "Повторити",

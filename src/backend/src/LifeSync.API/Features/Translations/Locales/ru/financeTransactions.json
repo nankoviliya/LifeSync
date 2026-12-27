@@ -1,13 +1,4 @@
 {
-  "add-new-income-transaction-button-label": "Добавить новую доходную операцию",
-  "add-new-expense-transaction-button-label": "Добавить новую расходную операцию",
-
-  "new-transaction-input-amount-label": "Сумма",
-  "new-transaction-input-currency-label": "Валюта",
-  "new-transaction-input-date-label": "Дата",
-  "new-transaction-input-description-label": "Описание",
-  "new-expense-transaction-input-expense-type-label": "Тип расхода",
-
   "money-title": "Деньги",
   "money-my-balance": "Мой баланс",
   "money-spent-in-month": "Потрачено · {{month}}",
@@ -44,6 +35,20 @@
   "money-clear-filters": "Сбросить фильтры",
   "money-selected-period": "Выбранный период",
   "money-reset-all": "Сбросить всё",
+
+  "money-add": "Добавить",
+  "money-add-transaction": "Добавить транзакцию",
+  "money-amount-in": "Сумма в {{currency}}",
+  "money-save": "Сохранить",
+  "money-cancel": "Отмена",
+  "money-close": "Закрыть",
+  "money-amount-error": "Введите сумму больше 0.",
+  "money-balance-error": "Сумма больше вашего баланса.",
+  "money-description-required": "Введите описание.",
+  "money-description-too-long": "Не более {{max}} символов.",
+  "money-date-required": "Выберите дату.",
+  "money-date-future": "Дата не может быть в будущем.",
+  "money-save-error": "Не удалось сохранить транзакцию. Попробуйте ещё раз.",
 
   "money-load-error": "Не удалось загрузить транзакции.",
   "money-load-retry": "Повторить",

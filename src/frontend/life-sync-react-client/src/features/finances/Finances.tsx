@@ -6,12 +6,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AddTransaction } from '@/features/finances/components/AddTransaction';
 import { MoneyFilters } from '@/features/finances/components/MoneyFilters';
 import { MoneySummary } from '@/features/finances/components/MoneySummary';
 import { PeriodPicker } from '@/features/finances/components/PeriodPicker';
 import { TransactionsTable } from '@/features/finances/components/TransactionsTable';
 import { useMoneyPage } from '@/features/finances/hooks/useMoneyPage';
-import { NewTransactionButtons } from '@/features/finances/transactions/components/NewTransactionButtons';
 import { useAppTranslations } from '@/hooks/useAppTranslations';
 import { cn } from '@/lib/utils';
 
@@ -58,7 +58,7 @@ export const Finances = () => {
             </span>
           )}
         </h2>
-        <NewTransactionButtons />
+        <AddTransaction />
       </div>
 
       <div className="mt-5 flex flex-wrap gap-[9px] md:flex-nowrap md:gap-3">

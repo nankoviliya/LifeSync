@@ -1,13 +1,4 @@
 {
-  "add-new-income-transaction-button-label": "Add new income transaction",
-  "add-new-expense-transaction-button-label": "Add new expense transaction",
-
-  "new-transaction-input-amount-label": "Amount",
-  "new-transaction-input-currency-label": "Currency",
-  "new-transaction-input-date-label": "Date",
-  "new-transaction-input-description-label": "Description",
-  "new-expense-transaction-input-expense-type-label": "Expense Type",
-
   "money-title": "Money",
   "money-my-balance": "My balance",
   "money-spent-in-month": "Spent in {{month}}",
@@ -44,6 +35,20 @@
   "money-clear-filters": "Clear filters",
   "money-selected-period": "Selected period",
   "money-reset-all": "Reset all",
+
+  "money-add": "Add",
+  "money-add-transaction": "Add transaction",
+  "money-amount-in": "Amount in {{currency}}",
+  "money-save": "Save",
+  "money-cancel": "Cancel",
+  "money-close": "Close",
+  "money-amount-error": "Enter an amount above 0.",
+  "money-balance-error": "This is more than your balance.",
+  "money-description-required": "Enter a description.",
+  "money-description-too-long": "Use {{max}} characters or fewer.",
+  "money-date-required": "Choose a date.",
+  "money-date-future": "The date can’t be in the future.",
+  "money-save-error": "We couldn’t save the transaction. Please try again.",
 
   "money-load-error": "Couldn’t load your transactions.",
   "money-load-retry": "Retry",

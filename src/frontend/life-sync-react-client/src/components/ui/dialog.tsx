@@ -81,7 +81,7 @@ const DialogContent = React.forwardRef<
             type="button"
             data-slot="dialog-close"
             aria-label={closeLabel}
-            className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-ring absolute top-4 right-4 inline-flex size-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className="text-foreground hover:bg-accent focus-visible:outline-ring absolute top-2.5 right-2.5 inline-flex size-10 cursor-pointer items-center justify-center rounded-[var(--radius-control)] transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5"
           >
             <X aria-hidden="true" />
             <span className="sr-only">{closeLabel}</span>
