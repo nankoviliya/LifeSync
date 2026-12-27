@@ -50,6 +50,11 @@ public class ExpenseService : BaseService, IExpenseService
                 return Failure<Guid>(FinancesResultMessages.CurrencyMismatch);
             }
 
+            if (!user.HasSufficientBalance(expenseAmount))
+            {
+                return Failure<Guid>(FinancesResultMessages.InsufficientBalance);
+            }
+
             ExpenseTransaction transactionData = ExpenseTransaction.From(
                 expenseAmount.ToRequiredReference(),
                 request.Date.ToRequiredStruct(),
