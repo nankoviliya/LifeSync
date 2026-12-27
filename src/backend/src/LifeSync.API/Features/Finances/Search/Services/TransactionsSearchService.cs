@@ -116,7 +116,7 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
 
         if (!string.IsNullOrEmpty(filters.Description))
         {
-            query = query.Where(x => x.Description.Contains(filters.Description));
+            query = query.Where(x => x.Description.ToLower().Contains(filters.Description.ToLower()));
         }
 
         if (request.StartDate.HasValue)
@@ -149,7 +149,7 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
 
         if (!string.IsNullOrEmpty(filters.Description))
         {
-            query = query.Where(x => x.Description.Contains(filters.Description));
+            query = query.Where(x => x.Description.ToLower().Contains(filters.Description.ToLower()));
         }
 
         if (request.StartDate.HasValue)
