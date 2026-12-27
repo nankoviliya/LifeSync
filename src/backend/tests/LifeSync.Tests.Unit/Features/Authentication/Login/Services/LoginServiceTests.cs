@@ -82,8 +82,9 @@ public class LoginServiceTests
             context.SaveChanges();
         }
 
-        _sut = new LoginService(_userManager, _jwtTokenGenerator,
-            new ApplicationDbContext(_contextOptions, _secretsManager));
+        _sut = new LoginService(
+            _userManager,
+            new AuthTokenIssuer(_jwtTokenGenerator, new ApplicationDbContext(_contextOptions, _secretsManager)));
     }
 
     [Fact]

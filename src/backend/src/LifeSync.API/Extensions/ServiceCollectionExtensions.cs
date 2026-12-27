@@ -162,6 +162,7 @@ public static class ServiceCollectionExtensions
             services.AddScoped<ITransactionsSearchService, TransactionsSearchService>();
 
             services.AddTransient<JwtTokenGenerator>();
+            services.AddScoped<AuthTokenIssuer>();
 
             services.AddScoped<ILoginService, LoginService>();
             services.AddScoped<IRegisterService, RegisterService>();

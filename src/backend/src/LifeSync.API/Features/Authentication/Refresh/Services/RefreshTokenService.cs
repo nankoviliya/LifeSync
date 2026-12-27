@@ -12,14 +12,14 @@ namespace LifeSync.API.Features.Authentication.Refresh.Services;
 public sealed class RefreshTokenService : BaseService, IRefreshTokenService
 {
     private readonly ApplicationDbContext _context;
-    private readonly JwtTokenGenerator _jwtTokenGenerator;
+    private readonly AuthTokenIssuer _authTokenIssuer;
 
     public RefreshTokenService(
         ApplicationDbContext context,
-        JwtTokenGenerator jwtTokenGenerator)
+        AuthTokenIssuer authTokenIssuer)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
-        _jwtTokenGenerator = jwtTokenGenerator ?? throw new ArgumentNullException(nameof(jwtTokenGenerator));
+        _authTokenIssuer = authTokenIssuer ?? throw new ArgumentNullException(nameof(authTokenIssuer));
     }
 
     /// <summary>
@@ -58,34 +58,20 @@ public sealed class RefreshTokenService : BaseService, IRefreshTokenService
 
         User user = storedToken.User;
 
-        // Generate new tokens with same device type
-        TokenResponse newAccessToken = await _jwtTokenGenerator.GenerateAccessTokenAsync(user, storedToken.DeviceType);
-        TokenResponse newRefreshToken = JwtTokenGenerator.GenerateRefreshToken(storedToken.DeviceType);
-
-        string newTokenHash = JwtTokenGenerator.HashRefreshToken(newRefreshToken.Token);
-
-        // Refresh token rotation: delete old, create new
+        // Refresh token rotation: the old token is deleted in the same save that stores the new one
         _context.RefreshTokens.Remove(storedToken);
-
-        RefreshToken newRefreshTokenEntity = RefreshToken.Create(
-            user.Id,
-            newTokenHash,
-            newRefreshToken.Expiry,
-            storedToken.DeviceType);
-
-        await _context.RefreshTokens.AddAsync(newRefreshTokenEntity);
-        await _context.SaveChangesAsync();
+        AuthTokens tokens = await _authTokenIssuer.IssueAsync(user, storedToken.DeviceType);
 
         // Set new cookies
-        CookieHelper.SetAccessTokenCookie(response, newAccessToken.Token);
-        CookieHelper.SetRefreshTokenCookie(response, newRefreshToken.Token);
+        CookieHelper.SetAccessTokenCookie(response, tokens.AccessToken.Token);
+        CookieHelper.SetRefreshTokenCookie(response, tokens.RefreshToken.Token);
 
         RefreshResponse refreshResponse = new()
         {
-            AccessToken = newAccessToken.Token,
-            AccessTokenExpiry = newAccessToken.Expiry,
-            RefreshToken = newRefreshToken.Token,
-            RefreshTokenExpiry = newRefreshToken.Expiry,
+            AccessToken = tokens.AccessToken.Token,
+            AccessTokenExpiry = tokens.AccessToken.Expiry,
+            RefreshToken = tokens.RefreshToken.Token,
+            RefreshTokenExpiry = tokens.RefreshToken.Expiry,
             Message = "Token refreshed successfully"
         };
 
