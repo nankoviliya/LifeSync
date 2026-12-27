@@ -1,36 +1,33 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
 import { endpoints } from '@/config/endpoints/endpoints';
+import { endpointsOptions } from '@/config/endpoints/endpointsOptions';
 import { routePaths } from '@/config/routing/routePaths';
 import { IRegisterRequestModel } from '@/features/auth/register/models/registerRequestModel';
 import { post } from '@/lib/apiClient';
 
 export const useRegistration = () => {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+
   const { control, handleSubmit } = useForm<IRegisterRequestModel>({
     defaultValues: {
-      firstName: '',
-      lastName: '',
       email: '',
       password: '',
-      balance: 0,
-      currency: '',
-      languageId: '',
     },
   });
 
-  const navigate = useNavigate();
-
   const mutation = useMutation({
     mutationFn: async (data: IRegisterRequestModel) => {
-      return post<unknown, IRegisterRequestModel>(
-        endpoints.auth.register,
-        data,
-      );
+      return post<void, IRegisterRequestModel>(endpoints.auth.register, data);
     },
-    onSuccess: () => {
-      navigate(routePaths.login.path);
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: [endpointsOptions.getUserAccountData.key],
+      });
+      navigate(routePaths.home.path, { replace: true });
     },
   });
 
