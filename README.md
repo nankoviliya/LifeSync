@@ -52,11 +52,14 @@ Create an empty development database named `LifeSync` owned by your development 
 
 ### 2. Configure Local Secrets for ASP.NET Core
 
-In `src/backend/src/LifeSync.API`, set the following keys with `dotnet user-secrets set "<key>" "<value>"`. Run the API in the Development environment.
+The API needs two settings. In `src/backend/src/LifeSync.API`, set them once and run the API in the Development environment:
 
-- Set `DB_HOST=localhost`, `DB_PORT=5432` and `DB_NAME=LifeSync`.
-- Set `DB_USER` and `DB_PASSWD` to your PostgreSQL role and password.
-- Set `JWT_SECRET_KEY` to a random signing key, `JWT_ISSUER` and `JWT_AUDIENCE` to your application identifiers, and `JWT_EXPIRY_MINUTES` to a positive integer.
+```bash
+dotnet user-secrets set "ConnectionStrings:LifeSync" "Host=localhost;Database=LifeSync;Username=<role>;Password=<password>"
+dotnet user-secrets set "Jwt:SigningKey" "<random key, at least 32 characters>"
+```
+
+The API does not start if one is missing or the key is too short. Outside Development, supply them as the environment variables `ConnectionStrings__LifeSync` and `Jwt__SigningKey`, or as files with those names in `/run/secrets`. A file wins over an environment variable. `Jwt:Issuer` and `Jwt:Audience` default to `LifeSync`.
 
 To apply migrations manually, run `dotnet ef database update` from the same directory with `ASPNETCORE_ENVIRONMENT=Development`.
 
@@ -74,7 +77,7 @@ This is the fastest way to get everything running. It builds and starts the API,
 
 **Steps:**
 
-1. Create a repository-root `.env` with the keys above, using `DB_HOST=database` and `DB_PORT=5432`. Add `ASPNETCORE_ENVIRONMENT=Development` and `NETWORK_NAME=life-sync-network`. PostgreSQL initializes the database and role from these settings on first use of the new volume. From the repository root, start all services:
+1. Create a repository-root `.env` with `ASPNETCORE_ENVIRONMENT=Development`, `NETWORK_NAME=life-sync-network`, `DB_NAME`, `DB_USER`, `DB_PASSWD` and `JWT_SECRET_KEY` (at least 32 characters). Compose builds the API settings from them. PostgreSQL initializes the database and role from these settings on first use of the new volume. From the repository root, start all services:
    ```bash
    docker compose up -d --wait
    ```
@@ -84,7 +87,7 @@ This is the fastest way to get everything running. It builds and starts the API,
    - API: `http://localhost:7200`
    - React frontend: `http://localhost:4200`
    - Angular frontend: `http://localhost:4300`
-   - PostgreSQL 17: `127.0.0.1:5433`. Set `POSTGRES_HOST_PORT` in `.env` to change the host port. Keep `DB_PORT=5432` for the API container.
+   - PostgreSQL 17: `127.0.0.1:5433`. Set `POSTGRES_HOST_PORT` in `.env` to change the host port.
 
 3. To stop the stack (keeps the database volume):
    ```bash
