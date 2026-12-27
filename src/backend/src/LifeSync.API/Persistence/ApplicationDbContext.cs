@@ -4,40 +4,21 @@ using LifeSync.API.Models.Expenses;
 using LifeSync.API.Models.Incomes;
 using LifeSync.API.Models.Languages;
 using LifeSync.API.Models.RefreshTokens;
-using LifeSync.API.Secrets.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace LifeSync.API.Persistence;
 
 public class ApplicationDbContext : DbContext
 {
-    private readonly ISecretsManager secretsManager;
-
-    public ApplicationDbContext(
-        DbContextOptions options,
-        ISecretsManager secretsManager) : base(options)
+    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
     {
-        this.secretsManager = secretsManager;
     }
-
-#pragma warning disable CS8618
-    public ApplicationDbContext() { }
-#pragma warning restore CS8618
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
 
         base.OnModelCreating(modelBuilder);
-    }
-
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        if (!optionsBuilder.IsConfigured && secretsManager is not null)
-        {
-            var connectionString = secretsManager.GetConnectionStringAsync().GetAwaiter().GetResult();
-            optionsBuilder.UseNpgsql(connectionString);
-        }
     }
 
     public override int SaveChanges()

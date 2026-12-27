@@ -5,7 +5,6 @@ using LifeSync.API.Features.Account.Shared;
 using LifeSync.API.Models.ApplicationUser;
 using LifeSync.API.Models.Languages;
 using LifeSync.API.Persistence;
-using LifeSync.API.Secrets.Contracts;
 using LifeSync.API.Shared;
 using LifeSync.Common.Required;
 using LifeSync.Common.Results;
@@ -29,12 +28,10 @@ public class CompleteWelcomeServiceTests : IDisposable
     private readonly DbContextOptions<ApplicationDbContext> _contextOptions;
 
     private readonly ILogger<CompleteWelcomeService> _logger;
-    private readonly ISecretsManager _secretsManager;
 
     public CompleteWelcomeServiceTests()
     {
         _logger = Substitute.For<ILogger<CompleteWelcomeService>>();
-        _secretsManager = Substitute.For<ISecretsManager>();
 
         _connection = new SqliteConnection("Filename=:memory:");
         _connection.Open();
@@ -78,7 +75,7 @@ public class CompleteWelcomeServiceTests : IDisposable
         }
     }
 
-    private ApplicationDbContext CreateContext() => new(_contextOptions, _secretsManager);
+    private ApplicationDbContext CreateContext() => new(_contextOptions);
 
     public void Dispose() => _connection.Dispose();
 
@@ -244,7 +241,7 @@ public class CompleteWelcomeServiceTests : IDisposable
             StartingBalance = 300m
         };
 
-        await using FailingApplicationDbContext failingContext = new(_contextOptions, _secretsManager);
+        await using FailingApplicationDbContext failingContext = new(_contextOptions);
         failingContext.SetSaveChangesShouldFail(true);
 
         CompleteWelcomeService sut = new(failingContext, _logger);

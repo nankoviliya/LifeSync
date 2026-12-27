@@ -1,5 +1,4 @@
 using LifeSync.API.Persistence;
-using LifeSync.API.Secrets.Contracts;
 using Microsoft.EntityFrameworkCore;
 
 namespace LifeSync.Tests.Unit.SharedUtils;
@@ -9,9 +8,8 @@ public class FailingApplicationDbContext : ApplicationDbContext
     private bool _saveChangesShouldFail;
 
     public FailingApplicationDbContext(
-        DbContextOptions<ApplicationDbContext> options,
-        ISecretsManager secretsManager)
-        : base(options, secretsManager)
+        DbContextOptions<ApplicationDbContext> options)
+        : base(options)
     {
     }
 

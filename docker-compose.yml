@@ -3,9 +3,8 @@ services:
     build: ./src/backend
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
+      ConnectionStrings__LifeSync: "Host=database;Database=${DB_NAME};Username=${DB_USER};Password='${DB_PASSWD}'"
       Jwt__SigningKey: ${JWT_SECRET_KEY}
-    env_file:
-      - ./.env
     ports:
       - "7200:8080"
     depends_on:

@@ -1,10 +1,7 @@
 using LifeSync.API;
-using LifeSync.API.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Testcontainers.PostgreSql;
@@ -18,25 +15,13 @@ public class IntegrationTestsWebAppFactory : WebApplicationFactory<IApiMarker>, 
 
     public async Task InitializeAsync() => await _databaseContainer.StartAsync();
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.UseSetting("Jwt:SigningKey", "integration-tests-signing-key-0123456789").ConfigureTestServices(services =>
-        {
-            services.RemoveAll(typeof(IHostedService));
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseSetting("ConnectionStrings:LifeSync", _databaseContainer.GetConnectionString());
+        builder.UseSetting("Jwt:SigningKey", "integration-tests-signing-key-0123456789");
 
-            ServiceDescriptor? descriptor =
-                services.SingleOrDefault(s => s.ServiceType == typeof(DbContextOptions<ApplicationDbContext>));
-
-            if (descriptor is not null)
-            {
-                services.Remove(descriptor);
-            }
-
-            services.AddDbContext<ApplicationDbContext>(options =>
-            {
-                options
-                    .UseNpgsql(_databaseContainer.GetConnectionString());
-            });
-        });
+        builder.ConfigureTestServices(services => services.RemoveAll(typeof(IHostedService)));
+    }
 
     public new async Task DisposeAsync()
     {

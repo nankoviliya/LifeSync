@@ -17,8 +17,6 @@ using LifeSync.API.Features.Translations.Services;
 using LifeSync.API.Features.Translations.Services.Contracts;
 using LifeSync.API.Models.ApplicationUser;
 using LifeSync.API.Persistence;
-using LifeSync.API.Secrets;
-using LifeSync.API.Secrets.Contracts;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -79,14 +77,6 @@ public static class ServiceCollectionExtensions
                     return Task.CompletedTask;
                 };
             });
-
-            return services;
-        }
-
-        public IServiceCollection AddApplicationSecrets()
-        {
-            services.AddScoped<ISecretsProvider, LocalSecretsProvider>();
-            services.AddScoped<ISecretsManager, SecretsManager>();
 
             return services;
         }

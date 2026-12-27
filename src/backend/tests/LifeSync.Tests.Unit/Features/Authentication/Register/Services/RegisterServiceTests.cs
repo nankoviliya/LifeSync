@@ -6,7 +6,6 @@ using LifeSync.API.Models.ApplicationUser;
 using LifeSync.API.Models.Languages;
 using LifeSync.API.Models.RefreshTokens;
 using LifeSync.API.Persistence;
-using LifeSync.API.Secrets.Contracts;
 using LifeSync.API.Shared;
 using LifeSync.Common.Required;
 using LifeSync.Common.Results;
@@ -28,7 +27,6 @@ public class RegisterServiceTests : IDisposable
     private readonly DbContextOptions<ApplicationDbContext> _contextOptions;
     private readonly UserManager<User> _userManager;
     private readonly JwtTokenGenerator _jwtTokenGenerator;
-    private readonly ISecretsManager _secretsManager;
     private readonly ILogger<RegisterService> _logger;
 
     public RegisterServiceTests()
@@ -37,7 +35,6 @@ public class RegisterServiceTests : IDisposable
             Substitute.For<IUserStore<User>>(),
             null, null, null, null, null, null, null, null);
 
-        _secretsManager = Substitute.For<ISecretsManager>();
         IOptions<JwtOptions> jwtOptions = Options.Create(new JwtOptions
         {
             SigningKey = "super_secret_key_1234567890123456",
@@ -65,7 +62,7 @@ public class RegisterServiceTests : IDisposable
         }
     }
 
-    private ApplicationDbContext CreateContext() => new(_contextOptions, _secretsManager);
+    private ApplicationDbContext CreateContext() => new(_contextOptions);
 
     private RegisterService CreateSut(ApplicationDbContext context) =>
         new(_userManager, new AuthTokenIssuer(_jwtTokenGenerator, context), context, _logger);

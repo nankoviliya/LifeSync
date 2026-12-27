@@ -5,7 +5,6 @@ using LifeSync.API.Features.Authentication.Login.Services;
 using LifeSync.API.Models.ApplicationUser;
 using LifeSync.API.Models.Languages;
 using LifeSync.API.Persistence;
-using LifeSync.API.Secrets.Contracts;
 using LifeSync.API.Shared;
 using LifeSync.Common.Required;
 using LifeSync.Common.Results;
@@ -29,7 +28,6 @@ public class LoginServiceTests
 
     private readonly UserManager<User> _userManager;
     private readonly JwtTokenGenerator _jwtTokenGenerator;
-    private readonly ISecretsManager _secretsManager;
 
     private readonly LoginService _sut;
 
@@ -38,7 +36,6 @@ public class LoginServiceTests
         _userManager = Substitute.For<UserManager<User>>(
             Substitute.For<IUserStore<User>>(),
             null, null, null, null, null, null, null, null);
-        _secretsManager = Substitute.For<ISecretsManager>();
 
         IOptions<JwtOptions> jwtOptions = Options.Create(new JwtOptions
         {
@@ -56,7 +53,7 @@ public class LoginServiceTests
             .UseSqlite(_connection)
             .Options;
 
-        using ApplicationDbContext context = new(_contextOptions, _secretsManager);
+        using ApplicationDbContext context = new(_contextOptions);
         if (context.Database.EnsureCreated())
         {
             Language language = Language.From("English".ToRequiredString(), "en".ToRequiredString());
@@ -84,7 +81,7 @@ public class LoginServiceTests
 
         _sut = new LoginService(
             _userManager,
-            new AuthTokenIssuer(_jwtTokenGenerator, new ApplicationDbContext(_contextOptions, _secretsManager)));
+            new AuthTokenIssuer(_jwtTokenGenerator, new ApplicationDbContext(_contextOptions)));
     }
 
     [Fact]

@@ -20,7 +20,6 @@ builder.Host.UseSerilog();
 
 builder.Services.AddJsonOptions();
 
-builder.Services.AddApplicationSecrets();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<TransactionDateValidation>();
@@ -32,7 +31,8 @@ builder.Services.AddJwtAuthentication();
 
 builder.Services.AddAuthorization();
 
-builder.Services.AddDbContext<ApplicationDbContext>();
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("LifeSync")));
 
 builder.Services.AddGlobalErrorHandling();
 

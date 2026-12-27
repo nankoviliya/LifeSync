@@ -6,7 +6,6 @@ using LifeSync.API.Models.ApplicationUser;
 using LifeSync.API.Models.Expenses;
 using LifeSync.API.Models.Languages;
 using LifeSync.API.Persistence;
-using LifeSync.API.Secrets.Contracts;
 using LifeSync.API.Shared;
 using LifeSync.Common.Required;
 using LifeSync.Common.Results;
@@ -28,12 +27,10 @@ public class ExpenseServiceTests
     private readonly DbContextOptions<ApplicationDbContext> _contextOptions;
 
     private readonly ILogger<ExpenseService> _logger;
-    private readonly ISecretsManager _secretsManager;
 
     public ExpenseServiceTests()
     {
         _logger = Substitute.For<ILogger<ExpenseService>>();
-        _secretsManager = Substitute.For<ISecretsManager>();
 
         _connection = new SqliteConnection("Filename=:memory:");
         _connection.Open();
@@ -42,7 +39,7 @@ public class ExpenseServiceTests
             .UseSqlite(_connection)
             .Options;
 
-        using ApplicationDbContext context = new(_contextOptions, _secretsManager);
+        using ApplicationDbContext context = new(_contextOptions);
         if (context.Database.EnsureCreated())
         {
             Language language = Language.From("English".ToRequiredString(), "en".ToRequiredString());
@@ -69,7 +66,7 @@ public class ExpenseServiceTests
         }
     }
 
-    private ApplicationDbContext CreateContext() => new(_contextOptions, _secretsManager);
+    private ApplicationDbContext CreateContext() => new(_contextOptions);
 
     public void Dispose() => _connection.Dispose();
 
@@ -259,7 +256,7 @@ public class ExpenseServiceTests
             ExpenseType = ExpenseType.Needs
         };
 
-        FailingApplicationDbContext dbContext = new(_contextOptions, _secretsManager);
+        FailingApplicationDbContext dbContext = new(_contextOptions);
         dbContext.SetSaveChangesShouldFail(true);
 
         ExpenseService sut = new(dbContext, _logger);
