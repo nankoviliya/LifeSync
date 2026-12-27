@@ -1,29 +1,37 @@
+import { keepPreviousData } from '@tanstack/react-query';
+
 import { endpointsOptions } from '@/config/endpoints/endpointsOptions';
 import { useReadQuery } from '@/hooks/api/useReadQuery';
 import { ExpenseType, TransactionType } from '@/types/transactionTypes';
 
 export interface ITransactionsFiltersModel {
-  description: string | null;
-  startDate: string | null;
-  endDate: string | null;
+  description: string;
+  startDate: string;
+  endDate: string;
   expenseTypes: ExpenseType[];
   transactionTypes: TransactionType[];
 }
 
-export interface ITransactionGetModel {
+interface ITransactionGetModelBase {
   id: string;
   amount: number;
   currency: string;
   date: string;
   description: string;
-  transactionType: TransactionType;
 }
 
-export interface IExpenseTransactionGetModel extends ITransactionGetModel {
+export interface IExpenseTransactionGetModel extends ITransactionGetModelBase {
+  transactionType: TransactionType.Expense;
   expenseType: ExpenseType;
 }
 
-export type IIncomeTransactionGetModel = ITransactionGetModel;
+export interface IIncomeTransactionGetModel extends ITransactionGetModelBase {
+  transactionType: TransactionType.Income;
+}
+
+export type TransactionGetModel =
+  | IExpenseTransactionGetModel
+  | IIncomeTransactionGetModel;
 
 export interface IExpenseSummaryData {
   totalSpent: number;
@@ -39,27 +47,17 @@ export interface IIncomeSummaryData {
 }
 
 export interface ITransactionsGetModel {
-  transactions: IExpenseTransactionGetModel[] | IIncomeTransactionGetModel[];
+  transactions: TransactionGetModel[];
   expenseSummary: IExpenseSummaryData;
   incomeSummary: IIncomeSummaryData;
   transactionsCount: number;
 }
 
-export const useTransactions = (filters: ITransactionsFiltersModel) => {
-  const { data, isLoading, isSuccess, isError, error, refetch } =
-    useReadQuery<ITransactionsGetModel>({
-      endpoint: endpointsOptions.getUserTransactions.endpoint,
-      queryKey: [endpointsOptions.getUserTransactions.key, filters],
-      config: { params: filters },
-      staleTime: 86_400_000,
-    });
-
-  return {
-    data,
-    isLoading,
-    isSuccess,
-    isError,
-    error,
-    refetch,
-  };
-};
+export const useTransactions = (filters: ITransactionsFiltersModel) =>
+  useReadQuery<ITransactionsGetModel>({
+    endpoint: endpointsOptions.getUserTransactions.endpoint,
+    queryKey: [endpointsOptions.getUserTransactions.key, filters],
+    config: { params: filters },
+    staleTime: 86_400_000,
+    placeholderData: keepPreviousData,
+  });

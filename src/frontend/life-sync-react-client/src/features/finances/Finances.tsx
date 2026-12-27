@@ -1,99 +1,155 @@
+import { Search, Settings2 } from 'lucide-react';
+import { useState } from 'react';
+
 import { EmptyState } from '@/components/composites/EmptyState';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MoneyStatStrip } from '@/features/finances/components/MoneyStatStrip';
-import { MoneyTransactionList } from '@/features/finances/components/MoneyTransactionList';
+import { MoneyFilters } from '@/features/finances/components/MoneyFilters';
+import { MoneySummary } from '@/features/finances/components/MoneySummary';
+import { PeriodPicker } from '@/features/finances/components/PeriodPicker';
+import { TransactionsTable } from '@/features/finances/components/TransactionsTable';
+import { useMoneyPage } from '@/features/finances/hooks/useMoneyPage';
 import { NewTransactionButtons } from '@/features/finances/transactions/components/NewTransactionButtons';
-import { TransactionsFilters } from '@/features/finances/transactions/components/TransactionsFilters';
-import { useTransactionsFilters } from '@/features/finances/transactions/hooks/useTransactionsFilters';
 import { useAppTranslations } from '@/hooks/useAppTranslations';
-import { useTransactions } from '@/hooks/useTransactions';
-import { useAuth } from '@/stores/AuthProvider';
+import { cn } from '@/lib/utils';
 
 export const Finances = () => {
   const { translate } = useAppTranslations();
-  const { user } = useAuth();
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const {
+    transactionsQuery,
+    period,
+    setPeriod,
+    search,
+    setSearch,
+    type,
+    changeType,
+    category,
+    setCategory,
+    clearFilters,
+    activeFiltersCount,
+    canReset,
+    resetAll,
+  } = useMoneyPage();
+  const { data, isLoading, isError, isPlaceholderData, refetch } =
+    transactionsQuery;
 
-  const { control, filters, applyFilters, handleReset } =
-    useTransactionsFilters();
-  const { data, isLoading, isSuccess, isError, refetch } =
-    useTransactions(filters);
-
-  const hasTransactions = isSuccess && data && data.transactions.length > 0;
+  const searchLabel = translate('money-search', {
+    defaultValue: 'Search transactions',
+  });
 
   return (
-    <>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-6">
-        <div className="min-w-0">
-          <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground md:mb-1.5 md:text-[11.5px]">
-            {translate('page-money-subtitle', {
-              defaultValue: 'month to date',
-            })}
-          </div>
-          <h1 className="m-0 truncate text-[22px] font-semibold tracking-[-0.025em] md:text-[28px]">
-            {translate('page-money-title', { defaultValue: 'Money' })}
-          </h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <NewTransactionButtons />
-        </div>
+    <div className="-mt-2 md:-mt-4">
+      <MoneySummary
+        period={period}
+        expenseSummary={data?.expenseSummary}
+        isLoading={isLoading}
+        isUpdating={isPlaceholderData}
+      />
+
+      <div className="mt-[26px] flex min-h-10 flex-wrap items-center justify-between gap-3">
+        <h2 className="text-[17px] font-semibold tracking-[-0.03em] md:text-[22px]">
+          {translate('money-transactions', { defaultValue: 'Transactions' })}
+          {data && (
+            <span className="ml-2 text-sm font-normal tracking-normal text-muted-foreground max-md:hidden">
+              {data.transactionsCount}
+            </span>
+          )}
+        </h2>
+        <NewTransactionButtons />
       </div>
 
-      {isLoading && (
-        <div className="mb-[18px] grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-[92px] rounded-xl" />
-          ))}
+      <div className="mt-5 flex flex-wrap gap-[9px] md:flex-nowrap md:gap-3">
+        <div className="w-full md:w-auto">
+          <PeriodPicker period={period} onChange={setPeriod} />
         </div>
-      )}
-      {isSuccess && data && user && (
-        <div className="mb-[18px]">
-          <MoneyStatStrip
-            incomeSummary={data.incomeSummary}
-            expenseSummary={data.expenseSummary}
-            balanceAmount={user.balanceAmount}
-            balanceCurrency={user.balanceCurrency}
+        <div className="relative min-w-0 flex-1 lg:ml-auto lg:max-w-[380px]">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            type="search"
+            aria-label={searchLabel}
+            placeholder={searchLabel}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            className="h-[42px] pl-10 shadow-none placeholder:text-[#757575] dark:bg-surface dark:placeholder:text-[#bfbbb2]"
           />
         </div>
+        <Button
+          variant="outline"
+          aria-expanded={isFiltersOpen}
+          onClick={() => setIsFiltersOpen(!isFiltersOpen)}
+          className="h-[42px] has-[>svg]:px-[9px] aria-expanded:bg-accent md:has-[>svg]:px-4 dark:bg-surface"
+        >
+          <Settings2 aria-hidden="true" />
+          {translate('money-filters', { defaultValue: 'Filters' })}
+          {activeFiltersCount > 0 && (
+            <Badge className="min-w-5 px-1.5">{activeFiltersCount}</Badge>
+          )}
+        </Button>
+      </div>
+
+      {isFiltersOpen && (
+        <MoneyFilters
+          type={type}
+          category={category}
+          onTypeChange={changeType}
+          onCategoryChange={setCategory}
+          onClear={clearFilters}
+        />
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_1fr]">
-        <div>
-          <TransactionsFilters
-            control={control}
-            onFiltersApply={applyFilters}
-            resetFilters={handleReset}
-          />
+      <div className="flex h-[84px] items-center gap-2 text-sm text-muted-foreground md:h-[66px]">
+        {canReset && (
+          <>
+            {translate('money-selected-period', {
+              defaultValue: 'Selected period',
+            })}
+            <span aria-hidden="true">·</span>
+            <Button
+              variant="link"
+              className="px-0 underline"
+              onClick={resetAll}
+            >
+              {translate('money-reset-all', { defaultValue: 'Reset all' })}
+            </Button>
+          </>
+        )}
+      </div>
+
+      {isLoading &&
+        Array.from({ length: 6 }).map((_, index) => (
+          <Skeleton key={index} className="mb-3 h-10" />
+        ))}
+
+      {isError && (
+        <div className="rounded-xl border border-destructive/40 bg-card p-6 text-center">
+          <p className="text-sm text-destructive">
+            {translate('money-load-error', {
+              defaultValue: "Couldn't load your transactions.",
+            })}
+          </p>
+          <Button variant="outline" className="mt-3" onClick={() => refetch()}>
+            {translate('money-load-retry', { defaultValue: 'Retry' })}
+          </Button>
         </div>
+      )}
 
-        <div>
-          {isLoading && (
-            <div className="rounded-xl border border-border bg-card p-[18px]">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="mb-3 h-10 rounded-md" />
-              ))}
-            </div>
+      {data && (
+        <div
+          aria-busy={isPlaceholderData}
+          className={cn(
+            'transition-opacity',
+            isPlaceholderData && 'opacity-60',
           )}
-
-          {isError && (
-            <div className="rounded-xl border border-destructive/40 bg-card p-6 text-center">
-              <p className="text-sm text-destructive">
-                {translate('money-load-error', {
-                  defaultValue: "Couldn't load your transactions.",
-                })}
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                className="mt-3"
-                onClick={() => refetch()}
-              >
-                {translate('money-load-retry', { defaultValue: 'Retry' })}
-              </Button>
-            </div>
-          )}
-
-          {isSuccess && !hasTransactions && (
+        >
+          {data.transactions.length > 0 ? (
+            <TransactionsTable transactions={data.transactions} />
+          ) : (
             <EmptyState
               title={translate('money-empty-title', {
                 defaultValue: 'No transactions yet',
@@ -103,12 +159,8 @@ export const Finances = () => {
               })}
             />
           )}
-
-          {hasTransactions && (
-            <MoneyTransactionList transactions={data.transactions} />
-          )}
         </div>
-      </div>
-    </>
+      )}
+    </div>
   );
 };
