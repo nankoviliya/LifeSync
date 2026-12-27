@@ -1,4 +1,3 @@
-using Amazon.SecretsManager;
 using FastEndpoints;
 using FluentValidation;
 using LifeSync.API;
@@ -20,15 +19,7 @@ builder.Host.UseSerilog();
 
 builder.Services.AddJsonOptions();
 
-builder.Services.AddDefaultAWSOptions(builder.Configuration.GetAWSOptions());
-
-// If env is not development, we use AWS Secrets Manager to get the secrets
-if (!builder.Environment.IsDevelopment())
-{
-    builder.Services.AddAWSService<IAmazonSecretsManager>();
-}
-
-builder.Services.AddApplicationSecrets(builder.Environment);
+builder.Services.AddApplicationSecrets();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<TransactionDateValidation>();

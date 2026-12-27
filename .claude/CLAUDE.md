@@ -56,7 +56,7 @@ LifeSync/
 
 - **Docker & Docker Compose** for development
 - **GitHub Actions** for CI/CD
-- **AWS Secrets Manager** for production secrets
+- **Environment variables** for production secrets
 
 ---
 
@@ -132,7 +132,7 @@ docker-compose up -d --wait  # Starts API, frontends, and SQL Server
 
 ## Security Guidelines
 
-- **Never commit secrets**: Use user-secrets (dev) or AWS Secrets Manager (prod)
+- **Never commit secrets**: Use user-secrets (dev) or environment variables (prod)
 - **Always validate input**: Use FluentValidation
 - **Parameterized queries**: Use EF Core LINQ (avoid raw SQL)
 - **Rate limiting**: Apply to public endpoints

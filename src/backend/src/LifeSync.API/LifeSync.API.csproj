@@ -10,8 +10,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" Version="4.0.3.36"/>
-        <PackageReference Include="AWSSDK.SecretsManager" Version="4.0.4.20"/>
         <PackageReference Include="FastEndpoints" Version="8.1.0"/>
         <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1"/>
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16"/>
