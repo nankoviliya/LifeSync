@@ -84,8 +84,8 @@ This is the fastest way to get everything running. It builds and starts the API,
    This builds the images from the current code and applies the database migrations.
 
 2. Once the containers are healthy, access the apps:
-   - API: `http://localhost:7200`
-   - React frontend: `http://localhost:4200`
+   - API: `http://localhost:7200`. `/health/live` answers while the API runs, `/health/ready` also checks the database.
+   - React frontend: `http://localhost:4200`. It forwards `/api/` to the API.
    - Angular frontend: `http://localhost:4300`
    - PostgreSQL 17: `127.0.0.1:5433`. Set `POSTGRES_HOST_PORT` in `.env` to change the host port.
 
