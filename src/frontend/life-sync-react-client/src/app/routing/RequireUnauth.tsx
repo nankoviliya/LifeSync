@@ -6,9 +6,14 @@ import { routePaths } from '@/config/routing/routePaths';
 import { useAuth } from '@/stores/AuthProvider';
 
 export const RequireUnauth = ({ children }: PropsWithChildren) => {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
 
   if (isLoading) return <SkeletonLoader />;
-  if (isAuthenticated) return <Navigate to={routePaths.home.path} replace />;
+  if (isAuthenticated) {
+    const { path } = user?.hasCompletedWelcome
+      ? routePaths.home
+      : routePaths.welcome;
+    return <Navigate to={path} replace />;
+  }
   return <>{children}</>;
 };

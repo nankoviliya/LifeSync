@@ -1,0 +1,21 @@
+{
+  "welcome-title": "Добре дошли в LifeSync",
+  "welcome-subtitle": "Радваме се, че сте тук. Нека настроим профила и началния ви баланс.",
+  "welcome-about-title": "За вас",
+  "welcome-first-name-label": "Първо име",
+  "welcome-first-name-required": "Първото име е задължително.",
+  "welcome-last-name-label": "Фамилия",
+  "welcome-last-name-required": "Фамилията е задължителна.",
+  "welcome-language-label": "Език",
+  "welcome-money-title": "Пари",
+  "welcome-currency-label": "Валута",
+  "welcome-balance-label": "Начален баланс",
+  "welcome-balance-required": "Началният баланс е задължителен.",
+  "welcome-balance-invalid": "Въведете 0 или повече.",
+  "welcome-submit-button": "Запази и продължи",
+  "welcome-save-failed": "Не успяхме да запазим данните ви. Опитайте отново.",
+  "welcome-options-failed": "Не успяхме да заредим езиците и валутите.",
+  "welcome-options-retry": "Опитай отново",
+  "welcome-thanks-title": "Благодарим, {{name}}!",
+  "welcome-thanks-subtitle": "Всичко е готово. Отваряме началната страница…"
+}

@@ -27,7 +27,7 @@ export const useRegistration = () => {
       await queryClient.invalidateQueries({
         queryKey: [endpointsOptions.getUserAccountData.key],
       });
-      navigate(routePaths.home.path, { replace: true });
+      navigate(routePaths.welcome.path, { replace: true });
     },
   });
 

@@ -1,0 +1,21 @@
+{
+  "welcome-title": "Welcome to LifeSync",
+  "welcome-subtitle": "Glad you’re here. Let’s set up your profile and your starting balance.",
+  "welcome-about-title": "About you",
+  "welcome-first-name-label": "First name",
+  "welcome-first-name-required": "First name is required.",
+  "welcome-last-name-label": "Last name",
+  "welcome-last-name-required": "Last name is required.",
+  "welcome-language-label": "Language",
+  "welcome-money-title": "Money",
+  "welcome-currency-label": "Currency",
+  "welcome-balance-label": "Starting balance",
+  "welcome-balance-required": "Starting balance is required.",
+  "welcome-balance-invalid": "Enter 0 or more.",
+  "welcome-submit-button": "Save and continue",
+  "welcome-save-failed": "We couldn’t save your details. Please try again.",
+  "welcome-options-failed": "We couldn’t load languages and currencies.",
+  "welcome-options-retry": "Try again",
+  "welcome-thanks-title": "Thank you, {{name}}!",
+  "welcome-thanks-subtitle": "You’re all set. Taking you home…"
+}

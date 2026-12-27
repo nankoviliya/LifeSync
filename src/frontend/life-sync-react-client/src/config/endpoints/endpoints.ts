@@ -14,6 +14,7 @@ export const endpoints = {
   account: {
     getAccountData: 'Account',
     modifyAccountData: 'Account',
+    completeWelcome: 'Account/Welcome',
     exportAccountData: 'AccountExport',
     importAccountData: 'AccountImport',
   },

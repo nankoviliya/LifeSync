@@ -7,6 +7,7 @@ export interface IUserProfileDataModel {
   language: ILanguage;
   balanceAmount: number;
   balanceCurrency: string;
+  hasCompletedWelcome: boolean;
 }
 
 export interface ILanguage {
