@@ -19,10 +19,10 @@ public class IntegrationTestsWebAppFactory : WebApplicationFactory<IApiMarker>, 
     public async Task InitializeAsync() => await _databaseContainer.StartAsync();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.ConfigureTestServices(services =>
+        builder.UseSetting("Jwt:SigningKey", "integration-tests-signing-key-0123456789").ConfigureTestServices(services =>
         {
             services.RemoveAll(typeof(IHostedService));
-            
+
             ServiceDescriptor? descriptor =
                 services.SingleOrDefault(s => s.ServiceType == typeof(DbContextOptions<ApplicationDbContext>));
 

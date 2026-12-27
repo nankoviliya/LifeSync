@@ -7,6 +7,7 @@ using LifeSync.API.OpenApi;
 using LifeSync.API.Persistence;
 using LifeSync.API.Shared.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Serilog;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
@@ -27,7 +28,7 @@ builder.Services.AddValidatorsFromAssemblyContaining<IApiMarker>();
 
 builder.Services.AddIdentityServices();
 
-await builder.Services.AddJwtAuthentication();
+builder.Services.AddJwtAuthentication();
 
 builder.Services.AddAuthorization();
 
@@ -67,6 +68,8 @@ builder.Services.AddOpenApi(options =>
 });
 
 WebApplication app = builder.Build();
+
+app.Services.GetRequiredService<IStartupValidator>().Validate();
 
 using (IServiceScope scope = app.Services.CreateScope())
 {
