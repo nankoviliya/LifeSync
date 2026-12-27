@@ -14,3 +14,4 @@ ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY --from=build /app/docker/nginx /etc/nginx/templates
 EXPOSE 8080
+USER 101
