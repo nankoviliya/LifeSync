@@ -2,7 +2,7 @@ services:
   api:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__LifeSync: "Host=database;Database=${DB_NAME:-LifeSync};Username=${DB_USER:-lifesync};Password='${DB_PASSWD:-development-only}'"
+      ConnectionStrings__LifeSync: "Host=database;Database='${DB_NAME:-LifeSync}';Username='${DB_USER:-lifesync}';Password='${DB_PASSWD:-development-only}'"
       Jwt__SigningKey: ${JWT_SECRET_KEY:-development-only-signing-key-32-chars}
     ports:
       - "127.0.0.1:7200:8080"
