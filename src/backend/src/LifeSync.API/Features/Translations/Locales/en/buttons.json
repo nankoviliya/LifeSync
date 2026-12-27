@@ -1,6 +1,6 @@
 {
-  "login-button-label": "Login",
-  "register-button-label": "Register",
+  "login-button-label": "Sign in",
+  "register-button-label": "Create account",
 
   "filters-label": "Filters",
   "filters-apply-button-label": "Apply",

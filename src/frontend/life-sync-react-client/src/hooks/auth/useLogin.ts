@@ -13,7 +13,12 @@ export interface ILoginRequestModel {
 
 export const useLogin = () => {
   const invalidateQuery = useQueryInvalidation();
-  const { control, handleSubmit } = useForm<ILoginRequestModel>();
+  const { control, handleSubmit } = useForm<ILoginRequestModel>({
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  });
 
   const mutation = useMutation({
     mutationFn: async (data: ILoginRequestModel) => {

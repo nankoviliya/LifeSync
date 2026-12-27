@@ -1,11 +1,11 @@
 import { isAxiosError } from 'axios';
-import { Controller } from 'react-hook-form';
-import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { PasswordInput } from '@/components/ui/password-input';
 import { routePaths } from '@/config/routing/routePaths';
+import { AuthEmailField } from '@/features/auth/components/AuthEmailField';
+import { AuthFormError } from '@/features/auth/components/AuthFormError';
+import { AuthFormFooter } from '@/features/auth/components/AuthFormFooter';
+import { AuthPasswordField } from '@/features/auth/components/AuthPasswordField';
 import { useLogin } from '@/hooks/auth/useLogin';
 import { useAppTranslations } from '@/hooks/useAppTranslations';
 
@@ -29,124 +29,38 @@ export const Login = () => {
 
   return (
     <form className="flex flex-col" onSubmit={onSubmit} noValidate>
-      <div className="mb-3 font-mono text-[11.5px] uppercase tracking-[0.1em] text-primary">
-        {translate('auth-login-eyebrow', { defaultValue: 'Sign in' })}
-      </div>
-      <h1 className="m-0 text-[30px] font-semibold leading-[1.1] tracking-[-0.03em]">
-        {translate('auth-login-title', { defaultValue: 'Welcome back,' })}
-        <br />
-        <span className="font-medium text-muted-foreground">
-          {translate('auth-login-subtitle', {
-            defaultValue: 'good to see you.',
-          })}
-        </span>
+      <h1 className="type-page-heading m-0 mb-6 text-foreground">
+        {translate('auth-login-title', { defaultValue: 'Welcome back' })}
       </h1>
 
-      <div className="mt-8 flex flex-col gap-3.5">
-        <Controller
-          name="email"
+      <div className="flex flex-col gap-[18px]">
+        <AuthEmailField id="login-email" control={control} isRejected={is401} />
+
+        <AuthPasswordField
+          id="login-password"
           control={control}
-          rules={{
-            required: translate('auth-email-required', {
-              defaultValue: 'Email is required.',
-            }),
-          }}
-          render={({ field, fieldState }) => (
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor={field.name}
-                className="text-[11.5px] font-medium text-foreground/85"
-              >
-                {translate('auth-login-email-label', { defaultValue: 'Email' })}
-              </label>
-              <Input
-                id={field.name}
-                type="email"
-                autoComplete="email"
-                placeholder={translate('auth-login-email-placeholder', {
-                  defaultValue: 'you@example.com',
-                })}
-                {...field}
-                autoFocus
-                aria-invalid={fieldState.invalid || is401}
-              />
-              {fieldState.error && (
-                <span className="text-[11.5px] text-destructive">
-                  {fieldState.error.message}
-                </span>
-              )}
-            </div>
-          )}
+          autoComplete="current-password"
+          placeholder={translate('auth-password-placeholder', {
+            defaultValue: 'Enter your password',
+          })}
+          isRejected={is401}
         />
 
-        <Controller
-          name="password"
-          control={control}
-          rules={{
-            required: translate('auth-password-required', {
-              defaultValue: 'Password is required.',
-            }),
-          }}
-          render={({ field, fieldState }) => (
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor={field.name}
-                className="text-[11.5px] font-medium text-foreground/85"
-              >
-                {translate('auth-login-password-label', {
-                  defaultValue: 'Password',
-                })}
-              </label>
-              <PasswordInput
-                id={field.name}
-                autoComplete="current-password"
-                placeholder={translate('auth-login-password-placeholder', {
-                  defaultValue: 'Enter your password',
-                })}
-                {...field}
-                aria-invalid={fieldState.invalid || is401}
-              />
-              {fieldState.error && (
-                <span className="text-[11.5px] text-destructive">
-                  {fieldState.error.message}
-                </span>
-              )}
-            </div>
-          )}
-        />
+        <AuthFormError message={errorMessage} />
 
-        {errorMessage && (
-          <div
-            role="alert"
-            aria-live="polite"
-            className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-[12.5px] text-destructive"
-          >
-            {errorMessage}
-          </div>
-        )}
-
-        <Button
-          type="submit"
-          size="lg"
-          loading={isLoginPending}
-          className="mt-1 w-full"
-        >
+        <Button type="submit" loading={isLoginPending} className="mt-1 w-full">
           {translate('login-button-label', { defaultValue: 'Sign in' })}
         </Button>
 
-        <div className="mt-1.5 text-center text-[12.5px] text-muted-foreground">
-          {translate('auth-login-no-account', {
-            defaultValue: 'New here?',
-          })}{' '}
-          <Link
-            to={routePaths.register.path}
-            className="font-medium text-primary hover:underline"
-          >
-            {translate('auth-login-create-account', {
-              defaultValue: 'Create an account',
-            })}
-          </Link>
-        </div>
+        <AuthFormFooter
+          question={translate('auth-login-no-account', {
+            defaultValue: 'New to LifeSync?',
+          })}
+          linkLabel={translate('auth-login-create-account', {
+            defaultValue: 'Create account',
+          })}
+          to={routePaths.register.path}
+        />
       </div>
     </form>
   );
