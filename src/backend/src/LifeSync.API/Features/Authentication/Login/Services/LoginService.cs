@@ -1,8 +1,6 @@
 using LifeSync.API.Features.Authentication.Helpers;
 using LifeSync.API.Features.Authentication.Login.Models;
 using LifeSync.API.Models.ApplicationUser;
-using LifeSync.API.Models.RefreshTokens;
-using LifeSync.API.Persistence;
 using LifeSync.API.Shared.Services;
 using LifeSync.Common.Results;
 using Microsoft.AspNetCore.Identity;
@@ -12,17 +10,14 @@ namespace LifeSync.API.Features.Authentication.Login.Services;
 public class LoginService : BaseService, ILoginService
 {
     private readonly UserManager<User> _userManager;
-    private readonly JwtTokenGenerator _jwtTokenGenerator;
-    private readonly ApplicationDbContext _context;
+    private readonly AuthTokenIssuer _authTokenIssuer;
 
     public LoginService(
         UserManager<User> userManager,
-        JwtTokenGenerator jwtTokenGenerator,
-        ApplicationDbContext context)
+        AuthTokenIssuer authTokenIssuer)
     {
         _userManager = userManager;
-        _jwtTokenGenerator = jwtTokenGenerator;
-        _context = context;
+        _authTokenIssuer = authTokenIssuer;
     }
 
     public async Task<DataResult<LoginResponse>> LoginAsync(LoginRequest request,
@@ -35,26 +30,14 @@ public class LoginService : BaseService, ILoginService
             return Failure<LoginResponse>("Invalid email or password.");
         }
 
-        TokenResponse accessToken = await _jwtTokenGenerator.GenerateAccessTokenAsync(user, request.DeviceType);
-
-        TokenResponse refreshToken = JwtTokenGenerator.GenerateRefreshToken(request.DeviceType);
-        string tokenHash = JwtTokenGenerator.HashRefreshToken(refreshToken.Token);
-
-        RefreshToken refreshTokenEntity = RefreshToken.Create(
-            user.Id,
-            tokenHash,
-            refreshToken.Expiry,
-            request.DeviceType);
-
-        await _context.RefreshTokens.AddAsync(refreshTokenEntity, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
+        AuthTokens tokens = await _authTokenIssuer.IssueAsync(user, request.DeviceType, cancellationToken);
 
         LoginResponse loginResponse = new()
         {
-            AccessToken = accessToken.Token,
-            AccessTokenExpiry = accessToken.Expiry,
-            RefreshToken = refreshToken.Token,
-            RefreshTokenExpiry = refreshToken.Expiry,
+            AccessToken = tokens.AccessToken.Token,
+            AccessTokenExpiry = tokens.AccessToken.Expiry,
+            RefreshToken = tokens.RefreshToken.Token,
+            RefreshTokenExpiry = tokens.RefreshToken.Expiry,
             Message = "Login successful"
         };
 
