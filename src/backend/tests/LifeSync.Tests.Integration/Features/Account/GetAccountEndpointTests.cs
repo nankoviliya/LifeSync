@@ -34,6 +34,7 @@ public class GetAccountEndpointTests : IntegrationTestsBase
         accountData.LastName.Should().NotBeNullOrEmpty();
         accountData.BalanceAmount.Should().BeGreaterThanOrEqualTo(0);
         CurrencyRegistry.IsSupported(accountData.BalanceCurrency).Should().BeTrue();
+        accountData.HasCompletedWelcome.Should().BeTrue();
         accountData.Language.Should().NotBeNull();
         accountData.Language.Id.Should().NotBeEmpty();
         accountData.Language.Name.Should().NotBeNullOrEmpty();

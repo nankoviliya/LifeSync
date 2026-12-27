@@ -50,6 +50,9 @@ namespace LifeSync.API.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<bool>("HasCompletedWelcome")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid>("LanguageId")
                         .HasColumnType("uuid");
 

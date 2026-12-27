@@ -31,6 +31,75 @@ public class UserTests
         user.Balance.Amount.Should().Be(100m);
         user.CurrencyPreference.Should().Be("USD");
         user.LanguageId.Should().Be(_testLanguageId);
+        user.HasCompletedWelcome.Should().BeTrue();
+    }
+
+    [Fact]
+    public void CreateWithPendingWelcome_WithValidData_ShouldStartWithEmptyNamesAndZeroBalance()
+    {
+        var user = CreateUserWithPendingWelcome();
+
+        user.UserName.Should().Be("newuser@example.com");
+        user.Email.Should().Be("newuser@example.com");
+        user.FirstName.Should().BeEmpty();
+        user.LastName.Should().BeEmpty();
+        user.Balance.Should().Be(Money.Zero("EUR"));
+        user.CurrencyPreference.Should().Be("EUR");
+        user.LanguageId.Should().Be(_testLanguageId);
+        user.HasCompletedWelcome.Should().BeFalse();
+    }
+
+    [Fact]
+    public void CompleteWelcome_WhenPending_ShouldUpdateFieldsAndMarkCompleted()
+    {
+        var user = CreateUserWithPendingWelcome();
+        var selectedLanguageId = Guid.NewGuid();
+
+        user.CompleteWelcome(
+            "  Jane  ".ToRequiredString(),
+            "  Smith  ".ToRequiredString(),
+            selectedLanguageId.ToRequiredStruct(),
+            "usd".ToRequiredString(),
+            250.5m);
+
+        user.FirstName.Should().Be("Jane");
+        user.LastName.Should().Be("Smith");
+        user.LanguageId.Should().Be(selectedLanguageId);
+        user.CurrencyPreference.Should().Be("USD");
+        user.Balance.Should().Be(new Money(250.5m, "USD"));
+        user.HasCompletedWelcome.Should().BeTrue();
+    }
+
+    [Fact]
+    public void CompleteWelcome_WhenAlreadyCompleted_ShouldThrowInvalidOperationException()
+    {
+        var user = CreateTestUser();
+
+        Action act = () => user.CompleteWelcome(
+            "Jane".ToRequiredString(),
+            "Smith".ToRequiredString(),
+            _testLanguageId.ToRequiredStruct(),
+            "EUR".ToRequiredString(),
+            500m);
+
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Welcome onboarding has already been completed.");
+    }
+
+    [Fact]
+    public void CompleteWelcome_WithNegativeStartingBalance_ShouldThrowArgumentException()
+    {
+        var user = CreateUserWithPendingWelcome();
+
+        Action act = () => user.CompleteWelcome(
+            "Jane".ToRequiredString(),
+            "Smith".ToRequiredString(),
+            _testLanguageId.ToRequiredStruct(),
+            "EUR".ToRequiredString(),
+            -1m);
+
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Starting balance cannot be negative.*");
     }
 
     [Theory]
@@ -478,4 +547,11 @@ public class UserTests
             "USD".ToRequiredString(),
             _testLanguageId.ToRequiredStruct());
     }
+
+    private User CreateUserWithPendingWelcome() =>
+        User.CreateWithPendingWelcome(
+            "newuser@example.com".ToRequiredString(),
+            "newuser@example.com".ToRequiredString(),
+            "EUR".ToRequiredString(),
+            _testLanguageId.ToRequiredStruct());
 }

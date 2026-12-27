@@ -5,6 +5,8 @@ namespace LifeSync.Tests.Integration.Infrastructure;
 
 public static class DefaultUserAccount
 {
+    public static readonly Guid EnglishLanguageId = Guid.Parse("A0B10002-1A2B-4C3D-9E10-000000000002");
+
     public static RegisterRequest RegisterUserRequest = new()
     {
         FirstName = "Test",
@@ -13,7 +15,7 @@ public static class DefaultUserAccount
         Password = "Test!Pa$$Wor1d",
         Balance = 1000,
         Currency = "BGN",
-        LanguageId = Guid.Parse("A0B10002-1A2B-4C3D-9E10-000000000002")
+        LanguageId = EnglishLanguageId
     };
 
     public static async Task InsertDefaultUserAsync(this HttpClient httpClient, RegisterRequest request) =>

@@ -100,6 +100,7 @@ public class GetAccountServiceTests : IDisposable
         result.Data.LastName.Should().Be("Doe");
         result.Data.BalanceAmount.Should().Be(1500);
         result.Data.BalanceCurrency.Should().Be("USD");
+        result.Data.HasCompletedWelcome.Should().BeTrue();
         result.Data.Language.Should().NotBeNull();
         result.Data.Language.Id.Should().Be(_testLanguageId);
         result.Data.Language.Code.Should().Be("en");

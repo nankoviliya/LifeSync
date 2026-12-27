@@ -53,7 +53,40 @@ public class User : IdentityUser
             lastNameValue.Trim(),
             balanceValue,
             currencyValue.ToUpperInvariant().Trim(),
-            languageIdValue);
+            languageIdValue,
+            hasCompletedWelcome: true);
+
+        return user;
+    }
+
+    public static User CreateWithPendingWelcome(
+        RequiredString userName,
+        RequiredString email,
+        RequiredString currencyPreference,
+        RequiredStruct<Guid> languageId)
+    {
+        string userNameValue = userName;
+        string emailValue = email;
+        string currencyValue = currencyPreference;
+        Guid languageIdValue = languageId;
+
+        ValidateUserName(userNameValue);
+        ValidateEmail(emailValue);
+        ValidateCurrencyPreference(currencyValue);
+        ValidateLanguageId(languageIdValue);
+
+        string normalizedCurrency = currencyValue.ToUpperInvariant().Trim();
+
+        User user = new();
+        user.Initialize(
+            userNameValue.Trim(),
+            emailValue.Trim(),
+            firstName: string.Empty,
+            lastName: string.Empty,
+            Money.Zero(normalizedCurrency),
+            normalizedCurrency,
+            languageIdValue,
+            hasCompletedWelcome: false);
 
         return user;
     }
@@ -70,7 +103,8 @@ public class User : IdentityUser
         string lastName,
         Money balance,
         string currencyPreference,
-        Guid languageId)
+        Guid languageId,
+        bool hasCompletedWelcome)
     {
         UserName = userName;
         Email = email;
@@ -79,6 +113,7 @@ public class User : IdentityUser
         Balance = balance;
         CurrencyPreference = currencyPreference;
         LanguageId = languageId;
+        HasCompletedWelcome = hasCompletedWelcome;
     }
 
     public string FirstName { get; private set; } = default!;
@@ -90,6 +125,8 @@ public class User : IdentityUser
     public string CurrencyPreference { get; private set; } = default!;
 
     public Guid LanguageId { get; private set; }
+
+    public bool HasCompletedWelcome { get; private set; }
 
     public Language Language { get; init; } = default!;
 
@@ -142,6 +179,38 @@ public class User : IdentityUser
     {
         ValidateLanguageId(languageId);
         LanguageId = languageId;
+    }
+
+    /// <summary>
+    /// Saves the details chosen on the Welcome page and marks Welcome as completed
+    /// </summary>
+    public void CompleteWelcome(
+        RequiredString firstName,
+        RequiredString lastName,
+        RequiredStruct<Guid> languageId,
+        RequiredString currencyPreference,
+        decimal startingBalance)
+    {
+        if (HasCompletedWelcome)
+        {
+            throw new InvalidOperationException("Welcome onboarding has already been completed.");
+        }
+
+        string currencyValue = currencyPreference;
+        ValidateCurrencyPreference(currencyValue);
+
+        if (startingBalance < 0)
+        {
+            throw new ArgumentException("Starting balance cannot be negative.", nameof(startingBalance));
+        }
+
+        UpdateFullName(firstName, lastName);
+        UpdateLanguage(languageId);
+
+        string normalizedCurrency = currencyValue.ToUpperInvariant().Trim();
+        CurrencyPreference = normalizedCurrency;
+        Balance = new Money(startingBalance, normalizedCurrency);
+        HasCompletedWelcome = true;
     }
 
     /// <summary>

@@ -11,4 +11,10 @@ public static class AccountResultMessages
     public const string UserProfileUpdated = "User profile data updated successfully.";
 
     public const string UserIsNotAuthenticated = "User is not authenticated.";
+
+    public const string LanguageNotFound = "Selected language does not exist.";
+
+    public const string WelcomeAlreadyCompleted = "Welcome onboarding has already been completed.";
+
+    public const string WelcomeCompleted = "Welcome onboarding completed successfully.";
 }
