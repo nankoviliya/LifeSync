@@ -30,7 +30,8 @@ LifeSync/
 │   │   ├── life-sync-react-client/    # React + TypeScript + Vite
 │   │   └── life-sync-angular-client/  # Angular 19
 │   └── scripts/               # Development scripts
-├── docker-compose.yml         # Multi-container orchestration
+├── compose.yaml               # Shared services
+├── compose.override.yaml      # Development settings, loaded automatically
 └── README.md
 ```
 
@@ -86,8 +87,7 @@ npm start
 **Docker Development:**
 
 ```bash
-docker-compose pull
-docker-compose up -d --build --wait  # Starts API, frontends, and SQL Server
+docker compose up -d --build --wait  # Starts API, frontends, and PostgreSQL
 ```
 
 ### Git Workflow

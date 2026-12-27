@@ -1,0 +1,27 @@
+services:
+  api:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__LifeSync: "Host=database;Database=${DB_NAME:-LifeSync};Username=${DB_USER:-lifesync};Password='${DB_PASSWD:-development-only}'"
+      Jwt__SigningKey: ${JWT_SECRET_KEY:-development-only-signing-key-32-chars}
+    ports:
+      - "127.0.0.1:7200:8080"
+
+  react-frontend:
+    ports:
+      - "127.0.0.1:4200:8080"
+
+  angular-frontend:
+    build: ./src/frontend/life-sync-angular-client
+    ports:
+      - "127.0.0.1:4300:8080"
+    depends_on:
+      - api
+
+  database:
+    environment:
+      POSTGRES_DB: ${DB_NAME:-LifeSync}
+      POSTGRES_USER: ${DB_USER:-lifesync}
+      POSTGRES_PASSWORD: ${DB_PASSWD:-development-only}
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"

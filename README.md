@@ -77,22 +77,26 @@ This is the fastest way to get everything running. It builds and starts the API,
 
 **Steps:**
 
-1. Create a repository-root `.env` with `ASPNETCORE_ENVIRONMENT=Development`, `NETWORK_NAME=life-sync-network`, `DB_NAME`, `DB_USER`, `DB_PASSWD` and `JWT_SECRET_KEY` (at least 32 characters). `DB_PASSWD` must not contain a single quote. Compose builds the API settings from them. PostgreSQL initializes the database and role from these settings on first use of the new volume. From the repository root, start all services:
+1. From the repository root, start all services:
    ```bash
    docker compose up -d --build --wait
    ```
-   This builds the images from the current code and applies the database migrations.
+   This builds the images from the current code and applies the database migrations. No `.env` is needed. The default database password and signing key are for development only.
 
 2. Once the containers are healthy, access the apps:
    - API: `http://localhost:7200`. `/health/live` answers while the API runs, `/health/ready` also checks the database.
    - React frontend: `http://localhost:4200`. It forwards `/api/` to the API.
    - Angular frontend: `http://localhost:4300`
-   - PostgreSQL 17: `127.0.0.1:5433`. Set `POSTGRES_HOST_PORT` in `.env` to change the host port.
+   - PostgreSQL 17: `127.0.0.1:5433`
+
+   All ports are reachable only from this computer.
 
 3. To stop the stack (keeps the database volume):
    ```bash
    docker compose down
    ```
+
+A `.env` in the repository root can override `DB_NAME`, `DB_USER`, `DB_PASSWD`, `JWT_SECRET_KEY` (at least 32 characters) and `POSTGRES_HOST_PORT`. `DB_PASSWD` must not contain a single quote. PostgreSQL uses the three `DB_*` values only when it creates the volume, so keep the `.env` of an existing database.
 
 ### Locally
 
