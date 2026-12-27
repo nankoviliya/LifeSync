@@ -174,6 +174,56 @@ public class ExpenseServiceTests
     }
 
     [Fact]
+    public async Task AddExpenseAsync_ShouldReturnFailure_WhenExpenseIsAboveBalance()
+    {
+        AddExpenseRequest request = new()
+        {
+            Amount = 1000.01m,
+            Currency = "BGN",
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
+            Description = "Test",
+            ExpenseType = ExpenseType.Needs
+        };
+
+        ExpenseService sut = new(CreateContext(), _logger);
+
+        DataResult<Guid> result = await sut.AddExpenseAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
+
+        result.IsSuccess.Should().BeFalse();
+        result.Errors.Should().Equal(FinancesResultMessages.InsufficientBalance);
+
+        await using ApplicationDbContext assertContext = CreateContext();
+        int expenseCount = await assertContext.ExpenseTransactions.CountAsync();
+        expenseCount.Should().Be(0);
+
+        User? user = await assertContext.Users.FindAsync(_testUserId);
+        user!.Balance.Amount.Should().Be(1000);
+    }
+
+    [Fact]
+    public async Task AddExpenseAsync_ShouldSucceed_WhenExpenseEqualsBalance()
+    {
+        AddExpenseRequest request = new()
+        {
+            Amount = 1000,
+            Currency = "BGN",
+            Date = DateOnly.FromDateTime(DateTime.UtcNow),
+            Description = "Test",
+            ExpenseType = ExpenseType.Needs
+        };
+
+        ExpenseService sut = new(CreateContext(), _logger);
+
+        DataResult<Guid> result = await sut.AddExpenseAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+
+        await using ApplicationDbContext assertContext = CreateContext();
+        User? user = await assertContext.Users.FindAsync(_testUserId);
+        user!.Balance.Amount.Should().Be(0);
+    }
+
+    [Fact]
     public async Task AddExpenseAsync_ShouldCreateExpenseWithCorrectExpenseType()
     {
         AddExpenseRequest savingsRequest = new()
