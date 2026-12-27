@@ -19,7 +19,7 @@ public class JwtTokenGeneratorTests
     });
 
     [Fact]
-    public async Task GenerateJwtTokenAsync_ShouldReturnTokenResponse_WhenUserIsValid()
+    public void GenerateAccessToken_ShouldReturnTokenResponse_WhenUserIsValid()
     {
         User user = User.From(
             "user123@gmail.com".ToRequiredString(),
@@ -33,14 +33,14 @@ public class JwtTokenGeneratorTests
 
         JwtTokenGenerator generator = new(JwtSettings, new JwtSecurityTokenHandler());
 
-        TokenResponse tokenResponse = await generator.GenerateAccessTokenAsync(user, DeviceType.Web);
+        TokenResponse tokenResponse = generator.GenerateAccessToken(user, DeviceType.Web);
 
         tokenResponse.Token.Should().NotBeNullOrEmpty();
         tokenResponse.Expiry.Should().BeAfter(DateTime.UtcNow);
     }
 
     [Fact]
-    public async Task GenerateJwtTokenAsync_ShouldIncludeCorrectClaims_WhenUserIsValid()
+    public void GenerateAccessToken_ShouldIncludeCorrectClaims_WhenUserIsValid()
     {
         User user = User.From(
             "user123@gmail.com".ToRequiredString(),
@@ -54,7 +54,7 @@ public class JwtTokenGeneratorTests
 
         JwtTokenGenerator generator = new(JwtSettings, new JwtSecurityTokenHandler());
 
-        TokenResponse tokenResponse = await generator.GenerateAccessTokenAsync(user, DeviceType.Web);
+        TokenResponse tokenResponse = generator.GenerateAccessToken(user, DeviceType.Web);
         JwtSecurityTokenHandler handler = new();
         JwtSecurityToken? jwtToken = handler.ReadJwtToken(tokenResponse.Token);
 
@@ -64,12 +64,12 @@ public class JwtTokenGeneratorTests
     }
 
     [Fact]
-    public async Task GenerateJwtToken_ShouldThrowArgumentNullException_WhenUserIsNull()
+    public void GenerateAccessToken_ShouldThrowArgumentNullException_WhenUserIsNull()
     {
         JwtTokenGenerator generator = new(JwtSettings, new JwtSecurityTokenHandler());
 
-        Func<Task> act = async () => await generator.GenerateAccessTokenAsync(null, DeviceType.Web);
+        Action act = () => generator.GenerateAccessToken(null, DeviceType.Web);
 
-        await act.Should().ThrowAsync<ArgumentNullException>();
+        act.Should().Throw<ArgumentNullException>();
     }
 }

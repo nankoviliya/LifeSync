@@ -23,7 +23,7 @@ public class JwtTokenGenerator
         _tokenHandler = tokenHandler;
     }
 
-    public Task<TokenResponse> GenerateAccessTokenAsync(User user, DeviceType deviceType)
+    public TokenResponse GenerateAccessToken(User user, DeviceType deviceType)
     {
         if (user is null)
         {
@@ -53,7 +53,7 @@ public class JwtTokenGenerator
         SecurityToken token = _tokenHandler.CreateToken(tokenDescriptor);
         string tokenString = _tokenHandler.WriteToken(token);
 
-        return Task.FromResult(new TokenResponse { Token = tokenString, Expiry = token.ValidTo });
+        return new TokenResponse { Token = tokenString, Expiry = token.ValidTo };
     }
 
     /// <summary>

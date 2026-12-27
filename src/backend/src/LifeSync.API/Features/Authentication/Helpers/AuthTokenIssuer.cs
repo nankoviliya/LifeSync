@@ -26,7 +26,7 @@ public class AuthTokenIssuer
         DeviceType deviceType,
         CancellationToken cancellationToken = default)
     {
-        TokenResponse accessToken = await _jwtTokenGenerator.GenerateAccessTokenAsync(user, deviceType);
+        TokenResponse accessToken = _jwtTokenGenerator.GenerateAccessToken(user, deviceType);
         TokenResponse refreshToken = JwtTokenGenerator.GenerateRefreshToken(deviceType);
 
         RefreshToken refreshTokenEntity = RefreshToken.Create(
