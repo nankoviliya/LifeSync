@@ -1,4 +1,5 @@
-﻿using LifeSync.API.Features.Account.GetAccount.Services;
+﻿using LifeSync.API.Features.Account.CompleteWelcome.Services;
+using LifeSync.API.Features.Account.GetAccount.Services;
 using LifeSync.API.Features.Account.UpdateAccount.Services;
 using LifeSync.API.Features.AccountExport;
 using LifeSync.API.Features.AccountExport.DataExporters;
@@ -148,6 +149,7 @@ public static class ServiceCollectionExtensions
 
             services.AddScoped<IFrontendSettingsService, FrontendSettingsService>();
 
+            services.AddScoped<ICompleteWelcomeService, CompleteWelcomeService>();
             services.AddScoped<IGetAccountService, GetAccountService>();
             services.AddScoped<IUpdateAccountService, UpdateAccountService>();
 

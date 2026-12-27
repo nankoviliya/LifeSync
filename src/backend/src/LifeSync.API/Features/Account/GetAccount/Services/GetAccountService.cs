@@ -37,7 +37,8 @@ public class GetAccountService : BaseService, IGetAccountService
                 LastName = u.LastName,
                 Language = new LanguageResponse(u.Language.Id, u.Language.Name, u.Language.Code),
                 BalanceAmount = u.Balance.Amount,
-                BalanceCurrency = u.Balance.CurrencyCode
+                BalanceCurrency = u.Balance.CurrencyCode,
+                HasCompletedWelcome = u.HasCompletedWelcome
             })
             .FirstOrDefaultAsync(cancellationToken);
 

@@ -16,6 +16,8 @@ public record GetAccountResponse
 
     public string BalanceCurrency { get; init; } = default!;
 
+    public bool HasCompletedWelcome { get; init; }
+
     public LanguageResponse Language { get; init; } = default!;
 }
 

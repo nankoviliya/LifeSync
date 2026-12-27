@@ -1,8 +1,11 @@
 using LifeSync.API.Features.Authentication.Login.Models;
 using LifeSync.API.Models.ApplicationUser;
 using LifeSync.API.Persistence;
+using LifeSync.Common.Required;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
 namespace LifeSync.Tests.Integration.Infrastructure;
@@ -44,6 +47,26 @@ public abstract class IntegrationTestsBase : IClassFixture<IntegrationTestsWebAp
                                       throw new InvalidOperationException("Login failed");
 
         return loginResponse;
+    }
+
+    protected async Task SignInUserWithPendingWelcomeAsync(string email)
+    {
+        const string password = "Test!Pa$$Wor1d";
+        User user = User.CreateWithPendingWelcome(
+            email.ToRequiredString(),
+            email.ToRequiredString(),
+            "EUR".ToRequiredString(),
+            DefaultUserAccount.EnglishLanguageId.ToRequiredStruct());
+
+        UserManager<User> userManager = _scope.ServiceProvider.GetRequiredService<UserManager<User>>();
+        IdentityResult result = await userManager.CreateAsync(user, password);
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException("User with pending Welcome should be created");
+        }
+
+        LoginResponse login = await LoginUserAsync(email, password);
+        HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.AccessToken);
     }
 
     public async Task InitializeAsync()
