@@ -27,7 +27,7 @@ export const NewTransactionButtons = () => {
     setIsIncomeFormVisible(false);
 
   return (
-    <div className="my-4">
+    <>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => setIsIncomeFormVisible(true)}>
           {translate('add-new-income-transaction-button-label')}
@@ -61,6 +61,6 @@ export const NewTransactionButtons = () => {
           />
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 };

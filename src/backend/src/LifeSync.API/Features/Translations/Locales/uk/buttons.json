@@ -1,8 +1,4 @@
 {
   "login-button-label": "Увійти",
-  "register-button-label": "Створити акаунт",
-
-  "filters-label": "Фільтри",
-  "filters-apply-button-label": "Застосувати",
-  "filters-reset-button-label": "Скинути"
+  "register-button-label": "Створити акаунт"
 }
