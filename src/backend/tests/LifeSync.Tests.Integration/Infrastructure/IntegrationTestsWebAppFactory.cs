@@ -6,6 +6,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Testcontainers.PostgreSql;
 
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+
 namespace LifeSync.Tests.Integration.Infrastructure;
 
 public class IntegrationTestsWebAppFactory : WebApplicationFactory<IApiMarker>, IAsyncLifetime
