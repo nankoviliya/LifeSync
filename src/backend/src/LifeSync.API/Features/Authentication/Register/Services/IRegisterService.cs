@@ -5,5 +5,8 @@ namespace LifeSync.API.Features.Authentication.Register.Services;
 
 public interface IRegisterService
 {
-    Task<MessageResult> RegisterAsync(RegisterRequest request);
+    Task<DataResult<RegisterResponse>> RegisterAsync(
+        RegisterRequest request,
+        string? acceptLanguage,
+        CancellationToken cancellationToken);
 }

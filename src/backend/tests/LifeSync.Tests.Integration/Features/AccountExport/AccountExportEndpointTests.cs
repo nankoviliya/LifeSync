@@ -51,8 +51,8 @@ public class AccountExportEndpointTests : IntegrationTestsBase
         exportedData!.ProfileData.Should().NotBeNull();
         exportedData.ProfileData.UserId.Should().NotBeNullOrEmpty();
         exportedData.ProfileData.Email.Should().Be(registerRequest.Email);
-        exportedData.ProfileData.FirstName.Should().Be(registerRequest.FirstName);
-        exportedData.ProfileData.LastName.Should().Be(registerRequest.LastName);
+        exportedData.ProfileData.FirstName.Should().Be(DefaultUserAccount.CompleteWelcomeRequest.FirstName);
+        exportedData.ProfileData.LastName.Should().Be(DefaultUserAccount.CompleteWelcomeRequest.LastName);
         exportedData.ProfileData.LanguageCode.Should().NotBeNullOrEmpty();
         exportedData.ProfileData.BalanceCurrency.Should().NotBeNullOrEmpty();
         exportedData.ProfileData.BalanceAmount.Should().BeGreaterThanOrEqualTo(0);

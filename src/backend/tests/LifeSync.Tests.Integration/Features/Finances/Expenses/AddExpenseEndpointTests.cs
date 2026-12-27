@@ -24,7 +24,7 @@ public class AddExpenseEndpointTests : IntegrationTestsBase
         RegisterRequest account = DefaultUserAccount.RegisterUserRequest with { Email = "dates@example.com" };
         await HttpClient.InsertDefaultUserAsync(account);
         LoginResponse login = await LoginUserAsync(account.Email, account.Password);
-        decimal balance = account.Balance;
+        decimal balance = DefaultUserAccount.CompleteWelcomeRequest.StartingBalance;
         DateTime localNow = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "Pacific/Kiritimati");
         AddExpenseRequest request = FinanceTestsHelper.DefaultAddExpenseRequest with { Date = DateOnly.FromDateTime(localNow) };
 
