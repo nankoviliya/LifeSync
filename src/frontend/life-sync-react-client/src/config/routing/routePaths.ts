@@ -16,6 +16,10 @@ export const routePaths = {
     path: '/register',
     name: 'Sign Up',
   },
+  welcome: {
+    path: '/welcome',
+    name: 'Welcome',
+  },
   home: {
     path: '/home',
     name: 'Home',

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="320" viewBox="0 0 1100 320">
+  <defs>
+    <linearGradient id="light" x2=".95" y2=".38">
+      <stop stop-color="#fff5ce"/>
+      <stop offset=".52" stop-color="#ffebb2"/>
+      <stop offset="1" stop-color="#99d9d4"/>
+    </linearGradient>
+    <linearGradient id="leaf" x2=".8" y2=".5">
+      <stop stop-color="#bdce72"/>
+      <stop offset="1" stop-color="#729e61"/>
+    </linearGradient>
+    <g id="pop">
+      <path d="M0 0q1-18-6-32" stroke="#315f4c" stroke-width="2" fill="none"/>
+      <path d="M-6-27q-11 0-13-10 4-6 10-2 2-9 10-5 7 12-7 17" fill="#ff8758"/>
+      <circle cx="-6" cy="-32" r="2" fill="#913c30"/>
+    </g>
+    <g id="tree">
+      <path d="M-9-26Q-20-62-4-109Q9-130 13-65T-9-26" fill="#346f62"/>
+      <path d="M0 0V-63" stroke="#38564a" stroke-width="3"/>
+    </g>
+    <g id="bird">
+      <path d="M0 0q13-5 21 5Q28-8 43-7Q29-2 22 13Q13 3 0 0" fill="#315959"/>
+    </g>
+  </defs>
+  <path fill="url(#light)" d="M0 0h1100v320H0z"/>
+  <circle cx="850" cy="127" r="100" fill="#fff3ba" opacity=".4"/>
+  <circle cx="850" cy="127" r="76" fill="#fffbd8"/>
+  <path fill="#fffef0" opacity=".78" d="M891 99q35-5 42-19t22-9q27-35 61 2 22-4 57 26zM582 134q23-7 33-18t29-2q18-20 38 1t55 19z"/>
+  <use href="#bird" transform="translate(715 63) rotate(-8)"/>
+  <use href="#bird" transform="translate(769 82) scale(.58)"/>
+  <use href="#bird" transform="translate(672 90) scale(.4)"/>
+  <path fill="#f3bd72" d="M310 245Q580 115 748 170T1100 125V320H310"/>
+  <path fill="#81b3a0" d="M513 266Q662 184 730 198T941 161T1100 149V320H513"/>
+  <path fill="url(#leaf)" d="M150 274Q392 120 783 221T1100 214V320H150"/>
+  <path fill="#f5d378" d="M650 320Q780 242 1100 178V320Z"/>
+  <g>
+    <use href="#tree" transform="translate(941 220) scale(.58)"/>
+    <use href="#tree" transform="translate(966 214) scale(.83)"/>
+    <use href="#tree" transform="translate(990 209) scale(.49)"/>
+  </g>
+  <path d="M530 320Q740 236 873 252T1100 205V320" fill="#52906b"/>
+  <path d="M702 320Q748 288 841 277T867 244Q842 230 907 218Q864 232 894 244T862 286Q797 302 792 320" fill="#fff1ba"/>
+  <path d="M1100 215Q976 226 896 320H1100M360 320Q508 225 695 320" fill="#2d7057"/>
+  <use href="#pop" transform="translate(520 292) rotate(-26) scale(0.35)"/>
+  <use href="#pop" transform="translate(964 308.65) rotate(11) scale(0.75)"/>
+  <use href="#pop" transform="translate(528 300) rotate(-4) scale(1.15)"/>
+  <use href="#pop" transform="translate(972 305.95) rotate(-19) scale(0.65)"/>
+  <use href="#pop" transform="translate(536 308) rotate(18) scale(1.05)"/>
+  <use href="#pop" transform="translate(980 303.25) rotate(3) scale(0.55)"/>
+  <use href="#pop" transform="translate(544 316) rotate(-12) scale(0.95)"/>
+  <use href="#pop" transform="translate(988 300.55) rotate(25) scale(0.45)"/>
+  <use href="#pop" transform="translate(552 292) rotate(10) scale(0.85)"/>
+  <use href="#pop" transform="translate(996 297.85) rotate(-5) scale(0.35)"/>
+  <use href="#pop" transform="translate(560 300) rotate(-20) scale(0.75)"/>
+  <use href="#pop" transform="translate(1004 295.15) rotate(17) scale(1.15)"/>
+  <use href="#pop" transform="translate(568 308) rotate(2) scale(0.65)"/>
+  <use href="#pop" transform="translate(1012 292.45) rotate(-13) scale(1.05)"/>
+  <use href="#pop" transform="translate(576 316) rotate(24) scale(0.55)"/>
+  <use href="#pop" transform="translate(1020 289.75) rotate(9) scale(0.95)"/>
+  <use href="#pop" transform="translate(584 292) rotate(-6) scale(0.45)"/>
+  <use href="#pop" transform="translate(1028 287.05) rotate(-21) scale(0.85)"/>
+  <use href="#pop" transform="translate(592 300) rotate(16) scale(0.35)"/>
+  <use href="#pop" transform="translate(1036 284.35) rotate(1) scale(0.75)"/>
+  <use href="#pop" transform="translate(600 308) rotate(-14) scale(1.15)"/>
+  <use href="#pop" transform="translate(1044 281.65) rotate(23) scale(0.65)"/>
+  <use href="#pop" transform="translate(608 316) rotate(8) scale(1.05)"/>
+  <use href="#pop" transform="translate(1052 278.95) rotate(-7) scale(0.55)"/>
+  <use href="#pop" transform="translate(616 292) rotate(-22) scale(0.95)"/>
+  <use href="#pop" transform="translate(1060 276.25) rotate(15) scale(0.45)"/>
+  <use href="#pop" transform="translate(624 300) rotate(0) scale(0.85)"/>
+  <use href="#pop" transform="translate(1068 273.55) rotate(-15) scale(0.35)"/>
+  <use href="#pop" transform="translate(632 308) rotate(22) scale(0.75)"/>
+  <use href="#pop" transform="translate(1076 270.85) rotate(7) scale(1.15)"/>
+  <use href="#pop" transform="translate(640 316) rotate(-8) scale(0.65)"/>
+  <use href="#pop" transform="translate(1084 268.15) rotate(-23) scale(1.05)"/>
+  <use href="#pop" transform="translate(648 292) rotate(14) scale(0.55)"/>
+  <use href="#pop" transform="translate(1092 265.45) rotate(-1) scale(0.95)"/>
+  <use href="#pop" transform="translate(656 300) rotate(-16) scale(0.45)"/>
+  <use href="#pop" transform="translate(1100 262.75) rotate(21) scale(0.85)"/>
+</svg>
