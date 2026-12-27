@@ -97,11 +97,13 @@ This is the fastest way to get everything running. It builds and starts the API,
    docker compose down
    ```
 
-A `.env` in the repository root can override `DB_NAME`, `DB_USER`, `DB_PASSWD`, `JWT_SECRET_KEY` (at least 32 characters) and `POSTGRES_HOST_PORT`. `DB_PASSWD` must not contain a single quote. PostgreSQL uses the three `DB_*` values only when it creates the volume, so keep the `.env` of an existing database.
+A `.env` in the repository root can override `DB_NAME`, `DB_USER`, `DB_PASSWD`, `JWT_SECRET_KEY` (at least 32 characters) and `POSTGRES_HOST_PORT`. The `DB_*` values must not contain a single quote. PostgreSQL uses the three `DB_*` values only when it creates the volume, so keep the `.env` of an existing database.
 
 ### Private Installation on a Raspberry Pi
 
 This runs LifeSync for your own daily use. It starts again by itself after a reboot. You need a 64-bit Raspberry Pi OS with Git, [Docker Engine and Docker Compose](https://docs.docker.com/engine/install/debian/), and [permission to use Docker without `sudo`](https://docs.docker.com/engine/install/linux-postinstall/#manage-docker-as-a-non-root-user). Copy each block as a whole.
+
+Run only one private installation per computer. A second copy replaces the first, even on another port.
 
 > **Three things can lose your data:**
 > - `docker compose down -v` deletes the database. To stop LifeSync, use `docker compose down` without `-v`. To start it again, use `docker compose up -d --wait`.
@@ -175,10 +177,11 @@ ls "$backup" &&
   docker compose stop react-frontend api &&
   docker compose exec -T database psql -U lifesync -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE lifesync RENAME TO lifesync_$(date +%Y%m%d%H%M%S)" -c "CREATE DATABASE lifesync" < /dev/null &&
   docker compose exec -T database pg_restore -U lifesync -d lifesync --exit-on-error --single-transaction < "$backup" &&
+  docker compose exec -T database psql -U lifesync -d lifesync -v ON_ERROR_STOP=1 -c 'DELETE FROM "RefreshTokens"' < /dev/null &&
   echo "Backup restored"
 ```
 
-If you see `Backup restored`, start LifeSync with `docker compose up -d --build --wait`. Everything entered after the backup is gone from the site. The replaced database stays inside PostgreSQL under a name with the date.
+If you see `Backup restored`, start LifeSync with `docker compose up -d --build --wait`. Everything entered after the backup is gone from the site. Everyone must sign in again, so that a session you signed out earlier does not come back. The replaced database stays inside PostgreSQL under a name with the date.
 
 If you do not see `Backup restored`, do not start LifeSync. It would look empty. Fix the problem and run the block again.
 
