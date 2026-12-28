@@ -7,9 +7,6 @@ namespace LifeSync.API.Secrets.Models;
 /// </summary>
 public sealed class AppSecrets
 {
-    [JsonPropertyName("DOCKER")]
-    public required bool IsDocker { get; init; }
-    
     [JsonPropertyName("DB_USER")]
     public required string DbUser { get; init; }
 

@@ -84,19 +84,9 @@ public static class ServiceCollectionExtensions
             return services;
         }
 
-        public IServiceCollection AddApplicationSecrets(IWebHostEnvironment environment)
+        public IServiceCollection AddApplicationSecrets()
         {
-            if (environment.IsDevelopment())
-            {
-                services.AddScoped<ISecretsProvider, LocalSecretsProvider>();
-            }
-            else
-            {
-                services.AddScoped<ISecretsProvider, CloudSecretsProvider>();
-            }
-
-            services.AddScoped<ISecretsProviderFactory, SecretsProviderFactory>();
-
+            services.AddScoped<ISecretsProvider, LocalSecretsProvider>();
             services.AddScoped<ISecretsManager, SecretsManager>();
 
             return services;

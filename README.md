@@ -54,7 +54,7 @@ Create an empty development database named `LifeSync` owned by your development 
 
 In `src/backend/src/LifeSync.API`, set the following keys with `dotnet user-secrets set "<key>" "<value>"`. Run the API in the Development environment.
 
-- Set `DOCKER=false`, `DB_HOST=localhost`, `DB_PORT=5432` and `DB_NAME=LifeSync`.
+- Set `DB_HOST=localhost`, `DB_PORT=5432` and `DB_NAME=LifeSync`.
 - Set `DB_USER` and `DB_PASSWD` to your PostgreSQL role and password.
 - Set `JWT_SECRET_KEY` to a random signing key, `JWT_ISSUER` and `JWT_AUDIENCE` to your application identifiers, and `JWT_EXPIRY_MINUTES` to a positive integer.
 
@@ -74,7 +74,7 @@ This is the fastest way to get everything running. It builds and starts the API,
 
 **Steps:**
 
-1. Create a repository-root `.env` with the keys above, using `DOCKER=true`, `DB_HOST=database` and `DB_PORT=5432`. Add `ASPNETCORE_ENVIRONMENT=Development` and `NETWORK_NAME=life-sync-network`. PostgreSQL initializes the database and role from these settings on first use of the new volume. From the repository root, start all services:
+1. Create a repository-root `.env` with the keys above, using `DB_HOST=database` and `DB_PORT=5432`. Add `ASPNETCORE_ENVIRONMENT=Development` and `NETWORK_NAME=life-sync-network`. PostgreSQL initializes the database and role from these settings on first use of the new volume. From the repository root, start all services:
    ```bash
    docker compose up -d --wait
    ```
