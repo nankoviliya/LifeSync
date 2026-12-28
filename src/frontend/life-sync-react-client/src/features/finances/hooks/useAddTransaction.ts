@@ -1,5 +1,8 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
+import {
+  InvalidateOptions,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useController, useForm } from 'react-hook-form';
 
 import { endpoints } from '@/config/endpoints/endpoints';
@@ -119,9 +122,15 @@ export const useAddTransaction = ({
 
   const category = useController({ control, name: 'category' });
 
-  const refreshAccount = () =>
+  const refreshAccount = (options?: InvalidateOptions) =>
+    queryClient.invalidateQueries(
+      { queryKey: [endpointsOptions.getUserAccountData.key] },
+      options,
+    );
+
+  const refreshTransactions = () =>
     queryClient.invalidateQueries({
-      queryKey: [endpointsOptions.getUserAccountData.key],
+      queryKey: [endpointsOptions.getUserTransactions.key],
     });
 
   const mutation = useMutation({
@@ -146,15 +155,11 @@ export const useAddTransaction = ({
     onSuccess: (_, form) => {
       onSaved({ type: form.type, amount: Number(form.amount), currency });
       refreshAccount();
-      queryClient.invalidateQueries({
-        queryKey: [endpointsOptions.getUserTransactions.key],
-      });
+      refreshTransactions();
     },
-    onError: (error) => {
-      // When the API is down, a failed account request would sign the user out.
-      if (isAxiosError(error) && error.response?.status === 400) {
-        return refreshAccount();
-      }
+    onError: () => {
+      // Without an answer the transaction may be saved. A refresh that already waits for LifeSync goes on.
+      void refreshAccount({ cancelRefetch: false }).then(refreshTransactions);
     },
   });
 
