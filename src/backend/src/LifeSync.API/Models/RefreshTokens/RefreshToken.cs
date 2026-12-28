@@ -46,15 +46,4 @@ public sealed class RefreshToken : Entity
 
     public bool IsExpired() => DateTime.UtcNow >= ExpiresAt;
     public bool IsValid() => !IsRevoked && !IsExpired();
-
-    public void Revoke()
-    {
-        if (IsRevoked)
-        {
-            return;
-        }
-
-        IsRevoked = true;
-        RevokedAt = DateTime.UtcNow;
-    }
 }

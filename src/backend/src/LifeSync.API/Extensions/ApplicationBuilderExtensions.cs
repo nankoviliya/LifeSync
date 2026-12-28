@@ -4,8 +4,6 @@ public static class ApplicationBuilderExtensions
 {
     extension(WebApplication app)
     {
-        public WebApplication LifeSync => app;
-
         public WebApplication UseGlobalErrorHandling()
         {
             app.UseExceptionHandler();

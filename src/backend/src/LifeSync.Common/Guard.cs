@@ -6,12 +6,6 @@ namespace LifeSync.Common;
 
 public static class Guard
 {
-    public static void ArgumentNotNullOrEmptyGuid(Guid? value,
-        [CallerArgumentExpression(nameof(value))]
-        string valueParameterName = null!) =>
-        (value is null || value == Guid.Empty)
-        .Then(() => throw new ArgumentException($"{valueParameterName} is null or empty"));
-
     public static void ArgumentNotNullOrEmpty<T>(T? value,
         [CallerArgumentExpression(nameof(value))]
         string valueParameterName = null!) =>

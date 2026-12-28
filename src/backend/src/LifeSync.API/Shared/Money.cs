@@ -44,38 +44,6 @@ public record Money : IComparable<Money>
         CurrencyCode = normalizedCode;
     }
 
-    /// <summary>
-    /// Creates a Money instance from persistence layer without business rule validation.
-    /// This allows loading historical data with deprecated currencies.
-    /// For internal use only - EF Core and deserialization scenarios.
-    /// </summary>
-    internal static Money FromPersistence(decimal amount, string currencyCode)
-    {
-        if (string.IsNullOrWhiteSpace(currencyCode))
-        {
-            throw new ArgumentException("Currency code cannot be null or empty.", nameof(currencyCode));
-        }
-
-        if (currencyCode.Length != 3)
-        {
-            throw new ArgumentException("Currency code must be 3 characters (ISO 4217 format).", nameof(currencyCode));
-        }
-
-        if (!IsValidIsoCurrencyFormat(currencyCode))
-        {
-            throw new ArgumentException(
-                "Currency code must contain only letters (ISO 4217 format).",
-                nameof(currencyCode));
-        }
-
-        // NOTE: Intentionally skips CurrencyRegistry validation for historical data
-        return new Money
-        {
-            Amount = Math.Round(amount, 2),
-            CurrencyCode = currencyCode.ToUpperInvariant()
-        };
-    }
-
     public static Money operator +(Money first, Money second)
     {
         ValidateSameCurrency(first, second, "add");
