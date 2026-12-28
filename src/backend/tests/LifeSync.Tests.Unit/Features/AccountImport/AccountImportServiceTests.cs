@@ -24,7 +24,6 @@ namespace LifeSync.Tests.Unit.Features.AccountImport;
 public class AccountImportServiceTests
 {
     private readonly Guid _testLanguageId;
-    private readonly string _testLanguageCode;
     private readonly string _testUserId;
 
     private readonly DbConnection _connection;
@@ -53,7 +52,6 @@ public class AccountImportServiceTests
             context.Add(language);
 
             _testLanguageId = language.Id;
-            _testLanguageCode = language.Code;
 
             User user = User.From(
                 "user123@gmail.com".ToRequiredString(),
@@ -81,7 +79,7 @@ public class AccountImportServiceTests
 
     private (AccountImportRequest request, ImportAccountData testData) CreateValidTestData()
     {
-        ImportAccountData testData = ImportData.GetData(_testLanguageCode.ToRequiredString());
+        ImportAccountData testData = ImportData.GetData();
 
         string json = JsonSerializer.Serialize(testData);
         IFormFile file = ImportData.CreateSubstituteFormFile("test.json", json);
@@ -91,17 +89,38 @@ public class AccountImportServiceTests
         return (request, testData);
     }
 
+    private async Task<DataResult<ImportResult>> ConfirmJsonAsync(string json)
+    {
+        AccountImportRequest request = new()
+        {
+            Format = AccountImportFileFormat.Json,
+            File = ImportData.CreateSubstituteFormFile("test.json", json)
+        };
+        await using ApplicationDbContext context = CreateContext();
+        AccountImportService sut = new(context, [new JsonAccountDataReader()], CreateValidator(), _logger);
+
+        return await sut.ConfirmAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
+    }
+
+    private async Task AssertNothingChangedAsync()
+    {
+        await using ApplicationDbContext context = CreateContext();
+        (await context.Users.SingleAsync()).Balance.Amount.Should().Be(200);
+        (await context.ExpenseTransactions.AnyAsync()).Should().BeFalse();
+        (await context.IncomeTransactions.AnyAsync()).Should().BeFalse();
+    }
+
     [Theory]
-    [InlineData("America/New_York")]
-    [InlineData("Invalid/Zone")]
-    [InlineData("")]
-    [InlineData(null)]
-    public async Task ImportAccountDataAsync_ShouldValidateTodayForEachRequest(string? rejectedZone)
+    [InlineData("America/New_York", AccountImportResultMessages.DateInFuture)]
+    [InlineData("Invalid/Zone", AccountImportResultMessages.FileInvalid)]
+    [InlineData("", AccountImportResultMessages.FileInvalid)]
+    [InlineData(null, AccountImportResultMessages.DateInFuture)]
+    public async Task ConfirmAsync_ShouldValidateTodayForEachRequest(string? rejectedZone, string reason)
     {
         (AccountImportRequest request, ImportAccountData data) = CreateValidTestData();
         DateOnly date = new(2025, 12, 21);
-        data.ExpenseTransactions[0] = data.ExpenseTransactions[0] with { Date = date };
-        data.IncomeTransactions[0] = data.IncomeTransactions[0] with { Date = date };
+        data.ExpenseTransactions![0] = data.ExpenseTransactions[0] with { Date = date };
+        data.IncomeTransactions![0] = data.IncomeTransactions[0] with { Date = date };
         _dataReader.Format.Returns(request.Format);
         _dataReader.ReadAsync(request.File, Arg.Any<CancellationToken>()).Returns(data);
 
@@ -118,20 +137,18 @@ public class AccountImportServiceTests
         await using ApplicationDbContext context = CreateContext();
         ImportAccountDataValidator validator = new(new TransactionDateValidation(accessor, clock));
         AccountImportService service = new(context, [_dataReader], validator, _logger);
-        MessageResult rejected = await service.ImportAccountDataAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
+        DataResult<ImportResult> rejected = await service.ConfirmAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
 
-        rejected.IsSuccess.Should().BeFalse();
-        (await context.Users.AsNoTracking().SingleAsync()).Balance.Amount.Should().Be(200);
-        (await context.ExpenseTransactions.AnyAsync()).Should().BeFalse();
-        (await context.IncomeTransactions.AnyAsync()).Should().BeFalse();
+        rejected.Errors.Should().Equal(reason);
+        await AssertNothingChangedAsync();
 
         http.Request.Headers["X-Time-Zone"] = "Europe/Sofia";
-        MessageResult accepted = await service.ImportAccountDataAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
+        DataResult<ImportResult> accepted = await service.ConfirmAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
         accepted.IsSuccess.Should().BeTrue();
     }
 
     [Fact]
-    public async Task ImportAccountDataAsync_ShouldReturnSuccessMessageResult_WhenImportIsSuccessful()
+    public async Task ConfirmAsync_ShouldAddTransactionsAndTakeBalanceFromFile_WhenAccountIsEmpty()
     {
         (AccountImportRequest request, ImportAccountData testData) = CreateValidTestData();
 
@@ -140,64 +157,121 @@ public class AccountImportServiceTests
         _dataReader.Format.Returns(AccountImportFileFormat.Json);
         _dataReader.ReadAsync(request.File, Arg.Any<CancellationToken>()).Returns(testData);
 
-        MessageResult result =
-            await accountImportService.ImportAccountDataAsync(
+        DataResult<ImportResult> result =
+            await accountImportService.ConfirmAsync(
                 _testUserId.ToRequiredString(),
                 request,
                 CancellationToken.None);
 
-        result.Should().NotBeNull();
-        result.IsSuccess.Should().BeTrue();
-        result.Message.Should().Be("Account data imported successfully.");
+        result.Data.NewTransactions.Should().HaveCount(2);
+        result.Data.SkippedTransactions.Should().BeEmpty();
+        result.Data.Should().BeEquivalentTo(new
+        {
+            CountBefore = 0,
+            CountAfter = 2,
+            BalanceBefore = 200m,
+            BalanceAfter = 1000.50m,
+            Currency = "BGN"
+        });
 
         await using ApplicationDbContext assertContext = CreateContext();
-        User? updatedUser =
-            await assertContext.Users.Include(x => x.Language).FirstOrDefaultAsync(x => x.Id == _testUserId);
-        updatedUser.Should().NotBeNull();
-        updatedUser!.Balance.Amount.Should().Be(testData.ProfileData.BalanceAmount);
-        updatedUser.Balance.CurrencyCode.Should().Be(testData.ProfileData.BalanceCurrency);
-        updatedUser.Language.Code.Should().Be(testData.ProfileData.LanguageCode);
+        User updatedUser = await assertContext.Users.SingleAsync();
+        updatedUser.Balance.Should().Be(new Money(1000.50m, "BGN"));
+        updatedUser.GetFullName().Should().Be("F L");
+        updatedUser.LanguageId.Should().Be(_testLanguageId);
 
-        int incomeCount = await assertContext.IncomeTransactions.CountAsync();
-        int expenseCount = await assertContext.ExpenseTransactions.CountAsync();
-        incomeCount.Should().Be(1);
-        expenseCount.Should().Be(1);
+        (await assertContext.ExpenseTransactions.CountAsync()).Should().Be(1);
+        (await assertContext.IncomeTransactions.CountAsync()).Should().Be(1);
     }
 
     [Fact]
-    public async Task ImportAccountDataAsync_ShouldReturnFailure_WhenFormatIsUnsupported()
+    public async Task ConfirmAsync_ShouldKeepBalance_WhenFileHasOnlyOneTransactionList()
+    {
+        DataResult<ImportResult> result = await ConfirmJsonAsync(
+            """{"IncomeTransactions":[{"Amount":50,"Currency":"bgn","Description":"Salary","Date":"2025-01-15"}]}""");
+
+        result.Data.NewTransactions.Should().ContainSingle();
+        result.Data.BalanceAfter.Should().Be(200);
+
+        await using ApplicationDbContext assertContext = CreateContext();
+        (await assertContext.Users.SingleAsync()).Balance.Amount.Should().Be(200);
+        (await assertContext.IncomeTransactions.CountAsync()).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task ConfirmAsync_ShouldChangeNothing_WhenSameFileIsImportedAgain()
+    {
+        string json = JsonSerializer.Serialize(ImportData.GetData());
+        await ConfirmJsonAsync(json);
+        await using (ApplicationDbContext context = CreateContext())
+        {
+            (await context.Users.SingleAsync()).Deposit(new Money(25, "BGN"));
+            await context.SaveChangesAsync();
+        }
+
+        DataResult<ImportResult> result = await ConfirmJsonAsync(json);
+
+        result.Data.NewTransactions.Should().BeEmpty();
+        result.Data.SkippedTransactions.Should().HaveCount(2);
+        result.Data.CountAfter.Should().Be(2);
+        result.Data.BalanceAfter.Should().Be(1025.50m);
+
+        await using ApplicationDbContext assertContext = CreateContext();
+        (await assertContext.Users.SingleAsync()).Balance.Amount.Should().Be(1025.50m);
+        (await assertContext.ExpenseTransactions.CountAsync()).Should().Be(1);
+        (await assertContext.IncomeTransactions.CountAsync()).Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData("EUR", "BGN")]
+    [InlineData("BGN", "EUR")]
+    public async Task ConfirmAsync_ShouldRefuseWholeFile_WhenOneCurrencyIsDifferent(
+        string balanceCurrency,
+        string incomeCurrency)
+    {
+        ImportAccountData data = ImportData.GetData();
+        data = data with { ProfileData = data.ProfileData! with { BalanceCurrency = balanceCurrency } };
+        data.IncomeTransactions![0] = data.IncomeTransactions[0] with { Currency = incomeCurrency };
+
+        DataResult<ImportResult> result = await ConfirmJsonAsync(JsonSerializer.Serialize(data));
+
+        result.Errors.Should().Equal(AccountImportResultMessages.AnotherCurrency);
+        await AssertNothingChangedAsync();
+    }
+
+    [Theory]
+    [InlineData("{ invalid json }")]
+    [InlineData("{}")]
+    [InlineData("""{"ProfileData":{"BalanceAmount":10},"IncomeTransactions":[]}""")]
+    [InlineData("""{"IncomeTransactions":[null]}""")]
+    [InlineData("""{"ExpenseTransactions":[null]}""")]
+    [InlineData("""{"IncomeTransactions":[{"Amount":0.004,"Currency":"BGN","Description":"Salary","Date":"2025-01-15"}]}""")]
+    [InlineData("""{"IncomeTransactions":[{"Amount":50,"Currency":"BGN","Description":"Salary","Date":"1899-12-31"}]}""")]
+    [InlineData("""{"ExpenseTransactions":[{"Amount":0.004,"Currency":"BGN","Description":"Tea","ExpenseType":"Needs","Date":"2025-01-15"}]}""")]
+    [InlineData("""{"ExpenseTransactions":[{"Amount":50,"Currency":"BGN","Description":"Tea","ExpenseType":"Needs","Date":"1899-12-31"}]}""")]
+    public async Task ConfirmAsync_ShouldRefuseWholeFile_WhenFileIsInvalid(string json)
+    {
+        DataResult<ImportResult> result = await ConfirmJsonAsync(json);
+
+        result.Errors.Should().Equal(AccountImportResultMessages.FileInvalid);
+        await AssertNothingChangedAsync();
+    }
+
+    [Fact]
+    public async Task ConfirmAsync_ShouldReturnFailure_WhenFormatIsUnsupported()
     {
         (AccountImportRequest request, _) = CreateValidTestData();
 
         AccountImportService sut = new(CreateContext(), [], CreateValidator(), _logger);
 
-        MessageResult result =
-            await sut.ImportAccountDataAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
+        DataResult<ImportResult> result =
+            await sut.ConfirmAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
 
-        result.Should().NotBeNull();
-        result.IsSuccess.Should().BeFalse();
-        result.Errors.Should().Contain("Unsupported file format.");
+        result.Errors.Should().Equal(AccountImportResultMessages.FileInvalid);
     }
 
     [Fact]
-    public async Task ImportAccountDataAsync_ShouldReturnFailure_WhenDataReaderReturnsNull()
-    {
-        (AccountImportRequest request, _) = CreateValidTestData();
-
-        _dataReader.Format.Returns(AccountImportFileFormat.Json);
-        _dataReader.ReadAsync(request.File, Arg.Any<CancellationToken>()).Returns((ImportAccountData?)null);
-
-        AccountImportService sut = new(CreateContext(), [_dataReader], CreateValidator(), _logger);
-
-        MessageResult result =
-            await sut.ImportAccountDataAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
-
-        result.IsSuccess.Should().BeFalse();
-        result.Errors.Should().Contain("Cannot read data from file.");
-    }
-
-    [Fact]
-    public async Task ImportAccountDataAsync_ShouldReturnFailure_WhenUserIsNotFound()
+    public async Task ConfirmAsync_ShouldReturnFailure_WhenUserIsNotFound()
     {
         (AccountImportRequest request, ImportAccountData testData) = CreateValidTestData();
 
@@ -208,15 +282,14 @@ public class AccountImportServiceTests
 
         AccountImportService sut = new(CreateContext(), [_dataReader], CreateValidator(), _logger);
 
-        MessageResult result =
-            await sut.ImportAccountDataAsync(nonExistentUserId.ToRequiredString(), request, CancellationToken.None);
+        DataResult<ImportResult> result =
+            await sut.ConfirmAsync(nonExistentUserId.ToRequiredString(), request, CancellationToken.None);
 
-        result.IsSuccess.Should().BeFalse();
-        result.Errors.Should().Contain("User account not found.");
+        result.Errors.Should().Equal(AccountImportResultMessages.ImportFailed);
     }
 
     [Fact]
-    public async Task ImportAccountDataAsync_ShouldReturnFailureAndRollback_WhenDbUpdateFails()
+    public async Task ConfirmAsync_ShouldReturnFailureAndRollback_WhenDbUpdateFails()
     {
         (AccountImportRequest request, ImportAccountData testData) = CreateValidTestData();
 
@@ -228,22 +301,12 @@ public class AccountImportServiceTests
 
         AccountImportService sut = new(dbContext, [_dataReader], CreateValidator(), _logger);
 
-        MessageResult result =
-            await sut.ImportAccountDataAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
+        DataResult<ImportResult> result =
+            await sut.ConfirmAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
 
-        result.IsSuccess.Should().BeFalse();
-        result.Errors.Should().Contain("Import failed. Please try again.");
+        result.Errors.Should().Equal(AccountImportResultMessages.ImportFailed);
         _logger.Received(1).LogError(Arg.Any<DbUpdateException>(), "Transaction failed");
 
-        // Verify that no changes were committed to the actual database
-        await using ApplicationDbContext assertContext = CreateContext();
-        User? userAfterFailure = await assertContext.Users.FindAsync(_testUserId);
-        userAfterFailure!.Balance.Amount.Should().Be(200);
-        userAfterFailure.LanguageId.Should().Be(_testLanguageId);
-
-        int incomeCount = await assertContext.IncomeTransactions.CountAsync();
-        int expenseCount = await assertContext.ExpenseTransactions.CountAsync();
-        incomeCount.Should().Be(0);
-        expenseCount.Should().Be(0);
+        await AssertNothingChangedAsync();
     }
 }

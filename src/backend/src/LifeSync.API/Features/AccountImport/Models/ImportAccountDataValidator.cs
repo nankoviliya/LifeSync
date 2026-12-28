@@ -13,24 +13,23 @@ public class ImportAccountDataValidator : AbstractValidator<ImportAccountData>
             if (data.ExpenseTransactions?.Any(t => t?.Date > today) == true ||
                 data.IncomeTransactions?.Any(t => t?.Date > today) == true)
             {
-                context.AddFailure("Date", "Transaction date cannot be in the future.");
+                context.AddFailure("Date", AccountImportResultMessages.DateInFuture);
             }
         });
 
-        RuleFor(x => x.ProfileData)
-            .NotNull()
-            .SetValidator(new ImportAccountProfileValidator());
+        RuleFor(x => x)
+            .Must(x => x.ExpenseTransactions is not null || x.IncomeTransactions is not null)
+            .WithMessage("At least one transaction list is required.");
 
-        RuleFor(x => x.ExpenseTransactions)
-            .NotNull();
+        RuleFor(x => x.ProfileData)
+            .SetValidator(new ImportAccountProfileValidator()!);
 
         RuleForEach(x => x.ExpenseTransactions)
+            .NotNull()
             .SetValidator(new ImportAccountExpenseTransactionValidator());
 
-        RuleFor(x => x.IncomeTransactions)
-            .NotNull();
-
         RuleForEach(x => x.IncomeTransactions)
+            .NotNull()
             .SetValidator(new ImportAccountIncomeTransactionValidator());
     }
 }
@@ -44,11 +43,8 @@ public class ImportAccountProfileValidator : AbstractValidator<ImportAccountProf
 
         RuleFor(x => x.BalanceCurrency)
             .NotEmpty()
-            .Length(3);
-
-        RuleFor(x => x.LanguageCode)
-            .NotEmpty()
-            .Length(2);
+            .Length(3)
+            .When(x => x.BalanceAmount is not null);
     }
 }
 
@@ -60,7 +56,7 @@ public class ImportAccountExpenseTransactionValidator : AbstractValidator<Import
     public ImportAccountExpenseTransactionValidator()
     {
         RuleFor(x => x.Amount)
-            .GreaterThan(0);
+            .Must(amount => Math.Round(amount, 2) > 0);
 
         RuleFor(x => x.Currency)
             .NotEmpty()
@@ -74,7 +70,8 @@ public class ImportAccountExpenseTransactionValidator : AbstractValidator<Import
         RuleFor(x => x.ExpenseType)
             .IsInEnum();
 
-        RuleFor(x => x.Date).NotEmpty();
+        RuleFor(x => x.Date)
+            .GreaterThanOrEqualTo(new DateOnly(1900, 1, 1));
     }
 }
 
@@ -86,7 +83,7 @@ public class ImportAccountIncomeTransactionValidator : AbstractValidator<ImportA
     public ImportAccountIncomeTransactionValidator()
     {
         RuleFor(x => x.Amount)
-            .GreaterThan(0);
+            .Must(amount => Math.Round(amount, 2) > 0);
 
         RuleFor(x => x.Currency)
             .NotEmpty()
@@ -97,6 +94,7 @@ public class ImportAccountIncomeTransactionValidator : AbstractValidator<ImportA
             .MinimumLength(MinDescriptionLength)
             .MaximumLength(MaxDescriptionLength);
 
-        RuleFor(x => x.Date).NotEmpty();
+        RuleFor(x => x.Date)
+            .GreaterThanOrEqualTo(new DateOnly(1900, 1, 1));
     }
 }

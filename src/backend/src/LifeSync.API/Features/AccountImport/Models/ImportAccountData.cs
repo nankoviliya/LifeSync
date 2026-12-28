@@ -4,20 +4,18 @@ namespace LifeSync.API.Features.AccountImport.Models;
 
 public record ImportAccountData
 {
-    public ImportAccountProfile ProfileData { get; init; } = default!;
+    public ImportAccountProfile? ProfileData { get; init; }
 
-    public List<ImportAccountExpenseTransaction> ExpenseTransactions { get; init; } = default!;
+    public List<ImportAccountExpenseTransaction>? ExpenseTransactions { get; init; }
 
-    public List<ImportAccountIncomeTransaction> IncomeTransactions { get; init; } = default!;
+    public List<ImportAccountIncomeTransaction>? IncomeTransactions { get; init; }
 }
 
 public record ImportAccountProfile
 {
-    public required decimal BalanceAmount { get; init; }
+    public decimal? BalanceAmount { get; init; }
 
-    public required string BalanceCurrency { get; init; }
-
-    public required string LanguageCode { get; init; }
+    public string? BalanceCurrency { get; init; }
 }
 
 public record ImportAccountExpenseTransaction

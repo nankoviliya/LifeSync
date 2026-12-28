@@ -1,6 +1,5 @@
 using LifeSync.API.Features.AccountImport.Models;
 using LifeSync.API.Models.Expenses;
-using LifeSync.Common.Required;
 using Microsoft.AspNetCore.Http;
 using NSubstitute;
 using System.Text;
@@ -9,15 +8,14 @@ namespace LifeSync.Tests.Unit.Features.AccountImport;
 
 public static class ImportData
 {
-    public static ImportAccountData GetData(RequiredString languageCode) =>
+    public static ImportAccountData GetData() =>
         new()
         {
             ProfileData =
                 new ImportAccountProfile
                 {
                     BalanceAmount = 1000.50m,
-                    BalanceCurrency = "BGN",
-                    LanguageCode = languageCode
+                    BalanceCurrency = "BGN"
                 },
             ExpenseTransactions = new List<ImportAccountExpenseTransaction>
             {
