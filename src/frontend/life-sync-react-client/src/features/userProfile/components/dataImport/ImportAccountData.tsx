@@ -19,6 +19,7 @@ export const ImportAccountData = () => {
   const { user } = useAuth();
   const { preview, confirm } = useImportAccountData();
   const [isCancelled, setIsCancelled] = useState(false);
+  const [mayBeSaved, setMayBeSaved] = useState(false);
   const isRequestRunningRef = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const chooseButtonRef = useRef<HTMLButtonElement>(null);
@@ -29,6 +30,7 @@ export const ImportAccountData = () => {
   const isBusy = preview.isPending || confirm.isPending;
   const hasChangesToConfirm =
     !confirm.isSuccess && Boolean(result?.newTransactions.length);
+  const canCancel = hasChangesToConfirm && !mayBeSaved;
 
   const startRequest = (
     request: typeof preview | typeof confirm,
@@ -36,6 +38,11 @@ export const ImportAccountData = () => {
   ) => {
     isRequestRunningRef.current = true;
     request.mutate(sent, {
+      onError: (error) => {
+        if (request === confirm && getImportFailure(error) === 'no-answer') {
+          setMayBeSaved(true);
+        }
+      },
       onSettled: () => {
         isRequestRunningRef.current = false;
       },
@@ -45,6 +52,7 @@ export const ImportAccountData = () => {
   const checkFile = (chosenFile: File) => {
     if (isRequestRunningRef.current) return;
     setIsCancelled(false);
+    setMayBeSaved(false);
     confirm.reset();
     startRequest(preview, chosenFile);
   };
@@ -61,7 +69,8 @@ export const ImportAccountData = () => {
 
   const closePreview = () => {
     if (isRequestRunningRef.current) return;
-    setIsCancelled(hasChangesToConfirm);
+    setIsCancelled(canCancel);
+    setMayBeSaved(false);
     preview.reset();
     confirm.reset();
     chooseButtonRef.current?.focus();
@@ -95,7 +104,7 @@ export const ImportAccountData = () => {
   };
 
   const renderError = (error: Error, onRetry: () => void) => {
-    const failure = getImportFailure(error);
+    const failure = mayBeSaved ? 'no-answer' : getImportFailure(error);
     const canRetry = failure === 'import-failed' || failure === 'no-answer';
 
     return (
@@ -185,7 +194,7 @@ export const ImportAccountData = () => {
             onClick={closePreview}
             className="h-[45px] px-0 text-[15px] text-[#262d32] dark:text-foreground"
           >
-            {hasChangesToConfirm
+            {canCancel
               ? translate('profile-cancel-button', { defaultValue: 'Cancel' })
               : translate('money-close', { defaultValue: 'Close' })}
           </Button>
