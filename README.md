@@ -10,7 +10,7 @@ LifeSync is a collection of personal tools built to work together. You can host 
 
 Track your income, expenses and savings. See where your money goes and how much you have left.
 
-![Money showing a month’s salary, groceries, dinner with friends and a contribution to an emergency fund](docs/images/money.png)
+![Figma preview of Money showing the account balance, April spending and a searchable transaction list](docs/images/money.png)
 
 LifeSync is available in English, Bulgarian, Ukrainian and Russian. You can export your account data as JSON and import it again.
 
