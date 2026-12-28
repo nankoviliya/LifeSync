@@ -399,6 +399,8 @@ public class User : IdentityUser
         }
     }
 
+    public static bool IsValidEmail(string? email) => email is not null && EmailRegex.IsMatch(email.Trim());
+
     private static void ValidateEmail(string email)
     {
         if (string.IsNullOrWhiteSpace(email))
@@ -406,7 +408,7 @@ public class User : IdentityUser
             throw new ArgumentException("Email cannot be null or empty.", nameof(email));
         }
 
-        if (!EmailRegex.IsMatch(email.Trim()))
+        if (!IsValidEmail(email))
         {
             throw new ArgumentException("Email format is invalid.", nameof(email));
         }

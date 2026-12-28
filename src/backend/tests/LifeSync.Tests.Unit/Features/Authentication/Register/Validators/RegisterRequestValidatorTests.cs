@@ -42,6 +42,8 @@ public class RegisterRequestValidatorTests
     [InlineData("notanemail")]
     [InlineData("@example.com")]
     [InlineData("user@")]
+    [InlineData("user@domain")]
+    [InlineData("first last@example.com")]
     public void Validate_ShouldFail_WhenEmailIsInvalid(string email)
     {
         RegisterRequest request = new()

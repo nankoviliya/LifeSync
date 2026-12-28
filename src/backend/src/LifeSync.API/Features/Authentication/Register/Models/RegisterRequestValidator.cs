@@ -10,7 +10,7 @@ public class RegisterRequestValidator : Validator<RegisterRequest>
     {
         RuleFor(x => x.Email)
             .NotEmpty().WithMessage("Email is required.")
-            .EmailAddress().WithMessage("A valid email is required.")
+            .Must(User.IsValidEmail).WithMessage("A valid email is required.")
             .MaximumLength(User.MaxEmailLength)
             .WithMessage($"Email must not exceed {User.MaxEmailLength} characters.");
 
