@@ -10,7 +10,9 @@ using LifeSync.Tests.Integration.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace LifeSync.Tests.Integration.Features.AccountImport;
 
@@ -32,7 +34,7 @@ public class AccountImportEndpointTests : IntegrationTestsBase
         ImportAccountData importData = new()
         {
             ProfileData =
-                new ImportAccountProfile { BalanceAmount = 1600.0m, BalanceCurrency = "BGN", LanguageCode = "en" },
+                new ImportAccountProfile { BalanceAmount = 1600.0m, BalanceCurrency = "BGN" },
             ExpenseTransactions = new List<ImportAccountExpenseTransaction>
             {
                 new()
@@ -60,25 +62,20 @@ public class AccountImportEndpointTests : IntegrationTestsBase
         using MultipartFormDataContent form = AccountImportDataHelper.CreateImportForm(
             AccountImportFileFormat.Json, jsonContent, "import.json", "application/json");
 
-        HttpClient.DefaultRequestHeaders.Add("X-Time-Zone", "Invalid/Zone");
-        using MultipartFormDataContent invalidZoneForm = AccountImportDataHelper.CreateImportForm(
-            AccountImportFileFormat.Json, jsonContent, "import.json", "application/json");
-        using HttpResponseMessage rejected = await HttpClient.PostAsync("/api/accountImport", invalidZoneForm);
-        rejected.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-
-        HttpClient.DefaultRequestHeaders.Remove("X-Time-Zone");
-        HttpClient.DefaultRequestHeaders.Add("X-Time-Zone", "Europe/Sofia");
         HttpResponseMessage importResponse = await HttpClient.PostAsync("/api/accountImport", form);
 
         // Assert - response
         importResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-        string responseString = await importResponse.Content.ReadAsStringAsync();
-        responseString.Should().Contain("Account data imported successfully.");
+        ImportResult? result = await importResponse.Content.ReadFromJsonAsync<ImportResult>(
+            new JsonSerializerOptions(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } });
+        result!.NewTransactions.Should().HaveCount(2);
+        result.SkippedTransactions.Should().BeEmpty();
+        result.BalanceBefore.Should().Be(DefaultUserAccount.CompleteWelcomeRequest.StartingBalance);
+        result.BalanceAfter.Should().Be(importData.ProfileData.BalanceAmount);
 
         // Assert - DB state
         User? updatedUser = await DbContext.Users
             .AsNoTracking()
-            .Include(x => x.Language)
             .Include(x => x.ExpenseTransactions)
             .Include(x => x.IncomeTransactions)
             .FirstOrDefaultAsync(x => x.Email == registerRequest.Email);
@@ -88,7 +85,6 @@ public class AccountImportEndpointTests : IntegrationTestsBase
         // Profile
         updatedUser!.Balance.Amount.Should().Be(importData.ProfileData.BalanceAmount);
         updatedUser.Balance.CurrencyCode.Should().Be(importData.ProfileData.BalanceCurrency);
-        updatedUser.Language.Code.Should().BeEquivalentTo(importData.ProfileData.LanguageCode); // case-insensitive
 
         // Expense transactions
         updatedUser.ExpenseTransactions.Should().HaveCount(1);
@@ -108,5 +104,42 @@ public class AccountImportEndpointTests : IntegrationTestsBase
         savedIncome.Amount.CurrencyCode.Should().Be(expectedIncome.Currency);
         savedIncome.Description.Should().Be(expectedIncome.Description);
         savedIncome.Date.Should().Be(expectedIncome.Date);
+    }
+
+    [Fact]
+    public async Task Preview_ShouldReturnComparisonAndSaveNothing_WhenValidJsonFileIsProvided()
+    {
+        LoginResponse loginResponse = await LoginUserAsync(
+            DefaultUserAccount.RegisterUserRequest.Email,
+            DefaultUserAccount.RegisterUserRequest.Password);
+        HttpClient.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", loginResponse.AccessToken);
+        decimal balance = GetDefaultUser().Balance.Amount;
+        using MultipartFormDataContent form = AccountImportDataHelper.CreateImportForm(
+            AccountImportFileFormat.Json,
+            """
+            {
+              "ProfileData": { "BalanceAmount": 1234.56, "BalanceCurrency": "BGN" },
+              "IncomeTransactions": [
+                { "Amount": 50, "Currency": "BGN", "Description": "Only previewed", "Date": "2025-01-15" }
+              ]
+            }
+            """,
+            "import.json",
+            "application/json");
+
+        HttpResponseMessage response = await HttpClient.PostAsync("/api/accountImport/preview", form);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        ImportResult? result = await response.Content.ReadFromJsonAsync<ImportResult>(
+            new JsonSerializerOptions(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } });
+        result!.NewTransactions.Should().ContainSingle().Which.Description.Should().Be("Only previewed");
+        result.BalanceBefore.Should().Be(balance);
+        result.BalanceAfter.Should().Be(1234.56m);
+
+        User user = await DbContext.Users.AsNoTracking()
+            .SingleAsync(u => u.Email == DefaultUserAccount.RegisterUserRequest.Email);
+        user.Balance.Amount.Should().Be(balance);
+        (await DbContext.IncomeTransactions.AnyAsync(i => i.Description == "Only previewed")).Should().BeFalse();
     }
 }

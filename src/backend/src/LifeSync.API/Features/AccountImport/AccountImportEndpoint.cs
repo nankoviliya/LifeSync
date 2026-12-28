@@ -1,4 +1,5 @@
 ﻿using FastEndpoints;
+using LifeSync.API.Features.AccountImport.Models;
 using LifeSync.Common.Required;
 using LifeSync.Common.Results;
 using System.Security.Claims;
@@ -17,7 +18,7 @@ public record AccountImportRequest
     public IFormFile File { get; init; } = default!;
 }
 
-public sealed class AccountImportEndpoint : Endpoint<AccountImportRequest, string>
+public sealed class AccountImportEndpoint : Endpoint<AccountImportRequest, ImportResult>
 {
     private readonly IAccountImportService _accountImportService;
 
@@ -31,9 +32,9 @@ public sealed class AccountImportEndpoint : Endpoint<AccountImportRequest, strin
 
         Summary(s =>
         {
-            s.Summary = "[PREVIEW] Imports account data from a desired format";
-            s.Description = "**PREVIEW WARNING**: Validations are not implemented yet" +
-                            "Parses the account data from the file. Returns success result if data is imported.";
+            s.Summary = "Imports account data from a file";
+            s.Description = "Adds the transactions the account does not have yet and takes the balance from the file. " +
+                            "Returns the new and the skipped transactions, and the count and balance before and after.";
             s.Responses[200] = "Success";
             s.Responses[400] = "Bad Request";
             s.Responses[401] = "Unauthorized";
@@ -44,7 +45,7 @@ public sealed class AccountImportEndpoint : Endpoint<AccountImportRequest, strin
     {
         RequiredString userId = User.FindFirstValue(ClaimTypes.NameIdentifier).ToRequiredString();
 
-        MessageResult result = await _accountImportService.ImportAccountDataAsync(userId, request, ct);
+        DataResult<ImportResult> result = await _accountImportService.ConfirmAsync(userId, request, ct);
 
         if (!result.IsSuccess)
         {
@@ -57,7 +58,7 @@ public sealed class AccountImportEndpoint : Endpoint<AccountImportRequest, strin
         }
         else
         {
-            await Send.OkAsync(result.Message, ct);
+            await Send.OkAsync(result.Data, ct);
         }
     }
 }

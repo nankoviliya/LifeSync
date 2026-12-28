@@ -2,10 +2,10 @@
 using FluentValidation.Results;
 using LifeSync.API.Features.AccountImport.DataReaders;
 using LifeSync.API.Features.AccountImport.Models;
+using LifeSync.API.Features.Finances.Shared.Models;
 using LifeSync.API.Models.ApplicationUser;
 using LifeSync.API.Models.Expenses;
 using LifeSync.API.Models.Incomes;
-using LifeSync.API.Models.Languages;
 using LifeSync.API.Persistence;
 using LifeSync.API.Shared;
 using LifeSync.API.Shared.Services;
@@ -13,12 +13,18 @@ using LifeSync.Common.Required;
 using LifeSync.Common.Results;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using System.Data;
 
 namespace LifeSync.API.Features.AccountImport;
 
 public interface IAccountImportService
 {
-    Task<MessageResult> ImportAccountDataAsync(
+    Task<DataResult<ImportResult>> PreviewAsync(
+        RequiredString userId,
+        AccountImportRequest request,
+        CancellationToken ct);
+
+    Task<DataResult<ImportResult>> ConfirmAsync(
         RequiredString userId,
         AccountImportRequest request,
         CancellationToken ct);
@@ -43,9 +49,20 @@ public class AccountImportService : BaseService, IAccountImportService
         _logger = logger;
     }
 
-    public async Task<MessageResult> ImportAccountDataAsync(
+    public Task<DataResult<ImportResult>> PreviewAsync(
         RequiredString userId,
         AccountImportRequest request,
+        CancellationToken ct) => ProcessFileAsync(userId, request, CompareAsync, ct);
+
+    public Task<DataResult<ImportResult>> ConfirmAsync(
+        RequiredString userId,
+        AccountImportRequest request,
+        CancellationToken ct) => ProcessFileAsync(userId, request, CompareAndSaveAsync, ct);
+
+    private async Task<DataResult<ImportResult>> ProcessFileAsync(
+        RequiredString userId,
+        AccountImportRequest request,
+        Func<RequiredString, ImportAccountData, CancellationToken, Task<DataResult<ImportResult>>> processAsync,
         CancellationToken ct)
     {
         using IDisposable? logScope = _logger.BeginScope("UserId:{UserId}, Format:{Format}", userId, request.Format);
@@ -54,14 +71,14 @@ public class AccountImportService : BaseService, IAccountImportService
         if (dataReader is null)
         {
             _logger.LogWarning("Unsupported format: {Format}", request.Format);
-            return FailureMessage("Unsupported file format.");
+            return Failure<ImportResult>(AccountImportResultMessages.FileInvalid);
         }
 
         ImportAccountData? data = await dataReader.ReadAsync(request.File, ct);
         if (data is null)
         {
             _logger.LogWarning("Cannot read data from file");
-            return MessageResult.Failure("Cannot read data from file.");
+            return Failure<ImportResult>(AccountImportResultMessages.FileInvalid);
         }
 
         ValidationResult validationResult = await _validator.ValidateAsync(data, ct);
@@ -69,76 +86,179 @@ public class AccountImportService : BaseService, IAccountImportService
         {
             string errors = string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage));
             _logger.LogWarning("Invalid import data: {Errors}", errors);
-            return MessageResult.Failure(errors);
+            return Failure<ImportResult>(
+                validationResult.Errors.All(e => e.ErrorMessage == AccountImportResultMessages.DateInFuture)
+                    ? AccountImportResultMessages.DateInFuture
+                    : AccountImportResultMessages.FileInvalid);
         }
 
-        User? user = await _databaseContext.Users.FindAsync(new object[] { userId.Value }, ct);
-        if (user is null)
-        {
-            _logger.LogWarning("User not found, User Id: {UserId}", userId);
-            return MessageResult.Failure("User account not found.");
-        }
-
-        string languageCode = data.ProfileData.LanguageCode.ToLower();
-
-        Language? language = await _databaseContext.Languages
-            .AsNoTracking()
-            .FirstOrDefaultAsync(
-                l => l.Code.ToLower().Equals(languageCode),
-                ct);
-        if (language is null)
-        {
-            _logger.LogWarning("Language not found, Language code: {LanguageCode}", languageCode);
-            return MessageResult.Failure($"Language with code: {languageCode} not found");
-        }
-
-        await using IDbContextTransaction? tx = await _databaseContext.Database.BeginTransactionAsync(ct);
         try
         {
-            user.UpdateBalance(
-                new Money(data.ProfileData.BalanceAmount.ToRequiredStruct(),
-                    data.ProfileData.BalanceCurrency.ToRequiredString())
-            );
-
-            user.UpdateLanguage(language.Id.ToRequiredStruct());
-
-            IEnumerable<ExpenseTransaction> incomeTransactions = data.ExpenseTransactions.Select(e =>
-                ExpenseTransaction.From(
-                    new Money(e.Amount, e.Currency).ToRequiredReference(),
-                    e.Date.ToRequiredStruct(),
-                    e.Description.ToRequiredString(),
-                    e.ExpenseType,
-                    userId)
-            ).ToList();
-
-            IEnumerable<IncomeTransaction> expenseTransactions = data.IncomeTransactions.Select(i =>
-                IncomeTransaction.From(
-                    new Money(i.Amount, i.Currency).ToRequiredReference(),
-                    i.Date.ToRequiredStruct(),
-                    i.Description.ToRequiredString(),
-                    userId)
-            ).ToList();
-
-            _databaseContext.Update(user);
-            await _databaseContext.AddRangeAsync(incomeTransactions, ct);
-            await _databaseContext.AddRangeAsync(expenseTransactions, ct);
-
-            await _databaseContext.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
-
-            return MessageResult.Success("Account data imported successfully.");
-        }
-        catch (ArgumentException ex) when (ex.ParamName == "currencyCode")
-        {
-            await tx.RollbackAsync(ct);
-            _logger.LogWarning("Invalid currency in import. Error: {Error}", ex.Message);
-            return MessageResult.Failure(ex.Message);
+            return await processAsync(userId, data, ct);
         }
         catch (Exception ex)
         {
-            await tx.RollbackAsync(ct);
             _logger.LogError(ex, "Transaction failed");
-            return MessageResult.Failure("Import failed. Please try again.");
+            return Failure<ImportResult>(AccountImportResultMessages.ImportFailed);
+        }
+    }
+
+    private async Task<DataResult<ImportResult>> CompareAndSaveAsync(
+        RequiredString userId,
+        ImportAccountData data,
+        CancellationToken ct)
+    {
+        await using IDbContextTransaction tx =
+            await _databaseContext.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+
+        DataResult<ImportResult> result = await CompareAsync(userId, data, ct);
+        if (!result.IsSuccess || result.Data.NewTransactions.Count == 0)
+        {
+            return result;
+        }
+
+        if (data.ProfileData?.BalanceAmount is not null)
+        {
+            User user = await _databaseContext.Users.SingleAsync(u => u.Id == userId.Value, ct);
+            user.UpdateBalance(new Money(result.Data.BalanceAfter, result.Data.Currency));
+        }
+
+        AddTransactions(result.Data.NewTransactions, userId);
+
+        await _databaseContext.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+
+        return result;
+    }
+
+    private async Task<DataResult<ImportResult>> CompareAsync(
+        RequiredString userId,
+        ImportAccountData data,
+        CancellationToken ct)
+    {
+        User? user = await _databaseContext.Users.FirstOrDefaultAsync(u => u.Id == userId.Value, ct);
+        if (user is null)
+        {
+            _logger.LogWarning("User not found, User Id: {UserId}", userId);
+            return Failure<ImportResult>(AccountImportResultMessages.ImportFailed);
+        }
+
+        string currency = user.CurrencyPreference;
+        if (HasAnotherCurrency(data, currency))
+        {
+            _logger.LogWarning("Import data has another currency than {Currency}", currency);
+            return Failure<ImportResult>(AccountImportResultMessages.AnotherCurrency);
+        }
+
+        List<ImportTransaction> existing = await GetExistingTransactionsAsync(userId, ct);
+        (List<ImportTransaction> newTransactions, List<ImportTransaction> skippedTransactions) =
+            TransactionComparison.Split(existing, GetIncomingTransactions(data, currency));
+
+        decimal balanceBefore = user.Balance.Amount;
+
+        return Success(new ImportResult
+        {
+            NewTransactions = newTransactions,
+            SkippedTransactions = skippedTransactions,
+            CountBefore = existing.Count,
+            CountAfter = existing.Count + newTransactions.Count,
+            BalanceBefore = balanceBefore,
+            BalanceAfter = newTransactions.Count > 0 && data.ProfileData?.BalanceAmount is decimal balance
+                ? new Money(balance, currency).Amount
+                : balanceBefore,
+            Currency = currency
+        });
+    }
+
+    private static bool HasAnotherCurrency(ImportAccountData data, string currency)
+    {
+        IEnumerable<string?> currencies =
+        [
+            data.ProfileData?.BalanceAmount is null ? currency : data.ProfileData.BalanceCurrency,
+            .. (data.ExpenseTransactions ?? []).Select(e => e.Currency),
+            .. (data.IncomeTransactions ?? []).Select(i => i.Currency)
+        ];
+
+        return currencies.Any(c => !string.Equals(c, currency, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static IEnumerable<ImportTransaction> GetIncomingTransactions(ImportAccountData data, string currency) =>
+    [
+        .. (data.ExpenseTransactions ?? []).Select(e => new ImportTransaction
+        {
+            TransactionType = TransactionType.Expense,
+            Date = e.Date,
+            Amount = new Money(e.Amount, currency).Amount,
+            Currency = currency,
+            Description = e.Description,
+            ExpenseType = e.ExpenseType
+        }),
+        .. (data.IncomeTransactions ?? []).Select(i => new ImportTransaction
+        {
+            TransactionType = TransactionType.Income,
+            Date = i.Date,
+            Amount = new Money(i.Amount, currency).Amount,
+            Currency = currency,
+            Description = i.Description
+        })
+    ];
+
+    private async Task<List<ImportTransaction>> GetExistingTransactionsAsync(
+        RequiredString userId,
+        CancellationToken ct)
+    {
+        List<ImportTransaction> expenses = await _databaseContext.ExpenseTransactions
+            .Where(e => e.UserId == userId.Value)
+            .Select(e => new ImportTransaction
+            {
+                TransactionType = TransactionType.Expense,
+                Date = e.Date,
+                Amount = e.Amount.Amount,
+                Currency = e.Amount.CurrencyCode,
+                Description = e.Description,
+                ExpenseType = e.ExpenseType
+            })
+            .ToListAsync(ct);
+
+        List<ImportTransaction> incomes = await _databaseContext.IncomeTransactions
+            .Where(i => i.UserId == userId.Value)
+            .Select(i => new ImportTransaction
+            {
+                TransactionType = TransactionType.Income,
+                Date = i.Date,
+                Amount = i.Amount.Amount,
+                Currency = i.Amount.CurrencyCode,
+                Description = i.Description
+            })
+            .ToListAsync(ct);
+
+        return [.. expenses, .. incomes];
+    }
+
+    private void AddTransactions(List<ImportTransaction> transactions, RequiredString userId)
+    {
+        foreach (ImportTransaction transaction in transactions)
+        {
+            RequiredReference<Money> amount =
+                new Money(transaction.Amount, transaction.Currency).ToRequiredReference();
+
+            if (transaction.ExpenseType is ExpenseType expenseType)
+            {
+                _databaseContext.Add(ExpenseTransaction.From(
+                    amount,
+                    transaction.Date.ToRequiredStruct(),
+                    transaction.Description.ToRequiredString(),
+                    expenseType,
+                    userId));
+            }
+            else
+            {
+                _databaseContext.Add(IncomeTransaction.From(
+                    amount,
+                    transaction.Date.ToRequiredStruct(),
+                    transaction.Description.ToRequiredString(),
+                    userId));
+            }
         }
     }
 }

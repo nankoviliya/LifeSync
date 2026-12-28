@@ -4,7 +4,6 @@ using LifeSync.API.Features.AccountExport.DataExporters;
 using LifeSync.API.Features.AccountImport;
 using LifeSync.API.Features.AccountImport.DataReaders;
 using LifeSync.API.Features.AccountImport.Models;
-using LifeSync.Common.Required;
 using LifeSync.Tests.Unit.Features.AccountExport;
 using Microsoft.AspNetCore.Http;
 using System.Text;
@@ -14,8 +13,6 @@ namespace LifeSync.Tests.Unit.Features.AccountImport.DataReaders;
 
 public class JsonAccountDataReaderTests
 {
-    private readonly string _testLanguageCode = "en";
-
     [Fact]
     public void Format_ShouldReturnJson()
     {
@@ -31,7 +28,7 @@ public class JsonAccountDataReaderTests
     {
         JsonAccountDataReader dataReader = new();
 
-        ImportAccountData expectedData = ImportData.GetData(_testLanguageCode.ToRequiredString());
+        ImportAccountData expectedData = ImportData.GetData();
 
         string json = JsonSerializer.Serialize(expectedData);
         IFormFile file = ImportData.CreateSubstituteFormFile("test.json", json);
@@ -39,9 +36,7 @@ public class JsonAccountDataReaderTests
         ImportAccountData? result = await dataReader.ReadAsync(file, CancellationToken.None);
 
         result.Should().NotBeNull();
-        result!.ProfileData.BalanceAmount.Should().Be(expectedData.ProfileData.BalanceAmount);
-        result.ProfileData.BalanceCurrency.Should().Be(expectedData.ProfileData.BalanceCurrency);
-        result.ProfileData.LanguageCode.Should().Be(expectedData.ProfileData.LanguageCode);
+        result!.ProfileData.Should().Be(expectedData.ProfileData);
         result.ExpenseTransactions.Should().HaveCount(1);
         result.IncomeTransactions.Should().HaveCount(1);
     }
@@ -57,8 +52,8 @@ public class JsonAccountDataReaderTests
         ImportAccountData? result = await new JsonAccountDataReader().ReadAsync(file, CancellationToken.None);
 
         result.Should().NotBeNull();
-        result!.ExpenseTransactions.Single().Date.Should().Be(new DateOnly(2025, 1, 1));
-        result.IncomeTransactions.Single().Date.Should().Be(new DateOnly(2025, 1, 1));
+        result!.ExpenseTransactions!.Single().Date.Should().Be(new DateOnly(2025, 1, 1));
+        result.IncomeTransactions!.Single().Date.Should().Be(new DateOnly(2025, 1, 1));
     }
 
     [Fact]
