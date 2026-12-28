@@ -1,21 +1,34 @@
-import { endpointsOptions } from '@/config/endpoints/endpointsOptions';
-import { useReadQuery } from '@/hooks/api/useReadQuery';
+import { useMutation } from '@tanstack/react-query';
 
-export type ExportFormat = 'json';
+import { endpoints } from '@/config/endpoints/endpoints';
+import { get } from '@/lib/apiClient';
 
-const formatMap: Record<ExportFormat, number> = { json: 1 };
+const JSON_FORMAT = 1;
 
-export interface IExportAccountResponse {
+interface IExportAccountResponse {
   encodedData: string;
   contentType: string;
   fileName: string;
 }
 
-export const useExportAccountData = (format: ExportFormat) => {
-  return useReadQuery<IExportAccountResponse>({
-    endpoint: endpointsOptions.exportAccountData.endpoint,
-    queryKey: [endpointsOptions.exportAccountData.key],
-    config: { params: { format: formatMap[format] } },
-    enabled: false,
-  });
+const downloadAccountData = async () => {
+  const { encodedData, contentType, fileName } =
+    await get<IExportAccountResponse>(endpoints.account.exportAccountData, {
+      params: { format: JSON_FORMAT },
+    });
+
+  const url = URL.createObjectURL(
+    new Blob([atob(encodedData)], { type: contentType }),
+  );
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
 };
+
+export const useExportAccountData = () =>
+  useMutation({
+    networkMode: 'always',
+    mutationFn: downloadAccountData,
+  });
