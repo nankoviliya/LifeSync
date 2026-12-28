@@ -24,7 +24,11 @@ export const useCompleteWelcome = (onCompleted: () => void) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  const { control, handleSubmit } = useForm<IWelcomeFormModel>({
+  const {
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm<IWelcomeFormModel>({
     defaultValues: {
       firstName: '',
       lastName: '',
@@ -56,19 +60,21 @@ export const useCompleteWelcome = (onCompleted: () => void) => {
     },
   });
 
-  const onSubmit: SubmitHandler<IWelcomeFormModel> = (data) => {
-    mutation.mutate({
-      ...data,
-      firstName: data.firstName.trim(),
-      lastName: data.lastName.trim(),
-      startingBalance: Number(data.startingBalance),
-    });
-  };
+  // `isSubmitting` is set at once, so a double click sends one request.
+  const onSubmit: SubmitHandler<IWelcomeFormModel> = (data) =>
+    mutation
+      .mutateAsync({
+        ...data,
+        firstName: data.firstName.trim(),
+        lastName: data.lastName.trim(),
+        startingBalance: Number(data.startingBalance),
+      })
+      .catch(() => undefined);
 
   return {
     control,
     onSubmit: handleSubmit(onSubmit),
-    isSubmitting: mutation.isPending,
+    isSubmitting,
     isError: mutation.isError,
   };
 };

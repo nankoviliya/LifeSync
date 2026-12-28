@@ -27,12 +27,19 @@ export const ExportAccountData = () => {
   const { translate } = useAppTranslations();
   const transactions = useTransactions(ALL_TRANSACTIONS);
   const download = useExportAccountData();
+  const isDownloadRunningRef = useRef(false);
   const downloadButtonRef = useRef<HTMLButtonElement>(null);
 
   if (!user) return null;
 
   const startDownload = () => {
-    if (!download.isPending) download.mutate();
+    if (isDownloadRunningRef.current) return;
+    isDownloadRunningRef.current = true;
+    download.mutate(undefined, {
+      onSettled: () => {
+        isDownloadRunningRef.current = false;
+      },
+    });
   };
 
   return (

@@ -12,7 +12,11 @@ export interface ILoginRequestModel {
 
 export const useLogin = () => {
   const startSession = useSessionStart();
-  const { control, handleSubmit } = useForm<ILoginRequestModel>({
+  const {
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm<ILoginRequestModel>({
     defaultValues: {
       email: '',
       password: '',
@@ -23,19 +27,17 @@ export const useLogin = () => {
     mutationFn: async (data: ILoginRequestModel) => {
       return post<void, ILoginRequestModel>(endpoints.auth.login, data);
     },
-    onSuccess: () => {
-      startSession();
-    },
+    onSuccess: () => startSession({ throwOnError: true }),
   });
 
-  const onSubmit: SubmitHandler<ILoginRequestModel> = (data) => {
-    mutation.mutate(data);
-  };
+  // `isSubmitting` is set at once, so a double click sends one request.
+  const onSubmit: SubmitHandler<ILoginRequestModel> = (data) =>
+    mutation.mutateAsync(data).catch(() => undefined);
 
   return {
     control,
     onSubmit: handleSubmit(onSubmit),
-    isLoginPending: mutation.isPending,
+    isLoginPending: isSubmitting,
     error: mutation.error,
     isError: mutation.isError,
   };
