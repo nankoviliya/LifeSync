@@ -19,8 +19,6 @@ public sealed class RefreshEndpoint : EndpointWithoutRequest
         Post("api/auth/refresh");
         AllowAnonymous();
 
-        Options(x => x.RequireRateLimiting("AuthEndpoints"));
-
         Summary(s =>
         {
             s.Summary = "Refreshes access token using refresh token";

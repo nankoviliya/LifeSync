@@ -18,7 +18,7 @@ public static class RateLimitingExtensions
                 limiterOptions.QueueLimit = 10;
             });
 
-            // Strict policy for authentication endpoints (login, refresh)
+            // Strict policy for login
             options.AddSlidingWindowLimiter("AuthEndpoints", limiterOptions =>
             {
                 limiterOptions.PermitLimit = 5;

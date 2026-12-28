@@ -24,7 +24,6 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     queryKey: [endpointsOptions.getUserAccountData.key],
     staleTime: 86_400_000,
     retry: false,
-    config: { skipAuthRefresh: true },
   });
 
   const isAuthenticated = isSuccess && user !== null;
