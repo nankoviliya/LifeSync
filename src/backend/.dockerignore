@@ -1,0 +1,7 @@
+*
+!.editorconfig
+!src
+**/bin
+**/obj
+**/Logs
+**/.env*

@@ -13,6 +13,12 @@ services:
         condition: service_healthy
     networks:
       - ${NETWORK_NAME}
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://localhost:8080/health/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
 
   react-frontend:
     build: ./src/frontend/life-sync-react-client

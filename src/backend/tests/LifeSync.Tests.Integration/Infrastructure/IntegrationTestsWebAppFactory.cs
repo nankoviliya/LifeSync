@@ -17,6 +17,8 @@ public class IntegrationTestsWebAppFactory : WebApplicationFactory<IApiMarker>, 
 
     public async Task InitializeAsync() => await _databaseContainer.StartAsync();
 
+    public async Task StopDatabaseAsync() => await _databaseContainer.StopAsync();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:LifeSync", _databaseContainer.GetConnectionString());

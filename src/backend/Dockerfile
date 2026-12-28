@@ -1,5 +1,5 @@
-# Stage 1: Build Stage
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS dev
+# Stage 1: Build and publish
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /app
 
 # restore
@@ -9,18 +9,14 @@ COPY src/LifeSync.API/LifeSync.API.csproj LifeSync.API/
 WORKDIR /app/LifeSync.API
 RUN dotnet restore
 
-EXPOSE 8080
-CMD ["dotnet", "watch", "run", "--no-launch-profile", "--project LifeSync.API.csproj"]
-
-# Stage 2: Build and publish
-FROM dev AS build
-
 COPY ./src /app
-WORKDIR /app/LifeSync.API
-RUN dotnet publish "LifeSync.API.csproj" -c Release -o /out
+RUN dotnet publish "LifeSync.API.csproj" -c Release -o /out && chmod -R a+rX /out
 
-#Stage 3: Run Stage
+# Stage 2: Run
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS run
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /out ./
+EXPOSE 8080
+USER $APP_UID
 ENTRYPOINT [ "dotnet", "LifeSync.API.dll" ]
