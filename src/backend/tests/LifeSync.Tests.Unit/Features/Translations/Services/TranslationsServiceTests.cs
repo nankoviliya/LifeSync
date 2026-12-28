@@ -4,7 +4,6 @@ using LifeSync.API.Features.Translations.Services;
 using LifeSync.API.Features.Translations.Services.Contracts;
 using LifeSync.API.Models.Languages;
 using LifeSync.API.Persistence;
-using LifeSync.API.Secrets.Contracts;
 using LifeSync.Common.Required;
 using LifeSync.Common.Results;
 using Microsoft.Data.Sqlite;
@@ -20,8 +19,6 @@ public class TranslationsServiceTests
     private readonly DbConnection _connection;
     private readonly DbContextOptions<ApplicationDbContext> _contextOptions;
 
-    private readonly ISecretsManager _secretsManager = Substitute.For<ISecretsManager>();
-
     private readonly ITranslationsLoader _translationsLoader = Substitute.For<ITranslationsLoader>();
     private readonly ILogger<TranslationsService> _logger = Substitute.For<ILogger<TranslationsService>>();
 
@@ -33,7 +30,7 @@ public class TranslationsServiceTests
             .UseSqlite(_connection)
             .Options;
 
-        ApplicationDbContext? context = new ApplicationDbContext(_contextOptions, _secretsManager);
+        ApplicationDbContext? context = new ApplicationDbContext(_contextOptions);
 
         if (context.Database.EnsureCreated())
         {
@@ -46,7 +43,7 @@ public class TranslationsServiceTests
         context.SaveChanges();
     }
 
-    private ApplicationDbContext CreateContext() => new(_contextOptions, _secretsManager);
+    private ApplicationDbContext CreateContext() => new(_contextOptions);
 
     [Fact]
     public async Task GetTranslationsByLanguageCodeAsync_ShouldReturnFailure_WhenLanguageCodeIsNullOrEmpty()

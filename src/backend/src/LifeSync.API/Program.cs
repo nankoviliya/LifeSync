@@ -7,9 +7,12 @@ using LifeSync.API.OpenApi;
 using LifeSync.API.Persistence;
 using LifeSync.API.Shared.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Serilog;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+
+builder.Configuration.AddKeyPerFile("/run/secrets", optional: true);
 
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)
@@ -19,7 +22,6 @@ builder.Host.UseSerilog();
 
 builder.Services.AddJsonOptions();
 
-builder.Services.AddApplicationSecrets();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<TransactionDateValidation>();
@@ -27,11 +29,12 @@ builder.Services.AddValidatorsFromAssemblyContaining<IApiMarker>();
 
 builder.Services.AddIdentityServices();
 
-await builder.Services.AddJwtAuthentication();
+builder.Services.AddJwtAuthentication();
 
 builder.Services.AddAuthorization();
 
-builder.Services.AddDbContext<ApplicationDbContext>();
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("LifeSync")));
 
 builder.Services.AddGlobalErrorHandling();
 
@@ -67,6 +70,8 @@ builder.Services.AddOpenApi(options =>
 });
 
 WebApplication app = builder.Build();
+
+app.Services.GetRequiredService<IStartupValidator>().Validate();
 
 using (IServiceScope scope = app.Services.CreateScope())
 {

@@ -17,15 +17,12 @@ using LifeSync.API.Features.Translations.Services;
 using LifeSync.API.Features.Translations.Services.Contracts;
 using LifeSync.API.Models.ApplicationUser;
 using LifeSync.API.Persistence;
-using LifeSync.API.Secrets;
-using LifeSync.API.Secrets.Contracts;
-using LifeSync.API.Secrets.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -84,38 +81,36 @@ public static class ServiceCollectionExtensions
             return services;
         }
 
-        public IServiceCollection AddApplicationSecrets()
-        {
-            services.AddScoped<ISecretsProvider, LocalSecretsProvider>();
-            services.AddScoped<ISecretsManager, SecretsManager>();
-
-            return services;
-        }
-
-        public async Task<IServiceCollection> AddJwtAuthentication()
+        public IServiceCollection AddJwtAuthentication()
         {
             services.AddSingleton<JwtSecurityTokenHandler>();
 
-            ServiceProvider serviceProvider = services.BuildServiceProvider();
-            ISecretsManager secretsManager = serviceProvider.GetRequiredService<ISecretsManager>();
-            JwtSecrets jwtSecrets = await secretsManager.GetJwtSecretsAsync();
+            services.AddOptions<JwtOptions>()
+                .BindConfiguration(JwtOptions.SectionName)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
 
             services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
             })
-                .AddJwtBearer(options =>
+                .AddJwtBearer();
+
+            services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+                .Configure<IOptions<JwtOptions>>((options, jwtOptions) =>
                 {
+                    JwtOptions jwt = jwtOptions.Value;
+
                     options.TokenValidationParameters = new TokenValidationParameters
                     {
                         ValidateIssuer = true,
                         ValidateAudience = true,
                         ValidateLifetime = true,
                         ValidateIssuerSigningKey = true,
-                        ValidIssuer = jwtSecrets.Issuer,
-                        ValidAudience = jwtSecrets.Audience,
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecrets.SecretKey))
+                        ValidIssuer = jwt.Issuer,
+                        ValidAudience = jwt.Audience,
+                        IssuerSigningKey = jwt.CreateSecurityKey()
                     };
 
                     options.Events = new JwtBearerEvents

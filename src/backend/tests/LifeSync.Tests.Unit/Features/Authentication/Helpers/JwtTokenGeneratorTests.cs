@@ -2,26 +2,25 @@ using FluentAssertions;
 using LifeSync.API.Features.Authentication.Helpers;
 using LifeSync.API.Models.ApplicationUser;
 using LifeSync.API.Models.RefreshTokens;
-using LifeSync.API.Secrets.Contracts;
-using LifeSync.API.Secrets.Models;
 using LifeSync.API.Shared;
 using LifeSync.Common.Required;
-using NSubstitute;
+using Microsoft.Extensions.Options;
 using System.IdentityModel.Tokens.Jwt;
 
 namespace LifeSync.Tests.Unit.Features.Authentication.Helpers;
 
 public class JwtTokenGeneratorTests
 {
-    [Fact]
-    public async Task GenerateJwtTokenAsync_ShouldReturnTokenResponse_WhenUserIsValid()
+    private static readonly IOptions<JwtOptions> JwtSettings = Options.Create(new JwtOptions
     {
-        JwtSecrets jwtSecrets = JwtSecrets.Create(
-            "super_secret_key_1234567890123456",
-            "TestIssuer",
-            "TestAudience",
-            30);
+        SigningKey = "super_secret_key_1234567890123456",
+        Issuer = "TestIssuer",
+        Audience = "TestAudience"
+    });
 
+    [Fact]
+    public void GenerateAccessToken_ShouldReturnTokenResponse_WhenUserIsValid()
+    {
         User user = User.From(
             "user123@gmail.com".ToRequiredString(),
             "user123@gmail.com".ToRequiredString(),
@@ -32,28 +31,17 @@ public class JwtTokenGeneratorTests
             Guid.Parse("BE9E8EEA-E3A4-475E-B364-08218FB3CC6C").ToRequiredStruct()
         );
 
-        ISecretsManager? secretsManager = Substitute.For<ISecretsManager>();
-        JwtSecurityTokenHandler securityTokenHandler = new();
+        JwtTokenGenerator generator = new(JwtSettings, new JwtSecurityTokenHandler());
 
-        secretsManager.GetJwtSecretsAsync().Returns(Task.FromResult(jwtSecrets));
-
-        JwtTokenGenerator generator = new(secretsManager, securityTokenHandler);
-
-        TokenResponse tokenResponse = await generator.GenerateAccessTokenAsync(user, DeviceType.Web);
+        TokenResponse tokenResponse = generator.GenerateAccessToken(user, DeviceType.Web);
 
         tokenResponse.Token.Should().NotBeNullOrEmpty();
         tokenResponse.Expiry.Should().BeAfter(DateTime.UtcNow);
     }
 
     [Fact]
-    public async Task GenerateJwtTokenAsync_ShouldIncludeCorrectClaims_WhenUserIsValid()
+    public void GenerateAccessToken_ShouldIncludeCorrectClaims_WhenUserIsValid()
     {
-        JwtSecrets jwtSecrets = JwtSecrets.Create(
-            "super_secret_key_1234567890123456",
-            "TestIssuer",
-            "TestAudience",
-            30);
-
         User user = User.From(
             "user123@gmail.com".ToRequiredString(),
             "user123@gmail.com".ToRequiredString(),
@@ -64,14 +52,9 @@ public class JwtTokenGeneratorTests
             Guid.Parse("BE9E8EEA-E3A4-475E-B364-08218FB3CC6C").ToRequiredStruct()
         );
 
-        ISecretsManager? secretsManager = Substitute.For<ISecretsManager>();
-        JwtSecurityTokenHandler securityTokenHandler = new();
+        JwtTokenGenerator generator = new(JwtSettings, new JwtSecurityTokenHandler());
 
-        secretsManager.GetJwtSecretsAsync().Returns(Task.FromResult(jwtSecrets));
-
-        JwtTokenGenerator generator = new(secretsManager, securityTokenHandler);
-
-        TokenResponse tokenResponse = await generator.GenerateAccessTokenAsync(user, DeviceType.Web);
+        TokenResponse tokenResponse = generator.GenerateAccessToken(user, DeviceType.Web);
         JwtSecurityTokenHandler handler = new();
         JwtSecurityToken? jwtToken = handler.ReadJwtToken(tokenResponse.Token);
 
@@ -81,48 +64,12 @@ public class JwtTokenGeneratorTests
     }
 
     [Fact]
-    public async Task GenerateJwtTokenAsync_ShouldThrowInvalidOperationException_WhenSecretsAreNull()
+    public void GenerateAccessToken_ShouldThrowArgumentNullException_WhenUserIsNull()
     {
-        User user = User.From(
-            "user123@gmail.com".ToRequiredString(),
-            "user123@gmail.com".ToRequiredString(),
-            "F".ToRequiredString(),
-            "L".ToRequiredString(),
-            new Money(200, "BGN").ToRequiredReference(),
-            "BGN".ToRequiredString(),
-            Guid.Parse("BE9E8EEA-E3A4-475E-B364-08218FB3CC6C").ToRequiredStruct()
-        );
+        JwtTokenGenerator generator = new(JwtSettings, new JwtSecurityTokenHandler());
 
-        ISecretsManager? secretsManager = Substitute.For<ISecretsManager>();
-        JwtSecurityTokenHandler securityTokenHandler = new();
+        Action act = () => generator.GenerateAccessToken(null, DeviceType.Web);
 
-        secretsManager.GetJwtSecretsAsync().Returns(Task.FromResult<JwtSecrets>(null));
-
-        JwtTokenGenerator generator = new(secretsManager, securityTokenHandler);
-
-        Func<Task> act = async () => await generator.GenerateAccessTokenAsync(user, DeviceType.Web);
-
-        await act.Should().ThrowAsync<InvalidOperationException>();
-    }
-
-    [Fact]
-    public async Task GenerateJwtToken_ShouldThrowArgumentNullException_WhenUserIsNull()
-    {
-        JwtSecrets jwtSecrets = JwtSecrets.Create(
-            "super_secret_key_1234567890123456",
-            "TestIssuer",
-            "TestAudience",
-            30);
-
-        ISecretsManager? secretsManager = Substitute.For<ISecretsManager>();
-        JwtSecurityTokenHandler securityTokenHandler = new();
-
-        secretsManager.GetJwtSecretsAsync().Returns(Task.FromResult(jwtSecrets));
-
-        JwtTokenGenerator generator = new(secretsManager, securityTokenHandler);
-
-        Func<Task> act = async () => await generator.GenerateAccessTokenAsync(null, DeviceType.Web);
-
-        await act.Should().ThrowAsync<ArgumentNullException>();
+        act.Should().Throw<ArgumentNullException>();
     }
 }

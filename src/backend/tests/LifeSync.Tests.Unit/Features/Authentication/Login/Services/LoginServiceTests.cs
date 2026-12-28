@@ -5,14 +5,13 @@ using LifeSync.API.Features.Authentication.Login.Services;
 using LifeSync.API.Models.ApplicationUser;
 using LifeSync.API.Models.Languages;
 using LifeSync.API.Persistence;
-using LifeSync.API.Secrets.Contracts;
-using LifeSync.API.Secrets.Models;
 using LifeSync.API.Shared;
 using LifeSync.Common.Required;
 using LifeSync.Common.Results;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using NSubstitute;
 using System.Data.Common;
 using System.IdentityModel.Tokens.Jwt;
@@ -29,7 +28,6 @@ public class LoginServiceTests
 
     private readonly UserManager<User> _userManager;
     private readonly JwtTokenGenerator _jwtTokenGenerator;
-    private readonly ISecretsManager _secretsManager;
 
     private readonly LoginService _sut;
 
@@ -38,16 +36,15 @@ public class LoginServiceTests
         _userManager = Substitute.For<UserManager<User>>(
             Substitute.For<IUserStore<User>>(),
             null, null, null, null, null, null, null, null);
-        _secretsManager = Substitute.For<ISecretsManager>();
 
-        JwtSecrets jwtSecrets = JwtSecrets.Create(
-            "super_secret_key_1234567890123456",
-            "TestIssuer",
-            "TestAudience",
-            30);
-        _secretsManager.GetJwtSecretsAsync().Returns(Task.FromResult(jwtSecrets));
+        IOptions<JwtOptions> jwtOptions = Options.Create(new JwtOptions
+        {
+            SigningKey = "super_secret_key_1234567890123456",
+            Issuer = "TestIssuer",
+            Audience = "TestAudience"
+        });
 
-        _jwtTokenGenerator = new JwtTokenGenerator(_secretsManager, new JwtSecurityTokenHandler());
+        _jwtTokenGenerator = new JwtTokenGenerator(jwtOptions, new JwtSecurityTokenHandler());
 
         _connection = new SqliteConnection("Filename=:memory:");
         _connection.Open();
@@ -56,7 +53,7 @@ public class LoginServiceTests
             .UseSqlite(_connection)
             .Options;
 
-        using ApplicationDbContext context = new(_contextOptions, _secretsManager);
+        using ApplicationDbContext context = new(_contextOptions);
         if (context.Database.EnsureCreated())
         {
             Language language = Language.From("English".ToRequiredString(), "en".ToRequiredString());
@@ -84,7 +81,7 @@ public class LoginServiceTests
 
         _sut = new LoginService(
             _userManager,
-            new AuthTokenIssuer(_jwtTokenGenerator, new ApplicationDbContext(_contextOptions, _secretsManager)));
+            new AuthTokenIssuer(_jwtTokenGenerator, new ApplicationDbContext(_contextOptions)));
     }
 
     [Fact]

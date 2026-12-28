@@ -68,9 +68,8 @@ LifeSync/
 
 ```bash
 cd src/backend/src/LifeSync.API
-dotnet user-secrets set "AppSecrets:JWT:SecretKey" "YOUR_KEY"
-dotnet user-secrets set "AppSecrets:Database:Username" "YOUR_USER"
-dotnet user-secrets set "AppSecrets:Database:Password" "YOUR_PASS"
+dotnet user-secrets set "ConnectionStrings:LifeSync" "Host=localhost;Database=LifeSync;Username=YOUR_USER;Password=YOUR_PASS"
+dotnet user-secrets set "Jwt:SigningKey" "YOUR_KEY"  # at least 32 characters
 cd ../..
 dotnet ef database update --project src/LifeSync.API
 dotnet run --project src/LifeSync.API
@@ -88,7 +87,7 @@ npm start
 
 ```bash
 docker-compose pull
-docker-compose up -d --wait  # Starts API, frontends, and SQL Server
+docker-compose up -d --build --wait  # Starts API, frontends, and SQL Server
 ```
 
 ### Git Workflow
@@ -132,7 +131,7 @@ docker-compose up -d --wait  # Starts API, frontends, and SQL Server
 
 ## Security Guidelines
 
-- **Never commit secrets**: Use user-secrets (dev) or environment variables (prod)
+- **Never commit secrets**: Use user-secrets (dev) or environment variables or `/run/secrets` files (prod)
 - **Always validate input**: Use FluentValidation
 - **Parameterized queries**: Use EF Core LINQ (avoid raw SQL)
 - **Rate limiting**: Apply to public endpoints

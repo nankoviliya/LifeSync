@@ -5,7 +5,6 @@ using LifeSync.API.Features.Account.UpdateAccount.Services;
 using LifeSync.API.Models.ApplicationUser;
 using LifeSync.API.Models.Languages;
 using LifeSync.API.Persistence;
-using LifeSync.API.Secrets.Contracts;
 using LifeSync.API.Shared;
 using LifeSync.Common.Required;
 using LifeSync.Common.Results;
@@ -28,12 +27,10 @@ public class UpdateAccountServiceTests : IDisposable
     private readonly DbContextOptions<ApplicationDbContext> _contextOptions;
 
     private readonly ILogger<UpdateAccountService> _logger;
-    private readonly ISecretsManager _secretsManager;
 
     public UpdateAccountServiceTests()
     {
         _logger = Substitute.For<ILogger<UpdateAccountService>>();
-        _secretsManager = Substitute.For<ISecretsManager>();
 
         _connection = new SqliteConnection("Filename=:memory:");
         _connection.Open();
@@ -42,7 +39,7 @@ public class UpdateAccountServiceTests : IDisposable
             .UseSqlite(_connection)
             .Options;
 
-        using ApplicationDbContext context = new(_contextOptions, _secretsManager);
+        using ApplicationDbContext context = new(_contextOptions);
         if (context.Database.EnsureCreated())
         {
             Language englishLanguage = Language.From("English".ToRequiredString(), "en".ToRequiredString());
@@ -71,7 +68,7 @@ public class UpdateAccountServiceTests : IDisposable
         }
     }
 
-    private ApplicationDbContext CreateContext() => new(_contextOptions, _secretsManager);
+    private ApplicationDbContext CreateContext() => new(_contextOptions);
 
     public void Dispose() => _connection.Dispose();
 
@@ -301,7 +298,7 @@ public class UpdateAccountServiceTests : IDisposable
         };
 
         // Use FailingApplicationDbContext to simulate database error
-        FailingApplicationDbContext dbContext = new(_contextOptions, _secretsManager);
+        FailingApplicationDbContext dbContext = new(_contextOptions);
         dbContext.SetSaveChangesShouldFail(true);
 
         UpdateAccountService sut = new(dbContext, _logger);

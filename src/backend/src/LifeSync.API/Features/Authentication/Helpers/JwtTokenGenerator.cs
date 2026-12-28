@@ -1,8 +1,7 @@
 using LifeSync.API.Models.ApplicationUser;
 using LifeSync.API.Models.RefreshTokens;
-using LifeSync.API.Secrets.Contracts;
-using LifeSync.API.Secrets.Models;
 using LifeSync.Common.Required;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -13,26 +12,23 @@ namespace LifeSync.API.Features.Authentication.Helpers;
 
 public class JwtTokenGenerator
 {
-    private readonly ISecretsManager _secretsManager;
+    private readonly JwtOptions _jwtOptions;
     private readonly JwtSecurityTokenHandler _tokenHandler;
 
     public JwtTokenGenerator(
-        ISecretsManager secretsManager,
+        IOptions<JwtOptions> jwtOptions,
         JwtSecurityTokenHandler tokenHandler)
     {
-        _secretsManager = secretsManager;
+        _jwtOptions = jwtOptions.Value;
         _tokenHandler = tokenHandler;
     }
 
-    public async Task<TokenResponse> GenerateAccessTokenAsync(User user, DeviceType deviceType)
+    public TokenResponse GenerateAccessToken(User user, DeviceType deviceType)
     {
         if (user is null)
         {
             throw new ArgumentNullException(nameof(user));
         }
-
-        JwtSecrets jwtSecrets = await _secretsManager.GetJwtSecretsAsync()
-                                ?? throw new InvalidOperationException("JWT secrets not configured.");
 
         Claim[] claims = new[]
         {
@@ -41,9 +37,7 @@ public class JwtTokenGenerator
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
 
-        byte[] keyBytes = Encoding.UTF8.GetBytes(jwtSecrets.SecretKey);
-        SymmetricSecurityKey key = new(keyBytes);
-        SigningCredentials signingCredentials = new(key, SecurityAlgorithms.HmacSha256);
+        SigningCredentials signingCredentials = new(_jwtOptions.CreateSecurityKey(), SecurityAlgorithms.HmacSha256);
 
         TimeSpan lifetime = GetAccessTokenLifetime(deviceType);
 
@@ -51,8 +45,8 @@ public class JwtTokenGenerator
         {
             Subject = new ClaimsIdentity(claims),
             Expires = DateTime.UtcNow.Add(lifetime),
-            Issuer = jwtSecrets.Issuer,
-            Audience = jwtSecrets.Audience,
+            Issuer = _jwtOptions.Issuer,
+            Audience = _jwtOptions.Audience,
             SigningCredentials = signingCredentials
         };
 

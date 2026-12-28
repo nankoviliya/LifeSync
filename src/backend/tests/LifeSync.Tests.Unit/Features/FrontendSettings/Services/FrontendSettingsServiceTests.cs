@@ -3,12 +3,10 @@ using LifeSync.API.Features.FrontendSettings.Models;
 using LifeSync.API.Features.FrontendSettings.Services;
 using LifeSync.API.Models.Languages;
 using LifeSync.API.Persistence;
-using LifeSync.API.Secrets.Contracts;
 using LifeSync.Common.Required;
 using LifeSync.Common.Results;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using NSubstitute;
 using System.Data.Common;
 
 namespace LifeSync.Tests.Unit.Features.FrontendSettings.Services;
@@ -17,12 +15,9 @@ public class FrontendSettingsServiceTests
 {
     private readonly DbConnection _connection;
     private readonly DbContextOptions<ApplicationDbContext> _contextOptions;
-    private readonly ISecretsManager _secretsManager;
 
     public FrontendSettingsServiceTests()
     {
-        _secretsManager = Substitute.For<ISecretsManager>();
-
         _connection = new SqliteConnection("Filename=:memory:");
         _connection.Open();
 
@@ -30,7 +25,7 @@ public class FrontendSettingsServiceTests
             .UseSqlite(_connection)
             .Options;
 
-        using ApplicationDbContext context = new(_contextOptions, _secretsManager);
+        using ApplicationDbContext context = new(_contextOptions);
         if (context.Database.EnsureCreated())
         {
             Language englishLanguage = Language.From("English".ToRequiredString(), "en".ToRequiredString());
@@ -42,7 +37,7 @@ public class FrontendSettingsServiceTests
         }
     }
 
-    private ApplicationDbContext CreateContext() => new(_contextOptions, _secretsManager);
+    private ApplicationDbContext CreateContext() => new(_contextOptions);
 
     public void Dispose() => _connection.Dispose();
 
