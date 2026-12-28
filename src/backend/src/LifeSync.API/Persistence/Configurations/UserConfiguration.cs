@@ -20,7 +20,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
             .HasMaxLength(500);
 
         builder.Property(x => x.Email)
-            .HasMaxLength(320);
+            .HasMaxLength(User.MaxEmailLength);
 
         builder.HasOne(e => e.Language)
             .WithMany()

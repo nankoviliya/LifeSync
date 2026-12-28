@@ -73,6 +73,24 @@ public class RegisterRequestValidatorTests
         result.IsValid.Should().BeTrue();
     }
 
+    [Theory]
+    [InlineData(320, true)]
+    [InlineData(321, false)]
+    public void Validate_ShouldLimitEmailToItsColumn(int length, bool isValid)
+    {
+        RegisterRequest request = new()
+        {
+            Email = "@example.com".PadLeft(length, 'a'),
+            Password = "Password123!"
+        };
+
+        ValidationResult result = _validator.Validate(request);
+
+        result.IsValid.Should().Be(isValid);
+        result.Errors.Select(e => e.ErrorMessage).Should().BeEquivalentTo(
+            isValid ? [] : new[] { "Email must not exceed 320 characters." });
+    }
+
     [Fact]
     public void Validate_ShouldFail_WhenPasswordIsEmpty()
     {

@@ -10,6 +10,7 @@ namespace LifeSync.API.Models.ApplicationUser;
 
 public class User : IdentityUser
 {
+    public const int MaxEmailLength = 320;
     private const int MinNameLength = 1;
     private const int MaxNameLength = 100;
 
@@ -392,9 +393,9 @@ public class User : IdentityUser
             throw new ArgumentException("Username must be at least 3 characters.", nameof(userName));
         }
 
-        if (userName.Trim().Length > 50)
+        if (userName.Trim().Length > MaxEmailLength)
         {
-            throw new ArgumentException("Username cannot exceed 50 characters.", nameof(userName));
+            throw new ArgumentException($"Username cannot exceed {MaxEmailLength} characters.", nameof(userName));
         }
     }
 
