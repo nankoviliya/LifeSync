@@ -6,6 +6,10 @@ import { environment } from '@/config/currentEnvironment';
 import { endpointsOptions } from '@/config/endpoints/endpointsOptions';
 import { appLanguages } from '@/types/appLanguages';
 
+i18n.on('languageChanged', (language) => {
+  document.documentElement.lang = language;
+});
+
 i18n
   .use(HttpBackend)
   .use(initReactI18next)
