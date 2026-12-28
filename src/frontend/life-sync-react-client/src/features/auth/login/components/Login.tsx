@@ -1,9 +1,9 @@
 import { isAxiosError } from 'axios';
 
 import { Button } from '@/components/ui/button';
+import { StatusBanner } from '@/components/ui/status-banner';
 import { routePaths } from '@/config/routing/routePaths';
 import { AuthEmailField } from '@/features/auth/components/AuthEmailField';
-import { AuthFormError } from '@/features/auth/components/AuthFormError';
 import { AuthFormFooter } from '@/features/auth/components/AuthFormFooter';
 import { AuthPasswordField } from '@/features/auth/components/AuthPasswordField';
 import { useLogin } from '@/hooks/auth/useLogin';
@@ -46,7 +46,9 @@ export const Login = () => {
           isRejected={is401}
         />
 
-        <AuthFormError message={errorMessage} />
+        {errorMessage && (
+          <StatusBanner variant="error" message={errorMessage} />
+        )}
 
         <Button type="submit" loading={isLoginPending} className="mt-1 w-full">
           {translate('login-button-label', { defaultValue: 'Sign in' })}

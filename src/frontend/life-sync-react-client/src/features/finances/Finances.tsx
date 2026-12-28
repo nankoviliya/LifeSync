@@ -1,7 +1,7 @@
 import { Search, Settings2 } from 'lucide-react';
 import { useState } from 'react';
 
-import { EmptyState } from '@/components/composites/EmptyState';
+import { StateMessage } from '@/components/composites/StateMessage';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +35,7 @@ export const Finances = () => {
   } = useMoneyPage();
   const { data, isLoading, isError, isPlaceholderData, refetch } =
     transactionsQuery;
+  const hasStateMessage = isError || data?.transactions.length === 0;
 
   const searchLabel = translate('money-search', {
     defaultValue: 'Search transactions',
@@ -103,7 +104,12 @@ export const Finances = () => {
         />
       )}
 
-      <div className="flex h-[84px] items-center gap-2 text-sm text-muted-foreground md:h-[66px]">
+      <div
+        className={cn(
+          'flex h-[84px] items-center gap-2 text-sm text-muted-foreground md:h-[66px]',
+          hasStateMessage && 'border-b',
+        )}
+      >
         {canReset && (
           <>
             {translate('money-selected-period', {
@@ -127,15 +133,22 @@ export const Finances = () => {
         ))}
 
       {isError && (
-        <div className="rounded-xl border border-destructive/40 bg-card p-6 text-center">
-          <p className="text-sm text-destructive">
-            {translate('money-load-error', {
-              defaultValue: "Couldn't load your transactions.",
+        <div role="alert">
+          <StateMessage
+            title={translate('money-load-error', {
+              defaultValue: 'Couldn’t load transactions',
             })}
-          </p>
-          <Button variant="outline" className="mt-3" onClick={() => refetch()}>
-            {translate('money-load-retry', { defaultValue: 'Retry' })}
-          </Button>
+            description={translate('money-load-error-description', {
+              defaultValue:
+                'Your balance is still visible. Try loading the list again.',
+            })}
+            action={{
+              label: translate('money-load-retry', {
+                defaultValue: 'Try again',
+              }),
+              onClick: refetch,
+            }}
+          />
         </div>
       )}
 
@@ -150,7 +163,7 @@ export const Finances = () => {
           {data.transactions.length > 0 ? (
             <TransactionsTable transactions={data.transactions} />
           ) : (
-            <EmptyState
+            <StateMessage
               title={translate('money-empty-title', {
                 defaultValue: 'No transactions yet',
               })}

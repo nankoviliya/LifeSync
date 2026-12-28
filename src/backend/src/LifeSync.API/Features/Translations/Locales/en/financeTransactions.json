@@ -50,8 +50,9 @@
   "money-date-future": "The date can’t be in the future.",
   "money-save-error": "We couldn’t save the transaction. Please try again.",
 
-  "money-load-error": "Couldn’t load your transactions.",
-  "money-load-retry": "Retry",
+  "money-load-error": "Couldn’t load transactions",
+  "money-load-error-description": "Your balance is still visible. Try loading the list again.",
+  "money-load-retry": "Try again",
   "money-empty-title": "No transactions yet",
   "money-empty-description": "Add your first transaction to get started."
 }

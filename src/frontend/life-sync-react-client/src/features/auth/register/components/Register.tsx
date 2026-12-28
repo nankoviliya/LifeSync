@@ -1,9 +1,9 @@
 import { isAxiosError } from 'axios';
 
 import { Button } from '@/components/ui/button';
+import { StatusBanner } from '@/components/ui/status-banner';
 import { routePaths } from '@/config/routing/routePaths';
 import { AuthEmailField } from '@/features/auth/components/AuthEmailField';
-import { AuthFormError } from '@/features/auth/components/AuthFormError';
 import { AuthFormFooter } from '@/features/auth/components/AuthFormFooter';
 import { AuthPasswordField } from '@/features/auth/components/AuthPasswordField';
 import { useRegistration } from '@/features/auth/register/hooks/useRegistration';
@@ -57,7 +57,9 @@ export const Register = () => {
           })}
         />
 
-        <AuthFormError message={errorMessage} />
+        {errorMessage && (
+          <StatusBanner variant="error" message={errorMessage} />
+        )}
 
         <Button type="submit" loading={isSubmitting} className="mt-1 w-full">
           {translate('register-button-label', {
