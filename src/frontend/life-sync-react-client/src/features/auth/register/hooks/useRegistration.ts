@@ -1,15 +1,15 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
 import { endpoints } from '@/config/endpoints/endpoints';
-import { endpointsOptions } from '@/config/endpoints/endpointsOptions';
 import { routePaths } from '@/config/routing/routePaths';
 import { IRegisterRequestModel } from '@/features/auth/register/models/registerRequestModel';
+import { useSessionStart } from '@/hooks/auth/useSessionStart';
 import { post } from '@/lib/apiClient';
 
 export const useRegistration = () => {
-  const queryClient = useQueryClient();
+  const startSession = useSessionStart();
   const navigate = useNavigate();
 
   const { control, handleSubmit } = useForm<IRegisterRequestModel>({
@@ -24,9 +24,7 @@ export const useRegistration = () => {
       return post<void, IRegisterRequestModel>(endpoints.auth.register, data);
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: [endpointsOptions.getUserAccountData.key],
-      });
+      await startSession();
       navigate(routePaths.welcome.path, { replace: true });
     },
   });
