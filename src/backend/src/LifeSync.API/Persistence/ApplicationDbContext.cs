@@ -4,6 +4,7 @@ using LifeSync.API.Models.Expenses;
 using LifeSync.API.Models.Incomes;
 using LifeSync.API.Models.Languages;
 using LifeSync.API.Models.RefreshTokens;
+using LifeSync.Common.Required;
 using Microsoft.EntityFrameworkCore;
 
 namespace LifeSync.API.Persistence;
@@ -32,6 +33,13 @@ public class ApplicationDbContext : DbContext
         UpdateTimestamps();
         return base.SaveChangesAsync(cancellationToken);
     }
+
+    // An update without a change makes other changes of this user wait until the current transaction ends.
+    public Task LockUserAsync(RequiredString userId, CancellationToken cancellationToken) =>
+        Users.Where(u => u.Id == userId.Value)
+            .ExecuteUpdateAsync(
+                user => user.SetProperty(u => u.HasCompletedWelcome, u => u.HasCompletedWelcome),
+                cancellationToken);
 
     private void UpdateTimestamps()
     {

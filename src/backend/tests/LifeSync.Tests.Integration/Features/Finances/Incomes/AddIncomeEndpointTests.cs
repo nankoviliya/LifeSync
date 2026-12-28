@@ -115,4 +115,23 @@ public class AddIncomeEndpointTests : IntegrationTestsBase
         // as his balance, so the conversion should implemented
         updatedUser.Balance.Amount.Should().Be(userBeforeUpdate.Balance.Amount + request.Amount);
     }
+
+    [Fact]
+    public async Task Add_UpdatesUserBalanceWithBothAmounts_WhenTwoIncomesAreAddedAtOnce()
+    {
+        RegisterRequest registerUserRequest = DefaultUserAccount.RegisterUserRequest;
+        decimal balance = GetDefaultUser().Balance.Amount;
+        LoginResponse login = await LoginUserAsync(registerUserRequest.Email, registerUserRequest.Password);
+
+        HttpResponseMessage[] responses = await Task.WhenAll(
+            HttpClient.AddIncomeTransaction(
+                FinanceTestsHelper.DefaultAddIncomeRequest with { Amount = 10 }, login.AccessToken),
+            HttpClient.AddIncomeTransaction(
+                FinanceTestsHelper.DefaultAddIncomeRequest with { Amount = 20 }, login.AccessToken));
+
+        responses.Should().OnlyContain(response => response.StatusCode == HttpStatusCode.OK);
+        User updatedUser = await DbContext.Users.AsNoTracking()
+            .SingleAsync(x => x.Email == registerUserRequest.Email);
+        updatedUser.Balance.Amount.Should().Be(balance + 30);
+    }
 }

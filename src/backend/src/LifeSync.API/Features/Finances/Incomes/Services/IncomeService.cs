@@ -35,6 +35,8 @@ public class IncomeService : BaseService, IIncomeService
 
         try
         {
+            await _databaseContext.LockUserAsync(userId, cancellationToken);
+
             User? user = await _databaseContext.Users
                 .FirstOrDefaultAsync(x => x.Id == userId.Value, cancellationToken);
 

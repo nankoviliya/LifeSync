@@ -6,6 +6,7 @@ using LifeSync.API.Shared.Services;
 using LifeSync.Common.Required;
 using LifeSync.Common.Results;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace LifeSync.API.Features.Account.CompleteWelcome.Services;
 
@@ -27,6 +28,11 @@ public class CompleteWelcomeService : BaseService, ICompleteWelcomeService
         CompleteWelcomeRequest request,
         CancellationToken cancellationToken)
     {
+        await using IDbContextTransaction dbTransaction =
+            await _databaseContext.Database.BeginTransactionAsync(cancellationToken);
+
+        await _databaseContext.LockUserAsync(userId, cancellationToken);
+
         User? user = await _databaseContext.Users
             .FirstOrDefaultAsync(u => u.Id == userId.Value, cancellationToken);
 
@@ -67,6 +73,7 @@ public class CompleteWelcomeService : BaseService, ICompleteWelcomeService
         try
         {
             await _databaseContext.SaveChangesAsync(cancellationToken);
+            await dbTransaction.CommitAsync(cancellationToken);
         }
         catch (Exception ex)
         {

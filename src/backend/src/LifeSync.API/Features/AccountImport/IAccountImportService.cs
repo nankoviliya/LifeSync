@@ -13,7 +13,6 @@ using LifeSync.Common.Required;
 using LifeSync.Common.Results;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using System.Data;
 
 namespace LifeSync.API.Features.AccountImport;
 
@@ -109,7 +108,9 @@ public class AccountImportService : BaseService, IAccountImportService
         CancellationToken ct)
     {
         await using IDbContextTransaction tx =
-            await _databaseContext.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+            await _databaseContext.Database.BeginTransactionAsync(ct);
+
+        await _databaseContext.LockUserAsync(userId, ct);
 
         DataResult<ImportResult> result = await CompareAsync(userId, data, ct);
         if (!result.IsSuccess || result.Data.NewTransactions.Count == 0)
