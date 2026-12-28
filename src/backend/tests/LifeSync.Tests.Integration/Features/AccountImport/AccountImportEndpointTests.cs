@@ -105,4 +105,41 @@ public class AccountImportEndpointTests : IntegrationTestsBase
         savedIncome.Description.Should().Be(expectedIncome.Description);
         savedIncome.Date.Should().Be(expectedIncome.Date);
     }
+
+    [Fact]
+    public async Task Preview_ShouldReturnComparisonAndSaveNothing_WhenValidJsonFileIsProvided()
+    {
+        LoginResponse loginResponse = await LoginUserAsync(
+            DefaultUserAccount.RegisterUserRequest.Email,
+            DefaultUserAccount.RegisterUserRequest.Password);
+        HttpClient.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", loginResponse.AccessToken);
+        decimal balance = GetDefaultUser().Balance.Amount;
+        using MultipartFormDataContent form = AccountImportDataHelper.CreateImportForm(
+            AccountImportFileFormat.Json,
+            """
+            {
+              "ProfileData": { "BalanceAmount": 1234.56, "BalanceCurrency": "BGN" },
+              "IncomeTransactions": [
+                { "Amount": 50, "Currency": "BGN", "Description": "Only previewed", "Date": "2025-01-15" }
+              ]
+            }
+            """,
+            "import.json",
+            "application/json");
+
+        HttpResponseMessage response = await HttpClient.PostAsync("/api/accountImport/preview", form);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        ImportResult? result = await response.Content.ReadFromJsonAsync<ImportResult>(
+            new JsonSerializerOptions(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } });
+        result!.NewTransactions.Should().ContainSingle().Which.Description.Should().Be("Only previewed");
+        result.BalanceBefore.Should().Be(balance);
+        result.BalanceAfter.Should().Be(1234.56m);
+
+        User user = await DbContext.Users.AsNoTracking()
+            .SingleAsync(u => u.Email == DefaultUserAccount.RegisterUserRequest.Email);
+        user.Balance.Amount.Should().Be(balance);
+        (await DbContext.IncomeTransactions.AnyAsync(i => i.Description == "Only previewed")).Should().BeFalse();
+    }
 }

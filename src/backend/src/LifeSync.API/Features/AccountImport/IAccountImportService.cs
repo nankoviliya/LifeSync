@@ -19,6 +19,11 @@ namespace LifeSync.API.Features.AccountImport;
 
 public interface IAccountImportService
 {
+    Task<DataResult<ImportResult>> PreviewAsync(
+        RequiredString userId,
+        AccountImportRequest request,
+        CancellationToken ct);
+
     Task<DataResult<ImportResult>> ConfirmAsync(
         RequiredString userId,
         AccountImportRequest request,
@@ -44,9 +49,20 @@ public class AccountImportService : BaseService, IAccountImportService
         _logger = logger;
     }
 
-    public async Task<DataResult<ImportResult>> ConfirmAsync(
+    public Task<DataResult<ImportResult>> PreviewAsync(
         RequiredString userId,
         AccountImportRequest request,
+        CancellationToken ct) => ProcessFileAsync(userId, request, CompareAsync, ct);
+
+    public Task<DataResult<ImportResult>> ConfirmAsync(
+        RequiredString userId,
+        AccountImportRequest request,
+        CancellationToken ct) => ProcessFileAsync(userId, request, CompareAndSaveAsync, ct);
+
+    private async Task<DataResult<ImportResult>> ProcessFileAsync(
+        RequiredString userId,
+        AccountImportRequest request,
+        Func<RequiredString, ImportAccountData, CancellationToken, Task<DataResult<ImportResult>>> processAsync,
         CancellationToken ct)
     {
         using IDisposable? logScope = _logger.BeginScope("UserId:{UserId}, Format:{Format}", userId, request.Format);
@@ -78,58 +94,80 @@ public class AccountImportService : BaseService, IAccountImportService
 
         try
         {
-            await using IDbContextTransaction tx =
-                await _databaseContext.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-
-            User? user = await _databaseContext.Users.FirstOrDefaultAsync(u => u.Id == userId.Value, ct);
-            if (user is null)
-            {
-                _logger.LogWarning("User not found, User Id: {UserId}", userId);
-                return Failure<ImportResult>(AccountImportResultMessages.ImportFailed);
-            }
-
-            string currency = user.CurrencyPreference;
-            if (HasAnotherCurrency(data, currency))
-            {
-                _logger.LogWarning("Import data has another currency than {Currency}", currency);
-                return Failure<ImportResult>(AccountImportResultMessages.AnotherCurrency);
-            }
-
-            List<ImportTransaction> existing = await GetExistingTransactionsAsync(userId, ct);
-            (List<ImportTransaction> newTransactions, List<ImportTransaction> skippedTransactions) =
-                TransactionComparison.Split(existing, GetIncomingTransactions(data, currency));
-
-            decimal balanceBefore = user.Balance.Amount;
-
-            if (newTransactions.Count > 0)
-            {
-                if (data.ProfileData?.BalanceAmount is decimal balance)
-                {
-                    user.UpdateBalance(new Money(balance, currency));
-                }
-
-                AddTransactions(newTransactions, userId);
-
-                await _databaseContext.SaveChangesAsync(ct);
-                await tx.CommitAsync(ct);
-            }
-
-            return Success(new ImportResult
-            {
-                NewTransactions = newTransactions,
-                SkippedTransactions = skippedTransactions,
-                CountBefore = existing.Count,
-                CountAfter = existing.Count + newTransactions.Count,
-                BalanceBefore = balanceBefore,
-                BalanceAfter = user.Balance.Amount,
-                Currency = currency
-            });
+            return await processAsync(userId, data, ct);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Transaction failed");
             return Failure<ImportResult>(AccountImportResultMessages.ImportFailed);
         }
+    }
+
+    private async Task<DataResult<ImportResult>> CompareAndSaveAsync(
+        RequiredString userId,
+        ImportAccountData data,
+        CancellationToken ct)
+    {
+        await using IDbContextTransaction tx =
+            await _databaseContext.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+
+        DataResult<ImportResult> result = await CompareAsync(userId, data, ct);
+        if (!result.IsSuccess || result.Data.NewTransactions.Count == 0)
+        {
+            return result;
+        }
+
+        if (data.ProfileData?.BalanceAmount is not null)
+        {
+            User user = await _databaseContext.Users.SingleAsync(u => u.Id == userId.Value, ct);
+            user.UpdateBalance(new Money(result.Data.BalanceAfter, result.Data.Currency));
+        }
+
+        AddTransactions(result.Data.NewTransactions, userId);
+
+        await _databaseContext.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+
+        return result;
+    }
+
+    private async Task<DataResult<ImportResult>> CompareAsync(
+        RequiredString userId,
+        ImportAccountData data,
+        CancellationToken ct)
+    {
+        User? user = await _databaseContext.Users.FirstOrDefaultAsync(u => u.Id == userId.Value, ct);
+        if (user is null)
+        {
+            _logger.LogWarning("User not found, User Id: {UserId}", userId);
+            return Failure<ImportResult>(AccountImportResultMessages.ImportFailed);
+        }
+
+        string currency = user.CurrencyPreference;
+        if (HasAnotherCurrency(data, currency))
+        {
+            _logger.LogWarning("Import data has another currency than {Currency}", currency);
+            return Failure<ImportResult>(AccountImportResultMessages.AnotherCurrency);
+        }
+
+        List<ImportTransaction> existing = await GetExistingTransactionsAsync(userId, ct);
+        (List<ImportTransaction> newTransactions, List<ImportTransaction> skippedTransactions) =
+            TransactionComparison.Split(existing, GetIncomingTransactions(data, currency));
+
+        decimal balanceBefore = user.Balance.Amount;
+
+        return Success(new ImportResult
+        {
+            NewTransactions = newTransactions,
+            SkippedTransactions = skippedTransactions,
+            CountBefore = existing.Count,
+            CountAfter = existing.Count + newTransactions.Count,
+            BalanceBefore = balanceBefore,
+            BalanceAfter = newTransactions.Count > 0 && data.ProfileData?.BalanceAmount is decimal balance
+                ? new Money(balance, currency).Amount
+                : balanceBefore,
+            Currency = currency
+        });
     }
 
     private static bool HasAnotherCurrency(ImportAccountData data, string currency)

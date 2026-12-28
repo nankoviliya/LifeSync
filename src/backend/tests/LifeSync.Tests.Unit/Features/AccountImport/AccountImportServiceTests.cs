@@ -4,6 +4,7 @@ using LifeSync.API.Features.AccountImport;
 using LifeSync.API.Features.AccountImport.DataReaders;
 using LifeSync.API.Features.AccountImport.Models;
 using LifeSync.API.Models.ApplicationUser;
+using LifeSync.API.Models.Incomes;
 using LifeSync.API.Models.Languages;
 using LifeSync.API.Persistence;
 using LifeSync.API.Shared;
@@ -108,6 +109,40 @@ public class AccountImportServiceTests
         (await context.Users.SingleAsync()).Balance.Amount.Should().Be(200);
         (await context.ExpenseTransactions.AnyAsync()).Should().BeFalse();
         (await context.IncomeTransactions.AnyAsync()).Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task PreviewAsync_ShouldCompareWithoutSaving_WhenAccountHasOneOfTheTransactions()
+    {
+        (AccountImportRequest request, ImportAccountData testData) = CreateValidTestData();
+        ImportAccountIncomeTransaction income = testData.IncomeTransactions!.Single();
+        await using ApplicationDbContext context = CreateContext();
+        context.Add(IncomeTransaction.From(
+            new Money(income.Amount, income.Currency).ToRequiredReference(),
+            income.Date.ToRequiredStruct(),
+            income.Description.ToRequiredString(),
+            _testUserId.ToRequiredString()));
+        await context.SaveChangesAsync();
+        AccountImportService sut = new(context, [new JsonAccountDataReader()], CreateValidator(), _logger);
+
+        DataResult<ImportResult> result =
+            await sut.PreviewAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
+
+        result.Data.NewTransactions.Should().ContainSingle().Which.Description.Should().Be("Test Expense");
+        result.Data.SkippedTransactions.Should().ContainSingle().Which.Description.Should().Be("Test Income");
+        result.Data.Should().BeEquivalentTo(new
+        {
+            CountBefore = 1,
+            CountAfter = 2,
+            BalanceBefore = 200m,
+            BalanceAfter = 1000.50m,
+            Currency = "BGN"
+        });
+
+        await using ApplicationDbContext assertContext = CreateContext();
+        (await assertContext.Users.SingleAsync()).Balance.Amount.Should().Be(200);
+        (await assertContext.ExpenseTransactions.AnyAsync()).Should().BeFalse();
+        (await assertContext.IncomeTransactions.CountAsync()).Should().Be(1);
     }
 
     [Theory]
