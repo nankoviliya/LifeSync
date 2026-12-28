@@ -17,6 +17,7 @@ export const endpoints = {
     completeWelcome: 'Account/Welcome',
     exportAccountData: 'AccountExport',
     importAccountData: 'AccountImport',
+    previewAccountDataImport: 'AccountImport/preview',
   },
   finances: {
     getUserTransactions: 'Finances/Transactions',

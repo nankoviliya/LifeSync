@@ -2,6 +2,7 @@ import { Download } from 'lucide-react';
 import { ReactNode, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { DataError } from '@/features/userProfile/components/DataError';
 import { useExportAccountData } from '@/features/userProfile/components/dataExport/useExportAccountData';
 import { DataFact } from '@/features/userProfile/components/DataFact';
 import { DataTransactions } from '@/features/userProfile/components/DataTransactions';
@@ -179,29 +180,3 @@ const DataSection = ({ title, children }: DataSectionProps) => (
     <dl className="grid gap-5 md:grid-cols-2 md:gap-x-9">{children}</dl>
   </section>
 );
-
-interface DataErrorProps {
-  message: string;
-  isRetrying?: boolean;
-  onRetry: () => void;
-}
-
-const DataError = ({ message, isRetrying, onRetry }: DataErrorProps) => {
-  const { translate } = useAppTranslations();
-
-  return (
-    <div role="alert" className="flex flex-wrap items-center text-sm">
-      <span className="mr-0.5 text-[#676b63] dark:text-muted-foreground">
-        {message}
-      </span>
-      <Button
-        variant="link"
-        loading={isRetrying}
-        onClick={onRetry}
-        className="px-1.5 font-semibold text-[#3b6253] dark:text-foreground"
-      >
-        {translate('profile-retry-button', { defaultValue: 'Try again' })}
-      </Button>
-    </div>
-  );
-};
