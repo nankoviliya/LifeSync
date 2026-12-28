@@ -26,10 +26,9 @@ LifeSync/
 │   └── CLAUDE.md              # This file
 ├── src/
 │   ├── backend/               # .NET 10 API (FastEndpoints, EF Core, PostgreSQL)
-│   ├── frontend/
-│   │   ├── life-sync-react-client/    # React + TypeScript + Vite
-│   │   └── life-sync-angular-client/  # Angular 19
-│   └── scripts/               # Development scripts
+│   └── frontend/
+│       ├── life-sync-react-client/    # React + TypeScript + Vite
+│       └── life-sync-angular-client/  # Angular 19
 ├── compose.yaml               # Shared services
 ├── compose.override.yaml      # Development settings, loaded automatically
 ├── compose.production.yaml    # Private installation, see docs/self-hosting.md
