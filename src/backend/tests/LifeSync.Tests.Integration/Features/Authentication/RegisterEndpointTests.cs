@@ -60,7 +60,7 @@ public class RegisterEndpointTests : IntegrationTestsBase
     {
         RegisterRequest request = new()
         {
-            Email = "@example.com".PadLeft(320, 'a'),
+            Email = "o'brien@example.com".PadLeft(320, 'a'),
             Password = "Test!Pa$$Wor1d"
         };
 
