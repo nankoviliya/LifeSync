@@ -12,9 +12,7 @@ interface AuthContextType {
   user: IUserProfileDataModel | null;
 }
 
-export const AuthContext = createContext<AuthContextType | undefined>(
-  undefined,
-);
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const accountQueryKey = [endpointsOptions.getUserAccountData.key];
 

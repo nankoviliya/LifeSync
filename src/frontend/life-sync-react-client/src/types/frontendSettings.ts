@@ -3,13 +3,13 @@ export interface IFrontendSettings {
   currencyOptions: ICurrencyOption[];
 }
 
-export interface ILanguageOption {
+interface ILanguageOption {
   id: string;
   name: string;
   code: string;
 }
 
-export interface ICurrencyOption {
+interface ICurrencyOption {
   id: string;
   code: string;
   name: string;

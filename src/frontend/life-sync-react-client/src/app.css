@@ -18,7 +18,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-surface: var(--surface);
   --color-surface-subtle: var(--surface-subtle);
   --color-popover: var(--popover);
@@ -38,22 +37,7 @@
   --color-input-surface-page: var(--input-surface-page);
   --color-ring: var(--ring);
 
-  /* Temporary compatibility bridges for un-migrated screens (Issues #71-#76) */
-  --color-side: var(--side);
-  --color-side-foreground: var(--side-foreground);
-  --color-side-muted: var(--side-muted);
-  --color-side-border: var(--side-border);
-  --color-side-accent-soft: var(--side-accent-soft);
-
   --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-success-soft: var(--success-soft);
-  --color-primary-soft: var(--primary-soft);
-  --color-primary-soft-foreground: var(--primary-soft-foreground);
-  --color-border-strong: var(--border-strong);
-  --color-muted-foreground-hi: var(--muted-foreground-hi);
-  --color-chart-wants: var(--chart-wants);
-  --color-chart-saved: var(--chart-saved);
 
   /* Shadows */
   --shadow-xs: 0 1px 2px rgba(20, 19, 15, 0.05);
@@ -64,13 +48,11 @@
 
   /* Font families */
   --font-sans: 'Geist Variable', -apple-system, system-ui, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 }
 
 :root {
   color-scheme: light;
-  --radius: 0.625rem;
 
   /* Design 2.0 Day (Linen) */
   --background: #f0e8da;
@@ -80,7 +62,6 @@
   --surface: #fffaf0;
   --surface-subtle: #faf5ec;
   --card: #fffaf0;
-  --card-foreground: #292e28;
   --popover: #fffaf0;
   --popover-foreground: #292e28;
 
@@ -106,22 +87,8 @@
   --input-surface-page: #ffffff;
   --ring: #343d46;
 
-  /* Temporary compatibility aliases for un-migrated screens */
+  /* Success */
   --success: #2f5a3a;
-  --success-foreground: #fffaf0;
-  --success-soft: #dde8dd;
-  --primary-soft: color-mix(in srgb, var(--primary) 10%, var(--card));
-  --primary-soft-foreground: var(--primary);
-  --border-strong: #c5bcae;
-  --muted-foreground-hi: #45443c;
-  --chart-wants: #d9a86a;
-  --chart-saved: #4a7a58;
-
-  --side: #202121;
-  --side-foreground: #f1eee6;
-  --side-muted: #9f9d92;
-  --side-border: rgba(241, 238, 230, 0.1);
-  --side-accent-soft: rgba(241, 238, 230, 0.06);
 }
 
 .dark {
@@ -135,7 +102,6 @@
   --surface: #2a2b2b;
   --surface-subtle: #272828;
   --card: #2a2b2b;
-  --card-foreground: #f1eee6;
   --popover: #2a2b2b;
   --popover-foreground: #f1eee6;
 
@@ -161,22 +127,8 @@
   --input-surface-page: #2a2b2b;
   --ring: #c3d6e5;
 
-  /* Temporary compatibility aliases for un-migrated screens */
+  /* Success */
   --success: #8fb89a;
-  --success-foreground: #202121;
-  --success-soft: rgba(143, 184, 154, 0.16);
-  --primary-soft: color-mix(in srgb, var(--primary) 16%, transparent);
-  --primary-soft-foreground: var(--primary);
-  --border-strong: #5a5e5c;
-  --muted-foreground-hi: #c4c1b6;
-  --chart-wants: #d9a86a;
-  --chart-saved: #8fb89a;
-
-  --side: #181919;
-  --side-foreground: #f1eee6;
-  --side-muted: #9f9d92;
-  --side-border: rgba(241, 238, 230, 0.08);
-  --side-accent-soft: rgba(241, 238, 230, 0.05);
 }
 
 @layer base {

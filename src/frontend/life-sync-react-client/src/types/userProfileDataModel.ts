@@ -10,7 +10,7 @@ export interface IUserProfileDataModel {
   hasCompletedWelcome: boolean;
 }
 
-export interface ILanguage {
+interface ILanguage {
   id: string;
   name: string;
   code: string;

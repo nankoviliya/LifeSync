@@ -41,12 +41,12 @@ export interface IExpenseSummaryData {
   currency: string;
 }
 
-export interface IIncomeSummaryData {
+interface IIncomeSummaryData {
   totalIncome: number;
   currency: string;
 }
 
-export interface ITransactionsGetModel {
+interface ITransactionsGetModel {
   transactions: TransactionGetModel[];
   expenseSummary: IExpenseSummaryData;
   incomeSummary: IIncomeSummaryData;

@@ -30,7 +30,7 @@ export const getSystemTheme = (): EffectiveTheme => {
 /**
  * Calculates the effective theme based on preference and system setting
  */
-export const getEffectiveTheme = (theme: Theme): EffectiveTheme => {
+const getEffectiveTheme = (theme: Theme): EffectiveTheme => {
   return theme === 'system' ? getSystemTheme() : theme;
 };
 

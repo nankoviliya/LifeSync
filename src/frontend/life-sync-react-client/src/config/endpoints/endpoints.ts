@@ -21,9 +21,7 @@ export const endpoints = {
   },
   finances: {
     getUserTransactions: 'Finances/Transactions',
-    getUserIncomeTransactions: 'Finances/Transactions/Income',
     addUserIncomeTransaction: 'Finances/Transactions/Income',
-    getUserExpenseTransactions: 'Finances/Transactions/Expense',
     addUserExpenseTransaction: 'Finances/Transactions/Expense',
   },
 };
