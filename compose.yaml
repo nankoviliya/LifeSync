@@ -16,9 +16,15 @@ services:
     build: ./src/frontend/life-sync-react-client
     depends_on:
       - api
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://localhost:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
 
   database:
-    image: postgres:17
+    image: postgres:17-trixie
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
