@@ -6,6 +6,8 @@ using LifeSync.API.Shared.Services;
 using LifeSync.Common.Required;
 using LifeSync.Common.Results;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using System.Data;
 
 namespace LifeSync.API.Features.AccountExport;
 
@@ -45,8 +47,12 @@ public class AccountExportService : BaseService, IAccountExportService
             return Failure<ExportAccountResponse>(AccountExportResultMessages.ExportAccountDataFileFormatInvalid);
         }
 
+        await using IDbContextTransaction tx =
+            await _databaseContext.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
+
         ExportAccountData? accountData = await _databaseContext.Users
             .AsNoTracking()
+            .AsSplitQuery()
             .Where(u => u.Id == userId)
             .Select(u => new ExportAccountData
             {
