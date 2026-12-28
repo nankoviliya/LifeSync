@@ -49,10 +49,18 @@
   "money-date-required": "Выберите дату.",
   "money-date-future": "Дата не может быть в будущем.",
   "money-save-error": "Не удалось сохранить транзакцию. Попробуйте ещё раз.",
+  "money-expense-added": "Расход добавлен · {{amount}}",
+  "money-income-added": "Доход добавлен · {{amount}}",
 
+  "money-loading": "Загружаем транзакции…",
   "money-load-error": "Не удалось загрузить транзакции",
   "money-load-error-description": "Ваш баланс по-прежнему виден. Попробуйте загрузить список ещё раз.",
   "money-load-retry": "Повторить",
   "money-empty-title": "Транзакций пока нет",
-  "money-empty-description": "Добавьте первую транзакцию, чтобы начать."
+  "money-empty-description": "Добавьте расход или доход, чтобы начать историю.",
+  "money-empty-period-title": "За этот период транзакций нет",
+  "money-empty-period-description": "Выберите другой месяц или период.",
+  "money-show-month": "Показать {{month}}",
+  "money-no-matches-title": "Ничего не найдено",
+  "money-no-matches-description": "Измените запрос или сбросьте фильтры."
 }

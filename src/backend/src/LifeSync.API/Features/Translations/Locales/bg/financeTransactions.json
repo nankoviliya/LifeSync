@@ -49,10 +49,18 @@
   "money-date-required": "Избери дата.",
   "money-date-future": "Датата не може да е в бъдещето.",
   "money-save-error": "Транзакцията не можа да се запази. Опитай отново.",
+  "money-expense-added": "Разходът е добавен · {{amount}}",
+  "money-income-added": "Приходът е добавен · {{amount}}",
 
+  "money-loading": "Транзакциите се зареждат…",
   "money-load-error": "Транзакциите не можаха да се заредят",
   "money-load-error-description": "Балансът ти все още се вижда. Опитай да заредиш списъка отново.",
   "money-load-retry": "Опитай отново",
   "money-empty-title": "Все още няма транзакции",
-  "money-empty-description": "Добави първата си транзакция, за да започнеш."
+  "money-empty-description": "Добави разход или приход, за да започнеш историята си.",
+  "money-empty-period-title": "Няма транзакции за този период",
+  "money-empty-period-description": "Избери друг месец или период.",
+  "money-show-month": "Покажи {{month}}",
+  "money-no-matches-title": "Няма съвпадения",
+  "money-no-matches-description": "Опитай с друго търсене или изчисти филтрите."
 }

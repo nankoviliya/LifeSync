@@ -20,7 +20,7 @@ interface MoneyFiltersProps {
   category: CategoryFilter;
   onTypeChange: (type: TypeFilter) => void;
   onCategoryChange: (category: CategoryFilter) => void;
-  onClear: () => void;
+  onClear?: () => void;
 }
 
 export const MoneyFilters = ({
@@ -68,13 +68,15 @@ export const MoneyFilters = ({
         onChange={onCategoryChange}
         disabled={type === TransactionType.Income}
       />
-      <Button
-        variant="ghost"
-        className="px-2 text-primary hover:text-primary"
-        onClick={onClear}
-      >
-        {translate('money-clear-filters', { defaultValue: 'Clear filters' })}
-      </Button>
+      {onClear && (
+        <Button
+          variant="ghost"
+          className="px-2 text-primary hover:text-primary"
+          onClick={onClear}
+        >
+          {translate('money-clear-filters', { defaultValue: 'Clear filters' })}
+        </Button>
+      )}
     </div>
   );
 };

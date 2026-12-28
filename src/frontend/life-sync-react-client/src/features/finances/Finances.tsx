@@ -1,25 +1,37 @@
 import { Search, Settings2 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { StateMessage } from '@/components/composites/StateMessage';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
+import { StatusBanner } from '@/components/ui/status-banner';
+import { Toast, ToastRegion } from '@/components/ui/toast';
 import { AddTransaction } from '@/features/finances/components/AddTransaction';
 import { MoneyFilters } from '@/features/finances/components/MoneyFilters';
 import { MoneySummary } from '@/features/finances/components/MoneySummary';
 import { PeriodPicker } from '@/features/finances/components/PeriodPicker';
+import { TransactionsSkeleton } from '@/features/finances/components/TransactionsSkeleton';
 import { TransactionsTable } from '@/features/finances/components/TransactionsTable';
 import { useMoneyPage } from '@/features/finances/hooks/useMoneyPage';
+import { formatPeriod, isCurrentMonth } from '@/features/finances/utils/period';
 import { useAppTranslations } from '@/hooks/useAppTranslations';
 import { cn } from '@/lib/utils';
+import { TransactionType } from '@/types/transactionTypes';
+import { formatCurrency } from '@/utils/formatCurrency';
 
 export const Finances = () => {
-  const { translate } = useAppTranslations();
+  const { translate, i18n } = useAppTranslations();
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const {
-    transactionsQuery,
+    data,
+    listState,
+    isFetching,
+    isUpdating,
+    isRefreshFailed,
+    refetch,
     period,
     setPeriod,
     search,
@@ -29,25 +41,37 @@ export const Finances = () => {
     category,
     setCategory,
     clearFilters,
+    clearSearchAndFilters,
     activeFiltersCount,
     canReset,
+    shownSearch,
+    currentMonth,
+    showCurrentMonth,
     resetAll,
+    savedNotice,
+    showSavedNotice,
+    dismissSavedNotice,
   } = useMoneyPage();
-  const { data, isLoading, isError, isPlaceholderData, refetch } =
-    transactionsQuery;
-  const hasStateMessage = isError || data?.transactions.length === 0;
 
   const searchLabel = translate('money-search', {
     defaultValue: 'Search transactions',
   });
+  const loadErrorLabel = translate('money-load-error', {
+    defaultValue: 'Couldn’t load transactions',
+  });
+  const retryLabel = translate('money-load-retry', {
+    defaultValue: 'Try again',
+  });
+  const savedAmount =
+    savedNotice && formatCurrency(savedNotice.amount, savedNotice.currency);
 
   return (
-    <div className="-mt-2 md:-mt-4">
+    <div className="-mt-2 [--muted-foreground:#716257] md:-mt-4 dark:[--muted-foreground:#bfbbb2]">
       <MoneySummary
         period={period}
         expenseSummary={data?.expenseSummary}
-        isLoading={isLoading}
-        isUpdating={isPlaceholderData}
+        isLoading={listState === 'loading'}
+        isUpdating={isUpdating}
       />
 
       <div className="mt-[26px] flex min-h-10 flex-wrap items-center justify-between gap-3">
@@ -59,121 +83,213 @@ export const Finances = () => {
             </span>
           )}
         </h2>
-        <AddTransaction />
+        <AddTransaction onSaved={showSavedNotice} />
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-[9px] md:flex-nowrap md:gap-3">
-        <div className="w-full md:w-auto">
-          <PeriodPicker period={period} onChange={setPeriod} />
-        </div>
-        <div className="relative min-w-0 flex-1 lg:ml-auto lg:max-w-[380px]">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            type="search"
-            aria-label={searchLabel}
-            placeholder={searchLabel}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            className="h-[42px] pl-10 shadow-none placeholder:text-[#757575] dark:bg-surface dark:placeholder:text-[#bfbbb2]"
-          />
-        </div>
-        <Button
-          variant="outline"
-          aria-expanded={isFiltersOpen}
-          onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-          className="h-[42px] has-[>svg]:px-[9px] aria-expanded:bg-accent md:has-[>svg]:px-4 dark:bg-surface"
+      {listState !== 'empty-account' && (
+        <fieldset
+          disabled={listState === 'loading' || listState === 'load-error'}
+          className="min-w-0 disabled:pointer-events-none disabled:opacity-55 [&:disabled_:disabled]:opacity-100"
         >
-          <Settings2 aria-hidden="true" />
-          {translate('money-filters', { defaultValue: 'Filters' })}
-          {activeFiltersCount > 0 && (
-            <Badge className="min-w-5 px-1.5">{activeFiltersCount}</Badge>
-          )}
-        </Button>
-      </div>
+          <div className="mt-5 flex flex-wrap gap-[9px] md:flex-nowrap md:gap-3">
+            <div className="w-full md:w-auto">
+              <PeriodPicker period={period} onChange={setPeriod} />
+            </div>
+            <div className="relative min-w-0 flex-1 lg:ml-auto lg:max-w-[380px]">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                ref={searchRef}
+                type="search"
+                aria-label={searchLabel}
+                placeholder={searchLabel}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                className="h-[42px] pl-10 shadow-none placeholder:text-[#757575] dark:bg-surface dark:placeholder:text-[#bfbbb2]"
+              />
+            </div>
+            <Button
+              variant="outline"
+              aria-expanded={isFiltersOpen}
+              onClick={() => setIsFiltersOpen(!isFiltersOpen)}
+              className="h-[42px] has-[>svg]:px-2.5 aria-expanded:bg-accent md:has-[>svg]:px-[17px] dark:border-transparent dark:bg-surface"
+            >
+              <Settings2 aria-hidden="true" />
+              {translate('money-filters', { defaultValue: 'Filters' })}
+              {activeFiltersCount > 0 && (
+                <Badge className="min-w-5 px-1.5">{activeFiltersCount}</Badge>
+              )}
+            </Button>
+          </div>
 
-      {isFiltersOpen && (
-        <MoneyFilters
-          type={type}
-          category={category}
-          onTypeChange={changeType}
-          onCategoryChange={setCategory}
-          onClear={clearFilters}
+          {isFiltersOpen && (
+            <MoneyFilters
+              type={type}
+              category={category}
+              onTypeChange={changeType}
+              onCategoryChange={setCategory}
+              onClear={listState === 'no-matches' ? undefined : clearFilters}
+            />
+          )}
+
+          <div className="h-[85px] pt-[25px] md:h-[67px] md:pt-2">
+            {canReset && (
+              <div className="flex items-center gap-5 text-sm text-muted-foreground">
+                <span className="truncate">
+                  {shownSearch ||
+                    translate('money-selected-period', {
+                      defaultValue: 'Selected period',
+                    })}
+                </span>
+                <Button
+                  variant="link"
+                  className="h-[39px] px-0 text-[#265040] dark:text-foreground"
+                  onClick={resetAll}
+                >
+                  {translate('money-reset-all', { defaultValue: 'Reset all' })}
+                </Button>
+              </div>
+            )}
+          </div>
+        </fieldset>
+      )}
+
+      {isRefreshFailed && (
+        <StatusBanner
+          variant="error"
+          className="mb-3"
+          message={loadErrorLabel}
+          onRetry={refetch}
+          retryLabel={retryLabel}
         />
       )}
 
       <div
+        ref={listRef}
+        tabIndex={-1}
+        aria-busy={isUpdating}
         className={cn(
-          'flex h-[84px] items-center gap-2 text-sm text-muted-foreground md:h-[66px]',
-          hasStateMessage && 'border-b',
+          'transition-opacity outline-none',
+          listState !== 'rows' &&
+            'border-t border-[#ddcfbb] dark:border-border',
+          listState === 'empty-account' && 'mt-5',
+          isUpdating && 'opacity-60',
         )}
       >
-        {canReset && (
+        {listState === 'loading' && (
           <>
-            {translate('money-selected-period', {
-              defaultValue: 'Selected period',
-            })}
-            <span aria-hidden="true">·</span>
-            <Button
-              variant="link"
-              className="px-0 underline"
-              onClick={resetAll}
+            <p
+              role="status"
+              className="py-3.5 text-[15px] leading-[1.55] text-muted-foreground"
             >
-              {translate('money-reset-all', { defaultValue: 'Reset all' })}
-            </Button>
+              {translate('money-loading', {
+                defaultValue: 'Loading transactions…',
+              })}
+            </p>
+            <TransactionsSkeleton />
           </>
+        )}
+
+        {listState === 'load-error' && (
+          <div role="alert">
+            <StateMessage
+              title={loadErrorLabel}
+              description={translate('money-load-error-description', {
+                defaultValue:
+                  'Your balance is still visible. Try loading the list again.',
+              })}
+              action={{
+                label: retryLabel,
+                onClick: refetch,
+                isLoading: isFetching,
+              }}
+            />
+          </div>
+        )}
+
+        {listState === 'empty-account' && (
+          <StateMessage
+            title={translate('money-empty-title', {
+              defaultValue: 'No transactions yet',
+            })}
+            description={translate('money-empty-description', {
+              defaultValue: 'Add an expense or income to start your history.',
+            })}
+          />
+        )}
+
+        {listState === 'empty-period' && (
+          <StateMessage
+            title={translate('money-empty-period-title', {
+              defaultValue: 'No transactions in this period',
+            })}
+            description={translate('money-empty-period-description', {
+              defaultValue: 'Choose another month or date range.',
+            })}
+            action={
+              isCurrentMonth(period)
+                ? undefined
+                : {
+                    label: translate('money-show-month', {
+                      defaultValue: 'Show {{month}}',
+                      month: formatPeriod(currentMonth, i18n.language),
+                    }),
+                    onClick: () => {
+                      showCurrentMonth();
+                      listRef.current?.focus();
+                    },
+                  }
+            }
+          />
+        )}
+
+        {listState === 'no-matches' && (
+          <StateMessage
+            title={translate('money-no-matches-title', {
+              defaultValue: 'No matches',
+            })}
+            description={translate('money-no-matches-description', {
+              defaultValue: 'Try another search or clear the filters.',
+            })}
+            action={{
+              label: translate('money-clear-filters', {
+                defaultValue: 'Clear filters',
+              }),
+              onClick: () => {
+                clearSearchAndFilters();
+                searchRef.current?.focus();
+              },
+            }}
+          />
+        )}
+
+        {listState === 'rows' && data && (
+          <TransactionsTable transactions={data.transactions} />
         )}
       </div>
 
-      {isLoading &&
-        Array.from({ length: 6 }).map((_, index) => (
-          <Skeleton key={index} className="mb-3 h-10" />
-        ))}
-
-      {isError && (
-        <div role="alert">
-          <StateMessage
-            title={translate('money-load-error', {
-              defaultValue: 'Couldn’t load transactions',
-            })}
-            description={translate('money-load-error-description', {
-              defaultValue:
-                'Your balance is still visible. Try loading the list again.',
-            })}
-            action={{
-              label: translate('money-load-retry', {
-                defaultValue: 'Try again',
-              }),
-              onClick: refetch,
-            }}
+      <ToastRegion>
+        {savedNotice && (
+          <Toast
+            key={savedNotice.id}
+            message={
+              savedNotice.type === TransactionType.Expense
+                ? translate('money-expense-added', {
+                    defaultValue: 'Expense added · {{amount}}',
+                    amount: savedAmount,
+                  })
+                : translate('money-income-added', {
+                    defaultValue: 'Income added · {{amount}}',
+                    amount: savedAmount,
+                  })
+            }
+            closeLabel={translate('money-close', { defaultValue: 'Close' })}
+            onClose={dismissSavedNotice}
           />
-        </div>
-      )}
-
-      {data && (
-        <div
-          aria-busy={isPlaceholderData}
-          className={cn(
-            'transition-opacity',
-            isPlaceholderData && 'opacity-60',
-          )}
-        >
-          {data.transactions.length > 0 ? (
-            <TransactionsTable transactions={data.transactions} />
-          ) : (
-            <StateMessage
-              title={translate('money-empty-title', {
-                defaultValue: 'No transactions yet',
-              })}
-              description={translate('money-empty-description', {
-                defaultValue: 'Add your first transaction to get started.',
-              })}
-            />
-          )}
-        </div>
-      )}
+        )}
+      </ToastRegion>
     </div>
   );
 };

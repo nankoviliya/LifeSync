@@ -49,10 +49,18 @@
   "money-date-required": "Choose a date.",
   "money-date-future": "The date can’t be in the future.",
   "money-save-error": "We couldn’t save the transaction. Please try again.",
+  "money-expense-added": "Expense added · {{amount}}",
+  "money-income-added": "Income added · {{amount}}",
 
+  "money-loading": "Loading transactions…",
   "money-load-error": "Couldn’t load transactions",
   "money-load-error-description": "Your balance is still visible. Try loading the list again.",
   "money-load-retry": "Try again",
   "money-empty-title": "No transactions yet",
-  "money-empty-description": "Add your first transaction to get started."
+  "money-empty-description": "Add an expense or income to start your history.",
+  "money-empty-period-title": "No transactions in this period",
+  "money-empty-period-description": "Choose another month or date range.",
+  "money-show-month": "Show {{month}}",
+  "money-no-matches-title": "No matches",
+  "money-no-matches-description": "Try another search or clear the filters."
 }

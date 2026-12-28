@@ -65,20 +65,20 @@ export const MoneySummary = ({
             {formatCurrency(user.balanceAmount, user.balanceCurrency)}
           </p>
         </div>
-        <div className="flex flex-wrap items-baseline gap-x-2 text-sm text-[#68594e] md:block md:pb-0.5 dark:text-muted-foreground">
+        <div className="flex w-full flex-wrap items-baseline gap-x-2 text-sm text-[#68594e] md:block md:w-auto md:pb-0.5 dark:text-muted-foreground">
           <p>{spentLabel}</p>
-          {isLoading ? (
-            <Skeleton className="h-6 w-24 md:mt-1.5" />
-          ) : (
-            <p
-              className={cn(
-                'text-base font-medium text-[#392d29] transition-opacity md:mt-1.5 md:text-[21px] md:leading-[1.45] md:tracking-[-0.04em] lg:text-[26px] dark:text-foreground',
-                isUpdating && 'opacity-60',
-              )}
-            >
-              {spent}
-            </p>
-          )}
+          <div
+            className={cn(
+              'text-base font-medium text-[#392d29] transition-opacity md:mt-1.5 md:text-[21px] md:leading-[1.45] md:tracking-[-0.04em] lg:text-[26px] dark:text-foreground',
+              isUpdating && 'opacity-60',
+            )}
+          >
+            {isLoading ? (
+              <Skeleton className="inline-block h-[1em] w-24 bg-foreground/10 align-middle" />
+            ) : (
+              spent
+            )}
+          </div>
         </div>
       </div>
     </section>

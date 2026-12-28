@@ -49,10 +49,18 @@
   "money-date-required": "Виберіть дату.",
   "money-date-future": "Дата не може бути в майбутньому.",
   "money-save-error": "Не вдалося зберегти транзакцію. Спробуйте ще раз.",
+  "money-expense-added": "Витрату додано · {{amount}}",
+  "money-income-added": "Дохід додано · {{amount}}",
 
+  "money-loading": "Завантажуємо транзакції…",
   "money-load-error": "Не вдалося завантажити транзакції",
   "money-load-error-description": "Ваш баланс усе ще видно. Спробуйте завантажити список ще раз.",
   "money-load-retry": "Повторити",
   "money-empty-title": "Транзакцій ще немає",
-  "money-empty-description": "Додайте першу транзакцію, щоб почати."
+  "money-empty-description": "Додайте витрату чи дохід, щоб почати історію.",
+  "money-empty-period-title": "За цей період транзакцій немає",
+  "money-empty-period-description": "Виберіть інший місяць або період.",
+  "money-show-month": "Показати {{month}}",
+  "money-no-matches-title": "Нічого не знайдено",
+  "money-no-matches-description": "Змініть запит або скиньте фільтри."
 }
