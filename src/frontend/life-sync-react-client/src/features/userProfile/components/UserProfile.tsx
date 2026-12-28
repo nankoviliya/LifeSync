@@ -3,11 +3,10 @@ import { ReactNode } from 'react';
 import navAvatarDay from '@/assets/nav-avatar-day.svg';
 import navAvatarNight from '@/assets/nav-avatar-night.svg';
 import { Toast, ToastRegion } from '@/components/ui/toast';
-import { ExportAccountData } from '@/features/userProfile/components/dataExport/ExportAccountData';
-import { ImportAccountData } from '@/features/userProfile/components/dataImport/ImportAccountData';
 import { EditableName } from '@/features/userProfile/components/EditableName';
 import { ProfileRow } from '@/features/userProfile/components/ProfileRow';
 import { ProfileSelect } from '@/features/userProfile/components/ProfileSelect';
+import { YourData } from '@/features/userProfile/components/YourData';
 import {
   EditableField,
   useProfileEditing,
@@ -237,15 +236,7 @@ export const UserProfile = () => {
         ))}
       </ProfileSection>
 
-      <section className="mt-[37px]">
-        <h2 className="mb-4 text-xl leading-7 font-semibold">
-          {translate('profile-your-data-title', { defaultValue: 'Your data' })}
-        </h2>
-        <div className="flex flex-col gap-4">
-          <ExportAccountData />
-          <ImportAccountData />
-        </div>
-      </section>
+      <YourData />
 
       <ToastRegion className="bottom-[calc(25px+env(safe-area-inset-bottom))]">
         {notice && (
