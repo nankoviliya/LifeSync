@@ -50,9 +50,9 @@ export const AddTransaction = ({ onSaved }: AddTransactionProps) => {
             '--visible-height': `${height}px`,
           } as CSSProperties
         }
-        className="top-[calc(var(--visible-top)+var(--visible-height))] flex max-h-(--visible-height) max-w-none translate-y-[-100%] flex-col gap-0 rounded-[22px] border-0 p-0 transition-none max-md:rounded-b-none sm:max-w-none md:top-[calc(var(--visible-top)+var(--visible-height)/2)] md:max-h-[calc(var(--visible-height)-2rem)] md:max-w-[453px] md:translate-y-[-50%]"
+        className="top-[calc(var(--visible-top)+var(--visible-height))] flex max-h-(--visible-height) max-w-none translate-y-[-100%] flex-col gap-0 rounded-[22px] border-0 p-0 transition-none max-md:rounded-b-none sm:max-w-none md:top-[calc(var(--visible-top)+var(--visible-height)/2)] md:max-h-[calc(var(--visible-height)-2rem)] md:max-w-[454px] not-dark:[--foreground:#392d29] md:translate-y-[-50%] md:[&>[data-slot=dialog-close]]:top-[13px] md:[&>[data-slot=dialog-close]]:right-3.5 lg:[&>[data-slot=dialog-close]]:top-2 lg:[&>[data-slot=dialog-close]]:right-2"
       >
-        <DialogTitle className="py-[17px] pr-14 pl-[18px] text-xl tracking-[-0.03em] md:py-[15px] md:pl-6">
+        <DialogTitle className="py-4 pr-14 pl-[18px] text-xl leading-7 tracking-[-0.6px] md:py-[18px] md:pl-6 md:text-[21px] lg:py-3.5">
           {title}
         </DialogTitle>
         <AddTransactionForm

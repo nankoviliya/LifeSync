@@ -96,10 +96,7 @@ export const WelcomeTextField = ({
       <Input
         id={id}
         required
-        className={cn(
-          CONTROL_CLASSES,
-          inputProps.type === 'number' && 'tabular-nums',
-        )}
+        className={CONTROL_CLASSES}
         aria-invalid={fieldState.invalid}
         aria-describedby={fieldState.invalid ? `${id}-error` : undefined}
         {...inputProps}
@@ -138,7 +135,7 @@ export const WelcomeSelectField = ({
           onBlur={field.onBlur}
           className={cn(
             CONTROL_CLASSES,
-            'pr-[3px] data-[size=default]:h-11 md:pr-[3px] md:data-[size=default]:h-12 md:[@media(max-height:800px)]:data-[size=default]:h-11 [&_svg]:size-5 [&_svg]:text-current',
+            'pr-1 data-[size=default]:h-11 md:pr-1 md:data-[size=default]:h-12 md:[@media(max-height:800px)]:data-[size=default]:h-11 [&_svg]:size-[18px] [&_svg]:text-current',
           )}
         >
           <SelectValue />

@@ -61,7 +61,7 @@ export const TransactionsTable = ({ transactions }: TransactionsTableProps) => {
               </td>
               <td
                 className={cn(
-                  'text-right font-[550] max-md:col-start-2 max-md:row-start-1',
+                  'text-right font-semibold max-md:col-start-2 max-md:row-start-1',
                   isIncome && 'text-[#48633e] dark:text-[#b3d6c6]',
                 )}
               >

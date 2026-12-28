@@ -29,11 +29,11 @@ export const Login = () => {
 
   return (
     <form className="flex flex-col" onSubmit={onSubmit} noValidate>
-      <h1 className="type-page-heading m-0 mb-6 text-foreground">
+      <h1 className="type-page-heading m-0 mb-4 text-foreground min-[951px]:mb-6">
         {translate('auth-login-title', { defaultValue: 'Welcome back' })}
       </h1>
 
-      <div className="flex flex-col gap-[18px]">
+      <div className="flex flex-col gap-[15px]">
         <AuthEmailField id="login-email" control={control} isRejected={is401} />
 
         <AuthPasswordField
@@ -50,7 +50,11 @@ export const Login = () => {
           <StatusBanner variant="error" message={errorMessage} />
         )}
 
-        <Button type="submit" loading={isLoginPending} className="mt-1 w-full">
+        <Button
+          type="submit"
+          loading={isLoginPending}
+          className="mt-[5px] h-[46px] w-full text-[15px] font-semibold"
+        >
           {translate('login-button-label', { defaultValue: 'Sign in' })}
         </Button>
 

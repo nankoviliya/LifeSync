@@ -41,7 +41,7 @@ export const UserMenu = ({ displayName }: UserMenuProps) => {
         <button
           type="button"
           aria-label={accountMenuAria}
-          className="group inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-1.5 py-1 text-foreground transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:gap-3"
+          className="group inline-flex min-h-[44px] cursor-pointer items-center gap-px rounded-[var(--radius-control)] py-1 pr-1 pl-1.5 text-foreground transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:gap-3"
         >
           <span className="size-10 shrink-0 overflow-hidden rounded-full ring-2 ring-surface shadow-[0_0_0_3px_var(--border)]">
             <img
@@ -52,7 +52,7 @@ export const UserMenu = ({ displayName }: UserMenuProps) => {
             />
           </span>
           {displayName && (
-            <span className="hidden max-w-[180px] truncate text-[15px] font-medium tracking-[-0.01em] text-foreground underline-offset-4 group-hover:underline md:inline">
+            <span className="hidden max-w-[180px] truncate text-[15px] font-semibold tracking-[-0.02em] text-foreground underline-offset-4 group-hover:underline md:inline">
               {displayName}
             </span>
           )}

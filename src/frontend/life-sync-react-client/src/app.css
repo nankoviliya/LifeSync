@@ -92,7 +92,7 @@
   --secondary: #faf5ec;
   --secondary-foreground: #292e28;
   --muted: #faf5ec;
-  --muted-foreground: #625f55;
+  --muted-foreground: #716257;
   --accent: #faf5ec;
   --accent-foreground: #292e28;
 
@@ -147,7 +147,7 @@
   --secondary: #272828;
   --secondary-foreground: #f1eee6;
   --muted: #272828;
-  --muted-foreground: #9f9d92;
+  --muted-foreground: #bfbbb2;
   --accent: #272828;
   --accent-foreground: #f1eee6;
 
@@ -197,6 +197,10 @@
     font-size: 1rem;
     font-weight: 400;
   }
+  input::-webkit-calendar-picker-indicator {
+    background: currentColor;
+    mask: url('./assets/calendar.svg') center / 14px no-repeat;
+  }
   code,
   pre,
   kbd,
@@ -216,7 +220,7 @@
   .type-label {
     font-size: 0.875rem;
     font-weight: 500;
-    line-height: 1.4;
+    line-height: 1.35;
   }
 
   .type-section-heading {
@@ -235,8 +239,8 @@
   .type-page-heading {
     font-size: 2rem;
     font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    line-height: 1.15;
+    letter-spacing: -0.044em;
   }
 
   .type-balance {

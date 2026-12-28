@@ -1,8 +1,7 @@
-import { Search, Settings2 } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import { StateMessage } from '@/components/composites/StateMessage';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { StatusBanner } from '@/components/ui/status-banner';
@@ -66,7 +65,7 @@ export const Finances = () => {
     savedNotice && formatCurrency(savedNotice.amount, savedNotice.currency);
 
   return (
-    <div className="-mt-2 [--muted-foreground:#716257] md:-mt-4 dark:[--muted-foreground:#bfbbb2]">
+    <div>
       <MoneySummary
         period={period}
         expenseSummary={data?.expenseSummary}
@@ -75,7 +74,7 @@ export const Finances = () => {
       />
 
       <div className="mt-[26px] flex min-h-10 flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[17px] font-semibold tracking-[-0.03em] md:text-[22px]">
+        <h2 className="text-[17px] font-semibold tracking-[-0.7px] md:text-[22px]">
           {translate('money-transactions', { defaultValue: 'Transactions' })}
           {data && (
             <span className="ml-2 text-sm font-normal tracking-normal text-muted-foreground max-md:hidden">
@@ -98,7 +97,7 @@ export const Finances = () => {
             <div className="relative min-w-0 flex-1 lg:ml-auto lg:max-w-[380px]">
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute top-1/2 left-[13px] size-[18px] -translate-y-1/2 text-muted-foreground"
               />
               <Input
                 ref={searchRef}
@@ -114,13 +113,11 @@ export const Finances = () => {
               variant="outline"
               aria-expanded={isFiltersOpen}
               onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-              className="h-[42px] has-[>svg]:px-2.5 aria-expanded:bg-accent md:has-[>svg]:px-[17px] dark:border-transparent dark:bg-surface"
+              className="h-[42px] gap-[9px] has-[>svg]:px-[9px] aria-expanded:bg-accent md:has-[>svg]:px-4 dark:border-transparent dark:bg-surface"
             >
-              <Settings2 aria-hidden="true" />
+              <FiltersIcon />
               {translate('money-filters', { defaultValue: 'Filters' })}
-              {activeFiltersCount > 0 && (
-                <Badge className="min-w-5 px-1.5">{activeFiltersCount}</Badge>
-              )}
+              {activeFiltersCount > 0 && ` (${activeFiltersCount})`}
             </Button>
           </div>
 
@@ -293,3 +290,19 @@ export const Finances = () => {
     </div>
   );
 };
+
+const FiltersIcon = () => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    className="size-[17px]"
+  >
+    <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+    <circle cx="8.5" cy="7" r="2.5" />
+    <circle cx="15.5" cy="17" r="2.5" />
+  </svg>
+);

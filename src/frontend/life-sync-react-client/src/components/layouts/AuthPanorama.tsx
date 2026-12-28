@@ -7,9 +7,9 @@ import { useAppTranslations } from '@/hooks/useAppTranslations';
 import { cn } from '@/lib/utils';
 
 const TITLE_CLASSES =
-  'm-0 text-[clamp(18px,4.7vw,21px)] leading-[1.18] font-[550] tracking-[-0.03em] text-foreground min-[651px]:text-[24px] min-[951px]:text-[clamp(23px,2.2vw,30px)]';
+  'm-0 text-[clamp(18px,4.7vw,21px)] leading-[1.2] font-semibold tracking-[-0.7px] text-foreground min-[951px]:text-[clamp(23px,2.2vw,30px)] min-[951px]:tracking-[-0.9px]';
 const DESCRIPTION_CLASSES =
-  'm-0 mt-1 text-sm leading-[1.45] text-muted-foreground min-[651px]:text-base min-[951px]:mt-[7px]';
+  'm-0 mt-1 min-h-[2.9em] text-sm leading-[1.4] text-muted-foreground min-[651px]:text-base min-[951px]:mt-[7px] min-[951px]:leading-[1.45]';
 
 export const AuthPanorama = () => {
   const { translate } = useAppTranslations();
@@ -42,7 +42,7 @@ export const AuthPanorama = () => {
       })}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className="min-w-0 outline-none focus-visible:rounded-[var(--radius-lg)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring max-[950px]:mb-4 max-[950px]:border-b max-[950px]:border-border max-[950px]:pb-1.5 min-[651px]:max-[950px]:mb-5 min-[651px]:max-[950px]:pb-2 min-[951px]:col-start-1 min-[951px]:row-span-2 min-[951px]:row-start-1"
+      className="min-w-0 outline-none focus-visible:rounded-[var(--radius-lg)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring max-[950px]:mb-3.5 max-[950px]:border-b max-[950px]:border-[#ded9ce] max-[950px]:pb-1 min-[651px]:max-[950px]:pb-2 dark:border-border min-[951px]:col-start-1 min-[951px]:row-span-2 min-[951px]:row-start-1"
     >
       <div
         data-testid="auth-panorama-slide"
@@ -68,9 +68,42 @@ export const AuthPanorama = () => {
             style={{ transform: activeSlide.transform }}
             className="pointer-events-none block size-full origin-center object-cover transition-transform duration-[680ms] ease-[cubic-bezier(0.22,0.7,0.21,1)] motion-reduce:transition-none"
           />
+
+          <div
+            data-testid="auth-panorama-dots"
+            onPointerDown={(event) => event.stopPropagation()}
+            className="absolute bottom-0.5 left-1/2 flex -translate-x-1/2"
+          >
+            {AUTH_PANORAMA_SLIDES.map((item, index) => {
+              const isActive = index === slide;
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  aria-label={translate(item.dotLabelKey, {
+                    defaultValue: item.defaultDotLabel,
+                  })}
+                  onClick={() => goToSlide(index)}
+                  className="flex h-6 cursor-pointer items-center rounded-[var(--radius-sm)] px-[3px] focus-visible:bg-background focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'block h-[6px] rounded-full transition-all duration-200 motion-reduce:transition-none',
+                      isActive
+                        ? 'w-[20px] bg-primary'
+                        : 'w-[6px] bg-[#fffaf0]/65',
+                    )}
+                  />
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="mt-3 grid min-[951px]:mt-[22px]">
+        <div className="mt-[13px] grid min-[951px]:mt-[22px]">
           {AUTH_PANORAMA_SLIDES.map((item) => (
             <div
               key={item.id}
@@ -107,48 +140,16 @@ export const AuthPanorama = () => {
         </div>
       </div>
 
-      <div className="mt-1 flex items-center gap-2 min-[951px]:mt-3">
-        <div
-          data-testid="auth-panorama-dots"
-          className="mr-auto flex items-center"
-        >
-          {AUTH_PANORAMA_SLIDES.map((item, index) => {
-            const isActive = index === slide;
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={isActive}
-                aria-label={translate(item.dotLabelKey, {
-                  defaultValue: item.defaultDotLabel,
-                })}
-                onClick={() => goToSlide(index)}
-                className="grid h-10 w-7 cursor-pointer place-items-center rounded-[var(--radius-md)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'block h-[6px] rounded-full transition-all duration-200 motion-reduce:transition-none',
-                    isActive
-                      ? 'w-[20px] bg-primary'
-                      : 'w-[6px] bg-input dark:bg-border-strong',
-                  )}
-                />
-              </button>
-            );
-          })}
-        </div>
-
+      <div className="flex items-center justify-end gap-1 min-[951px]:mt-3 min-[951px]:gap-2">
         <button
           type="button"
           aria-label={translate('auth-panorama-prev', {
             defaultValue: 'Previous',
           })}
           onClick={goToPrevious}
-          className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring min-[651px]:border min-[651px]:border-border dark:bg-surface"
+          className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring min-[951px]:border min-[951px]:border-border dark:bg-surface"
         >
-          <ChevronLeft className="size-[18px]" strokeWidth={1.75} />
+          <ChevronLeft className="size-[19px]" strokeWidth={1.75} />
         </button>
 
         <button
@@ -157,9 +158,9 @@ export const AuthPanorama = () => {
             defaultValue: 'Next',
           })}
           onClick={goToNext}
-          className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring min-[651px]:border min-[651px]:border-border dark:bg-surface"
+          className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-foreground transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring min-[951px]:border min-[951px]:border-border dark:bg-surface"
         >
-          <ChevronRight className="size-[18px]" strokeWidth={1.75} />
+          <ChevronRight className="size-[19px]" strokeWidth={1.75} />
         </button>
       </div>
     </article>

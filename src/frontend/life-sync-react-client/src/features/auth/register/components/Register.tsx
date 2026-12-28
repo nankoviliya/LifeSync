@@ -41,11 +41,11 @@ export const Register = () => {
 
   return (
     <form className="flex flex-col" onSubmit={onSubmit} noValidate>
-      <h1 className="type-page-heading m-0 mb-6 text-foreground">
+      <h1 className="type-page-heading m-0 mb-4 text-foreground min-[951px]:mb-6">
         {translate('auth-register-title', { defaultValue: 'Create account' })}
       </h1>
 
-      <div className="flex flex-col gap-[18px]">
+      <div className="flex flex-col gap-[15px]">
         <AuthEmailField id="register-email" control={control} />
 
         <AuthPasswordField
@@ -61,7 +61,11 @@ export const Register = () => {
           <StatusBanner variant="error" message={errorMessage} />
         )}
 
-        <Button type="submit" loading={isSubmitting} className="mt-1 w-full">
+        <Button
+          type="submit"
+          loading={isSubmitting}
+          className="mt-[5px] h-[46px] w-full text-[15px] font-semibold"
+        >
           {translate('register-button-label', {
             defaultValue: 'Create account',
           })}

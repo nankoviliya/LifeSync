@@ -1,5 +1,5 @@
 import { addMonths, getYear, parseISO } from 'date-fns';
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -57,7 +57,7 @@ export const PeriodPicker = ({ period, onChange }: PeriodPickerProps) => {
                 {formatPeriod(period, i18n.language)}
               </span>
               <ChevronDown
-                className="text-muted-foreground"
+                className="-mr-1.5 text-muted-foreground"
                 aria-hidden="true"
               />
             </Button>
@@ -119,7 +119,7 @@ const PeriodOptions = ({ period, onSelect }: PeriodOptionsProps) => {
           })}
           onClick={() => setYear(year - 1)}
         />
-        <span aria-live="polite" className="font-semibold">
+        <span aria-live="polite" className="font-bold">
           {year}
         </span>
         <ArrowButton
@@ -140,7 +140,7 @@ const PeriodOptions = ({ period, onSelect }: PeriodOptionsProps) => {
               key={month.period.from}
               variant={isSelected ? 'primary' : 'ghost'}
               aria-pressed={isSelected}
-              className="h-[37px] px-1 shadow-none"
+              className="h-[37px] rounded-[var(--radius-md)] px-1 shadow-none"
               onClick={() => onSelect(month.period)}
             >
               <span className="inline-block first-letter:uppercase">
@@ -278,12 +278,14 @@ interface ArrowButtonProps {
   onClick: () => void;
 }
 
-const ArrowButton = ({ direction, label, onClick }: ArrowButtonProps) => {
-  const Icon = direction === 'previous' ? ChevronLeft : ChevronRight;
-
-  return (
-    <Button variant="ghost" size="icon" aria-label={label} onClick={onClick}>
-      <Icon className="size-5" strokeWidth={2.75} aria-hidden="true" />
-    </Button>
-  );
-};
+const ArrowButton = ({ direction, label, onClick }: ArrowButtonProps) => (
+  <Button
+    variant="ghost"
+    size="icon"
+    aria-label={label}
+    onClick={onClick}
+    className="-mx-0.5 text-[25px] leading-none font-semibold"
+  >
+    <span aria-hidden="true">{direction === 'previous' ? '‹' : '›'}</span>
+  </Button>
+);
