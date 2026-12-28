@@ -19,10 +19,13 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_DB: lifesync
-      POSTGRES_USER: lifesync
+      POSTGRES_USER: postgres
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     secrets:
       - postgres_password
+    configs:
+      - source: create-app-role
+        target: /docker-entrypoint-initdb.d/create-app-role.sql
 
 secrets:
   postgres_password:
@@ -31,3 +34,12 @@ secrets:
     file: ./secrets/ConnectionStrings__LifeSync
   Jwt__SigningKey:
     file: ./secrets/Jwt__SigningKey
+
+configs:
+  # Gives the API a role without superuser rights. Runs only when the database is first created.
+  create-app-role:
+    content: |
+      \set password `cat /run/secrets/postgres_password`
+      CREATE ROLE lifesync LOGIN PASSWORD :'password';
+      ALTER DATABASE lifesync OWNER TO lifesync;
+      ALTER ROLE postgres PASSWORD NULL;
