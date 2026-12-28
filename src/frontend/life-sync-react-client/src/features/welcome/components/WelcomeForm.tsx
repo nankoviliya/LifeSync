@@ -156,7 +156,7 @@ export const WelcomeForm = ({ onCompleted }: WelcomeFormProps) => {
         <Button
           type="submit"
           loading={isSubmitting}
-          className="h-[51px] w-full rounded-[12px] px-7 text-base font-[520] shadow-none md:w-auto md:min-w-[230px] lg:min-w-[192px]"
+          className="h-[51px] w-full rounded-[12px] px-7 text-base font-medium shadow-none md:w-auto md:min-w-[230px] lg:min-w-[192px]"
         >
           {translate('welcome-submit-button', {
             defaultValue: 'Save and continue',

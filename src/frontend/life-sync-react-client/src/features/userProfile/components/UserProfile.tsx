@@ -22,7 +22,7 @@ export const UserProfile = () => {
   const [isEditing, setIsEditing] = useState(false);
 
   return (
-    <>
+    <div className="pt-2 pb-5 md:pt-4 md:pb-7">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-6">
         <div className="min-w-0">
           <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground md:mb-1.5 md:text-[11.5px]">
@@ -63,6 +63,6 @@ export const UserProfile = () => {
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 };

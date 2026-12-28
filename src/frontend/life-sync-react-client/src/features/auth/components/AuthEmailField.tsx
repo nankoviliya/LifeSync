@@ -48,7 +48,7 @@ export const AuthEmailField = ({
             placeholder={translate('auth-email-placeholder', {
               defaultValue: 'you@example.com',
             })}
-            className="bg-input-surface-page"
+            className="h-[45px]"
             aria-invalid={fieldState.invalid || isRejected}
             {...field}
           />

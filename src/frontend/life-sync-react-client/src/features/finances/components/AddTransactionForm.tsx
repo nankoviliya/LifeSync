@@ -54,9 +54,9 @@ export const AddTransactionForm = ({
       <Tabs
         value={type}
         onValueChange={fields.type.field.onChange}
-        className="min-h-0 gap-[11px] overflow-y-auto px-[18px] pb-1 md:gap-3.5 md:px-6"
+        className="min-h-0 gap-3 overflow-y-auto px-[18px] pb-1 md:gap-3.5 md:px-6"
       >
-        <TabsList className="w-full shrink-0 rounded-[var(--radius-control)] border border-input bg-[#f0e7db] p-0.5 group-data-[orientation=horizontal]/tabs:h-[46px] md:group-data-[orientation=horizontal]/tabs:h-10 dark:bg-input-surface">
+        <TabsList className="w-full shrink-0 rounded-[var(--radius-control)] border border-border bg-background p-0.5 group-data-[orientation=horizontal]/tabs:h-[46px] lg:group-data-[orientation=horizontal]/tabs:h-10">
           {typeOptions.map(({ value, label }) => (
             <TabsTrigger
               key={value}
@@ -70,7 +70,7 @@ export const AddTransactionForm = ({
         <TabsContent
           value={type}
           tabIndex={-1}
-          className="flex flex-col gap-[11px] md:gap-3.5"
+          className="flex flex-col gap-3 md:gap-3.5"
         >
           <TextField
             label={translate('money-amount-in', {
@@ -92,7 +92,7 @@ export const AddTransactionForm = ({
           />
           <div
             className={cn(
-              'grid gap-2.5 md:gap-3.5',
+              'grid gap-[9px] md:gap-3.5',
               isExpense && 'grid-cols-[1.28fr_1fr] md:grid-cols-2',
             )}
           >
@@ -117,12 +117,12 @@ export const AddTransactionForm = ({
         />
       )}
 
-      <div className="flex shrink-0 gap-2.5 px-[18px] pt-4 pb-[21px] md:justify-end md:px-6 md:pt-3.5">
+      <div className="grid shrink-0 grid-cols-2 gap-2.5 px-[18px] pt-4 pb-[21px] md:flex md:justify-end md:px-6 md:pt-[13px] md:pb-[22px]">
         <DialogClose asChild>
           <Button
             type="button"
             variant="outline"
-            className="h-11 text-[15px] max-md:flex-1 md:h-10"
+            className="h-11 text-[15px] md:px-[17px] lg:h-10"
           >
             {translate('money-cancel', { defaultValue: 'Cancel' })}
           </Button>
@@ -130,7 +130,7 @@ export const AddTransactionForm = ({
         <Button
           type="submit"
           loading={isSubmitting}
-          className="h-11 text-[15px] shadow-none max-md:flex-1 md:h-10 md:min-w-[94px]"
+          className="h-11 text-[15px] shadow-none md:min-w-[94px] lg:h-10"
         >
           {translate('money-save', { defaultValue: 'Save' })}
         </Button>
@@ -140,7 +140,7 @@ export const AddTransactionForm = ({
 };
 
 const CONTROL_CLASSES =
-  'h-11 w-full px-2.5 shadow-none data-[size=default]:h-11 md:h-10 md:data-[size=default]:h-10';
+  'h-11 w-full px-2.5 shadow-none data-[size=default]:h-11 lg:h-[41px] lg:data-[size=default]:h-[41px]';
 
 interface FieldLayoutProps {
   id: string;
@@ -150,8 +150,8 @@ interface FieldLayoutProps {
 }
 
 const FieldLayout = ({ id, label, error, children }: FieldLayoutProps) => (
-  <div className="flex min-w-0 flex-col gap-1">
-    <label htmlFor={id} className="text-sm font-medium">
+  <div className="flex min-w-0 flex-col gap-[5px]">
+    <label htmlFor={id} className="text-sm leading-[18px] font-medium">
       {label}
     </label>
     {children}
@@ -191,7 +191,10 @@ const TextField = ({
       <Input
         id={id}
         required
-        className={cn(CONTROL_CLASSES, inputProps.type === 'date' && 'block')}
+        className={cn(
+          CONTROL_CLASSES,
+          inputProps.type === 'date' && 'block max-md:pl-[3px]',
+        )}
         aria-invalid={fieldState.invalid}
         aria-describedby={fieldState.invalid ? `${id}-error` : undefined}
         {...inputProps}
@@ -234,7 +237,10 @@ const CategoryField = ({ controller: { field } }: CategoryFieldProps) => {
           id={id}
           ref={field.ref}
           onBlur={field.onBlur}
-          className={cn(CONTROL_CLASSES, '[&_svg]:size-5 [&_svg]:text-current')}
+          className={cn(
+            CONTROL_CLASSES,
+            'pr-[3px] [&_svg]:size-[18px] [&_svg]:text-current',
+          )}
         >
           <SelectValue />
         </SelectTrigger>

@@ -28,6 +28,7 @@ export const Welcome = () => {
       <header className="mb-[clamp(18px,3vh,40px)] leading-[1.45] md:[@media(max-height:800px)]:mb-[15px]">
         <LifeSyncLogo
           size="lg"
+          weight="even"
           className="text-[21px] leading-[1.45] tracking-[-0.06em] md:text-[24px]"
         />
       </header>

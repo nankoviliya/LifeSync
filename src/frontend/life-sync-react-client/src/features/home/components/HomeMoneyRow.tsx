@@ -55,7 +55,7 @@ export const HomeMoneyRow = ({
   return (
     <div className="w-full min-w-0 min-[781px]:col-start-1 min-[781px]:row-start-2 min-[781px]:self-start">
       <div
-        className="flex min-w-0 items-center border-y border-border bg-transparent"
+        className="flex min-w-0 items-center border-y border-[#dfded7] bg-transparent dark:border-border"
         onPointerEnter={(event) => {
           if (event.pointerType === 'mouse') {
             onHoverChange(true);
@@ -74,12 +74,12 @@ export const HomeMoneyRow = ({
           to={routePaths.finances.path}
           onFocus={() => onFocusChange(true)}
           onBlur={() => onFocusChange(false)}
-          className="group flex min-w-0 flex-1 items-center gap-4 bg-transparent py-3.5 text-[21px] font-[480] tracking-[-0.035em] text-foreground transition-colors outline-none hover:text-[#9a4935] focus-visible:text-[#9a4935] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:hover:text-primary dark:focus-visible:text-primary min-[781px]:gap-[22px] min-[781px]:py-4 min-[781px]:text-[26px]"
+          className="group flex min-w-0 flex-1 items-center gap-3.5 bg-transparent py-[13px] text-[21px] font-medium tracking-[-0.035em] text-foreground transition-colors outline-none hover:text-[#9a4935] focus-visible:text-[#9a4935] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:hover:text-primary dark:focus-visible:text-primary min-[781px]:gap-[22px] min-[781px]:py-4 min-[781px]:text-[26px]"
         >
           <Wallet
             aria-hidden="true"
             strokeWidth={1.6}
-            className="size-6 shrink-0 text-[#a65137] transition-colors group-hover:text-current group-focus-visible:text-current dark:text-[#d89078] dark:group-hover:text-current dark:group-focus-visible:text-current min-[781px]:size-[26px]"
+            className="size-[26px] shrink-0 text-[#a65137] transition-colors group-hover:text-current group-focus-visible:text-current"
           />
           <span className="truncate transition-transform duration-200 group-hover:translate-x-1.5 motion-reduce:transform-none">
             {moneyLabel}
@@ -97,14 +97,18 @@ export const HomeMoneyRow = ({
             onToggleTouchPreview();
           }}
           className={cn(
-            'inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-control)] bg-transparent text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring min-[781px]:hidden [@media(hover:none)]:inline-flex',
+            '-mr-px inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-control)] bg-transparent text-[#766b5e] transition-colors outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring min-[781px]:hidden [@media(hover:none)]:inline-flex',
             isTouchPreviewOpen && 'text-foreground',
           )}
         >
           {isTouchPreviewOpen ? (
-            <EyeOff className="size-5" aria-hidden="true" strokeWidth={1.7} />
+            <EyeOff
+              className="size-[19px]"
+              aria-hidden="true"
+              strokeWidth={1.7}
+            />
           ) : (
-            <Eye className="size-5" aria-hidden="true" strokeWidth={1.7} />
+            <Eye className="size-[19px]" aria-hidden="true" strokeWidth={1.7} />
           )}
         </button>
       </div>

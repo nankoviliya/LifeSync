@@ -13,7 +13,7 @@ export const AuthField = ({
   error,
   children,
 }: AuthFieldProps) => (
-  <div className="flex flex-col gap-2">
+  <div className="flex flex-col gap-[5px]">
     <label htmlFor={htmlFor} className="type-label text-foreground">
       {label}
     </label>

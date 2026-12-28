@@ -53,23 +53,23 @@ export const MoneySummary = ({
         aria-hidden="true"
         className="absolute top-0 right-0 w-[33%] md:top-auto md:bottom-0 md:w-[30%] lg:h-full lg:w-[35%] lg:object-cover"
       />
-      <h1 className="text-base font-[550] text-[#6b4935] dark:text-foreground">
+      <h1 className="text-base leading-[21px] font-semibold text-[#6b4935] dark:text-foreground">
         {translate('money-title', { defaultValue: 'Money' })}
       </h1>
-      <div className="mt-[41px] flex flex-wrap items-end gap-x-[22px] gap-y-3 md:mt-2.5 lg:gap-x-[67px]">
+      <div className="mt-11 flex flex-wrap items-end gap-x-[18px] gap-y-[9px] md:mt-3 md:gap-x-[21px] lg:gap-x-16">
         <div>
-          <p className="text-sm font-medium text-[#665747] dark:text-muted-foreground">
+          <p className="text-sm leading-[21px] font-medium text-[#665747] dark:text-muted-foreground">
             {translate('money-my-balance', { defaultValue: 'My balance' })}
           </p>
-          <p className="mt-1 text-[31px] leading-[1.1] font-medium tracking-[-0.05em] md:text-[40px]">
+          <p className="mt-[3px] text-[32px] leading-[1.16] font-medium tracking-[-1.9px] md:text-[40px]">
             {formatCurrency(user.balanceAmount, user.balanceCurrency)}
           </p>
         </div>
-        <div className="flex w-full flex-wrap items-baseline gap-x-2 text-sm text-[#68594e] md:block md:w-auto md:pb-0.5 dark:text-muted-foreground">
+        <div className="flex w-full flex-wrap items-baseline gap-x-2 text-sm leading-[21px] text-[#68594e] md:block md:w-auto md:pb-0.5 dark:text-muted-foreground">
           <p>{spentLabel}</p>
           <div
             className={cn(
-              'text-base font-medium text-[#392d29] transition-opacity md:mt-1.5 md:text-[21px] md:leading-[1.45] md:tracking-[-0.04em] lg:text-[26px] dark:text-foreground',
+              'text-base font-medium text-[#392d29] transition-opacity md:mt-[5px] md:text-[21px] md:leading-normal md:tracking-[-1px] lg:text-[26px] dark:text-foreground',
               isUpdating && 'opacity-60',
             )}
           >

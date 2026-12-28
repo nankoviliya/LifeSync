@@ -11,7 +11,7 @@ export const AuthFormFooter = ({
   linkLabel,
   to,
 }: AuthFormFooterProps) => (
-  <p className="m-0 text-center text-sm text-muted-foreground">
+  <p className="m-0 text-center text-sm leading-[18px] text-muted-foreground">
     {question}{' '}
     <Link
       to={to}

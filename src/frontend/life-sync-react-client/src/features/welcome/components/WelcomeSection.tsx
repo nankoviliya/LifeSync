@@ -19,7 +19,7 @@ export const WelcomeSection = ({
     <span
       aria-hidden="true"
       className={cn(
-        'absolute top-0 left-0 grid size-[30px] place-items-center rounded-full text-xs font-[550] md:-top-0.5 md:size-9 md:text-sm',
+        'absolute top-0 left-0 grid size-[30px] place-items-center rounded-full text-xs font-semibold md:-top-0.5 md:size-9 md:text-sm',
         isPrimary
           ? 'bg-primary text-primary-foreground'
           : 'bg-[#EFF1E8] text-[#5A705E] dark:bg-[#373938] dark:text-[#BFBBB2]',

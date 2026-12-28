@@ -43,7 +43,7 @@ export const AuthPasswordField = ({
             id={id}
             autoComplete={autoComplete}
             placeholder={placeholder}
-            className="bg-input-surface-page"
+            className="h-[45px]"
             aria-invalid={fieldState.invalid || isRejected}
             {...field}
           />

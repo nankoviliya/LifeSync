@@ -15,7 +15,7 @@ export const AppShell = () => {
     <div className="min-h-dvh w-full bg-background text-foreground">
       <div className="mx-auto w-[min(1100px,91%)]">
         <AppHeader displayName={displayName} />
-        <main className="pb-10 pt-2 md:pb-12 md:pt-4">
+        <main className="pb-5">
           <Outlet />
         </main>
       </div>

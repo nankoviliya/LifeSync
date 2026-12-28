@@ -4,7 +4,7 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 const lifeSyncLogoVariants = cva(
-  'inline-flex items-center font-sans font-semibold leading-none tracking-[-0.04em] text-foreground select-none',
+  'inline-block font-sans leading-none tracking-[-1.1px] text-foreground select-none',
   {
     variants: {
       size: {
@@ -12,9 +12,14 @@ const lifeSyncLogoVariants = cva(
         md: 'text-[20px]',
         lg: 'text-[24px]',
       },
+      weight: {
+        split: 'font-medium [&>b]:font-bold',
+        even: 'font-semibold [&>b]:font-semibold',
+      },
     },
     defaultVariants: {
       size: 'md',
+      weight: 'split',
     },
   },
 );
@@ -24,15 +29,15 @@ export interface LifeSyncLogoProps
     VariantProps<typeof lifeSyncLogoVariants> {}
 
 const LifeSyncLogo = React.forwardRef<HTMLSpanElement, LifeSyncLogoProps>(
-  ({ className, size = 'md', ...props }, ref) => (
+  ({ className, size = 'md', weight, ...props }, ref) => (
     <span
       ref={ref}
       data-slot="lifesync-logo"
       data-size={size}
-      className={cn(lifeSyncLogoVariants({ size, className }))}
+      className={cn(lifeSyncLogoVariants({ size, weight, className }))}
       {...props}
     >
-      LifeSync
+      Life<b>Sync</b>
     </span>
   ),
 );

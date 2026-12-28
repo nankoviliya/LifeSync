@@ -97,10 +97,13 @@ export const NavigationDrawer = () => {
           type="button"
           aria-label={openMenuAria}
           aria-haspopup="dialog"
-          className="inline-flex min-h-[44px] cursor-pointer items-center gap-3 rounded-[var(--radius-control)] py-1 pr-2 text-foreground transition-colors outline-none hover:text-foreground/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[var(--radius-control)] py-1 pr-2 text-foreground transition-colors outline-none hover:text-foreground/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring md:gap-[13px]"
         >
-          <Menu className="size-5 shrink-0" aria-hidden="true" />
-          <LifeSyncLogo size="md" className="md:text-[22px]" />
+          <Menu
+            className="size-[18px] shrink-0 md:size-[21px]"
+            aria-hidden="true"
+          />
+          <LifeSyncLogo className="md:text-[23px]" />
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -112,12 +115,12 @@ export const NavigationDrawer = () => {
           event.preventDefault();
           triggerRef.current?.focus();
         }}
-        className="w-[min(336px,91vw)] rounded-[20px] border border-border bg-surface-subtle p-4 text-foreground shadow-[0_12px_40px_rgba(80,54,36,0.10)] outline-none dark:shadow-[0_14px_40px_rgba(0,0,0,0.45)]"
+        className="w-[min(336px,91vw)] rounded-[20px] border border-border bg-surface-subtle px-[15px] pt-1.5 pb-[15px] text-foreground shadow-[0_12px_40px_rgba(80,54,36,0.10)] outline-none dark:shadow-[0_14px_40px_rgba(0,0,0,0.45)]"
       >
-        <div className="flex items-center justify-between border-b border-border px-1.5 pb-3">
+        <div className="-mr-[9px] flex h-11 items-center justify-between border-b border-[#e8dfd3] pb-[9px] pl-[5px] dark:border-border">
           <h2
             id={titleId}
-            className="text-[17px] font-semibold tracking-[-0.02em] text-foreground"
+            className="text-base font-semibold tracking-[-0.02em] text-foreground"
           >
             {drawerTitle}
           </h2>
@@ -125,7 +128,7 @@ export const NavigationDrawer = () => {
             <button
               type="button"
               aria-label={closeMenuAria}
-              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-foreground/80 transition-colors outline-none hover:bg-[#ece3d3] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:hover:bg-[#343635]"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-[var(--radius-control)] text-[#62584e] transition-colors outline-none hover:bg-[#ece3d3] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-foreground dark:hover:bg-[#343635]"
             >
               <X className="size-5" aria-hidden="true" />
             </button>
@@ -145,7 +148,7 @@ export const NavigationDrawer = () => {
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => setOpen(false)}
                 className={cn(
-                  'flex w-full items-center gap-[15px] rounded-[12px] p-2.5 text-left text-[16px] font-medium text-foreground transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  'flex w-full items-center gap-[15px] rounded-[12px] p-2.5 text-left text-base font-semibold text-foreground transition-colors outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                   isActive
                     ? 'bg-[#ece3d3] dark:bg-[#343635]'
                     : 'bg-transparent hover:bg-[#ece3d3]/65 dark:hover:bg-[#343635]/65',
@@ -161,7 +164,7 @@ export const NavigationDrawer = () => {
                 </span>
                 <span>{label}</span>
                 {isActive && (
-                  <span className="ml-auto text-xs font-medium text-muted-foreground">
+                  <span className="ml-auto text-xs font-semibold text-[#625f55] dark:text-[#9f9d92]">
                     {currentBadge}
                   </span>
                 )}
