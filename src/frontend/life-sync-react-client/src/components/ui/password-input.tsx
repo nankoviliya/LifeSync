@@ -23,7 +23,6 @@ export const PasswordInput = forwardRef<HTMLInputElement, InputProps>(
         />
         <button
           type="button"
-          aria-pressed={showPassword}
           className="absolute inset-y-0 right-[3px] my-auto inline-flex h-8 cursor-pointer items-center rounded-[var(--radius-sm)] bg-transparent px-2.5 text-sm font-semibold text-primary transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           onClick={() => setShowPassword((prev) => !prev)}
         >

@@ -89,7 +89,6 @@ export const HomeMoneyRow = ({
         <button
           type="button"
           aria-label={isTouchPreviewOpen ? hidePreviewAria : previewAria}
-          aria-pressed={isTouchPreviewOpen}
           aria-expanded={isTouchPreviewOpen}
           aria-controls={touchPreviewId}
           onClick={(event) => {
