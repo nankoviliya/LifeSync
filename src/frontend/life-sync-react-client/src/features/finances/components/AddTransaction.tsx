@@ -9,10 +9,15 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { AddTransactionForm } from '@/features/finances/components/AddTransactionForm';
+import { SavedTransaction } from '@/features/finances/hooks/useAddTransaction';
 import { useAppTranslations } from '@/hooks/useAppTranslations';
 import { useVisibleViewport } from '@/hooks/useVisibleViewport';
 
-export const AddTransaction = () => {
+interface AddTransactionProps {
+  onSaved: (transaction: SavedTransaction) => void;
+}
+
+export const AddTransaction = ({ onSaved }: AddTransactionProps) => {
   const { translate } = useAppTranslations();
   const [isOpen, setIsOpen] = useState(false);
   const { top, height } = useVisibleViewport();
@@ -28,7 +33,7 @@ export const AddTransaction = () => {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="h-[42px] has-[>svg]:px-2.5 md:h-10 md:has-[>svg]:px-3">
+        <Button className="h-[42px] gap-1.5 text-[13px] has-[>svg]:pr-2.5 has-[>svg]:pl-1.5 md:h-10 md:gap-2 md:text-sm md:has-[>svg]:pr-[15px] md:has-[>svg]:pl-3">
           <Plus aria-hidden="true" />
           <span className="md:hidden">
             {translate('money-add', { defaultValue: 'Add' })}
@@ -50,7 +55,10 @@ export const AddTransaction = () => {
         <DialogTitle className="py-[17px] pr-14 pl-[18px] text-xl tracking-[-0.03em] md:py-[15px] md:pl-6">
           {title}
         </DialogTitle>
-        <AddTransactionForm onClose={() => setIsOpen(false)} />
+        <AddTransactionForm
+          onSaved={onSaved}
+          onClose={() => setIsOpen(false)}
+        />
       </DialogContent>
     </Dialog>
   );

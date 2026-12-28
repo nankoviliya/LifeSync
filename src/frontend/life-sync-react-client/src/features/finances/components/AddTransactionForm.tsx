@@ -15,6 +15,7 @@ import { StatusBanner } from '@/components/ui/status-banner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   IAddTransactionFormModel,
+  SavedTransaction,
   useAddTransaction,
 } from '@/features/finances/hooks/useAddTransaction';
 import { useAppTranslations } from '@/hooks/useAppTranslations';
@@ -22,13 +23,17 @@ import { cn } from '@/lib/utils';
 import { ExpenseType, TransactionType } from '@/types/transactionTypes';
 
 interface AddTransactionFormProps {
+  onSaved: (transaction: SavedTransaction) => void;
   onClose: () => void;
 }
 
-export const AddTransactionForm = ({ onClose }: AddTransactionFormProps) => {
+export const AddTransactionForm = ({
+  onSaved,
+  onClose,
+}: AddTransactionFormProps) => {
   const { translate } = useAppTranslations();
   const { fields, currency, today, onSubmit, isSubmitting, isSaveFailed } =
-    useAddTransaction(onClose);
+    useAddTransaction({ onSaved, onClose });
 
   const type = fields.type.field.value;
   const isExpense = type === TransactionType.Expense;

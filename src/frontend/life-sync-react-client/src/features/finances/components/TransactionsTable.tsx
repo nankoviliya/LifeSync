@@ -24,7 +24,7 @@ export const TransactionsTable = ({ transactions }: TransactionsTableProps) => {
   return (
     <table className="w-full table-fixed text-left max-md:block">
       <thead className="text-[13px] text-muted-foreground max-md:sr-only">
-        <tr className="border-b border-[#e7dece] dark:border-[#333635] [&>th]:px-2.5 [&>th]:py-[9px] [&>th]:font-normal">
+        <tr className="border-b border-[#dfd4c3] dark:border-border [&>th]:px-2.5 [&>th]:py-[9px] [&>th]:font-normal">
           <th scope="col" className="w-[15.7%]">
             {translate('money-date', { defaultValue: 'Date' })}
           </th>
@@ -48,7 +48,7 @@ export const TransactionsTable = ({ transactions }: TransactionsTableProps) => {
           return (
             <tr
               key={id}
-              className="border-b border-[#e7dece] max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-2 max-md:gap-y-[3px] max-md:py-[11px] md:[&>td]:px-2.5 md:[&>td]:py-[13px] dark:border-[#333635]"
+              className="border-b border-[#dfd4c3] max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-2 max-md:gap-y-[3px] max-md:py-[11px] md:[&>td]:px-2.5 md:[&>td]:py-[13px] dark:border-border"
             >
               <td className="text-[13px] text-muted-foreground max-md:row-start-2 md:text-sm">
                 {formatTransactionDate(date, i18n.language)}

@@ -20,7 +20,21 @@ export interface IAddTransactionFormModel {
   category: ExpenseType;
 }
 
-export const useAddTransaction = (onSaved: () => void) => {
+export interface SavedTransaction {
+  type: TransactionType;
+  amount: number;
+  currency: string;
+}
+
+interface UseAddTransactionOptions {
+  onSaved: (transaction: SavedTransaction) => void;
+  onClose: () => void;
+}
+
+export const useAddTransaction = ({
+  onSaved,
+  onClose,
+}: UseAddTransactionOptions) => {
   const { translate } = useAppTranslations();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -129,7 +143,8 @@ export const useAddTransaction = (onSaved: () => void) => {
             transaction,
           );
     },
-    onSuccess: () => {
+    onSuccess: (_, form) => {
+      onSaved({ type: form.type, amount: Number(form.amount), currency });
       refreshAccount();
       queryClient.invalidateQueries({
         queryKey: [endpointsOptions.getUserTransactions.key],
@@ -145,7 +160,7 @@ export const useAddTransaction = (onSaved: () => void) => {
 
   const onSubmit = handleSubmit((form) =>
     mutation
-      .mutateAsync(form, { onSuccess: onSaved })
+      .mutateAsync(form, { onSuccess: onClose })
       .catch(() => setError('root', { type: 'server' })),
   );
 

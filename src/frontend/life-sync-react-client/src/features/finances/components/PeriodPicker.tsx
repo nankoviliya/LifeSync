@@ -38,7 +38,7 @@ export const PeriodPicker = ({ period, onChange }: PeriodPickerProps) => {
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen} modal>
       <PopoverAnchor asChild>
-        <div className="flex h-[42px] items-center rounded-[var(--radius-control)] border border-border md:min-w-[225px] dark:bg-surface">
+        <div className="flex h-[42px] items-center rounded-[var(--radius-control)] border border-border md:min-w-[225px] dark:border-transparent dark:bg-surface">
           {!period.isCustom && (
             <ArrowButton
               direction="previous"
