@@ -3,6 +3,8 @@ name: lifesync-production
 services:
   api:
     restart: unless-stopped
+    logging:
+      driver: local
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
@@ -12,14 +14,19 @@ services:
 
   react-frontend:
     restart: unless-stopped
+    logging:
+      driver: local
     ports:
       - "127.0.0.1:${LIFESYNC_PORT:-8090}:8080"
 
   database:
     restart: unless-stopped
+    logging:
+      driver: local
     environment:
       POSTGRES_DB: lifesync
       POSTGRES_USER: postgres
+      POSTGRES_INITDB_ARGS: --data-checksums
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     secrets:
       - postgres_password

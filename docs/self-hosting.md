@@ -29,6 +29,18 @@ The first start takes several minutes. It worked if the last lines say `Healthy`
 
 Run all later commands in `~/lifesync`. In a new terminal, type `cd ~/lifesync` first.
 
+### If the first start was interrupted
+
+If the power fails or you stop the very first start, the database can stay half-created, and LifeSync never becomes `Healthy`. Delete the half-created database and start again.
+
+> **Do this only if nobody has ever registered in this installation.** It deletes the database. If LifeSync has worked before, your data is in there: do not run this block.
+
+```bash
+docker compose down &&
+  docker volume rm lifesync-production_postgres-data &&
+  docker compose up -d --build --wait
+```
+
 ## Open it
 
 On that computer, open `http://127.0.0.1:8090` in Chromium or Firefox and register. Only that computer can open it. Use `127.0.0.1`, not `localhost`: browsers share sign-ins between all `localhost` ports, so a development copy there would sign you out.
@@ -104,6 +116,8 @@ git switch main &&
 ```
 
 If the update fails, run this block again or go back. Do not make a new backup: it would carry the wrong code version.
+
+Every update leaves the old images on the disk. When the new version works, you can delete them with `docker image prune`. It asks first, and removes only images without a name that no container uses, from all Docker projects on this computer. [Going back](#go-back-after-an-update) still works, because it builds the old version again.
 
 ## Go back after an update
 
