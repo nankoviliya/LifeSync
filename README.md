@@ -1,59 +1,102 @@
 # LifeSync
 
-LifeSync helps you keep track of your personal money: income, expenses, savings and balance. You can filter transactions, and export or import your account data. It works in English, Bulgarian, Ukrainian and Russian.
+**Your life, in one place.**
 
-![Money page with income, expenses, savings and balance](docs/images/money.png)
+LifeSync is a collection of personal tools built to work together. You can host it yourself and keep your data on your own machine.
 
-It has a .NET 10 API, a React frontend and a PostgreSQL 17 database. An Angular frontend is in an early stage.
+## Tools
 
-## Start it with Docker
+### Money
 
-You need Git and [Docker](https://docs.docker.com/get-started/get-docker/) with Docker Compose. From the repository root, run:
+Track your income, expenses and savings. See where your money goes and how much you have left.
+
+![Money showing a month’s salary, groceries, dinner with friends and a contribution to an emergency fund](docs/images/money.png)
+
+LifeSync is available in English, Bulgarian, Ukrainian and Russian. You can export your account data as JSON and import it again.
+
+## Getting started
+
+The quickest way to try LifeSync is with Docker. You’ll need Git and [Docker Engine 28 or later](https://docs.docker.com/get-started/get-docker/) with Docker Compose.
 
 ```bash
+git clone https://github.com/nankoviliya/LifeSync.git
+cd LifeSync
 docker compose up -d --build --wait
 ```
 
-Then open `http://localhost:4200` and create an account.
+Open [localhost:4200](http://localhost:4200) and create an account.
 
-| What | Address |
-|---|---|
-| React frontend | `http://localhost:4200` |
-| Angular frontend | `http://localhost:4300` |
-| API | `http://localhost:7200` |
+Run `docker compose down` when you’re done. Your data stays in the database volume.
+
+## Self-hosting
+
+The quick start uses shared development credentials. For everyday use, follow the [self-hosting guide](docs/self-hosting.md) for installation, backups, updates and recovery.
+
+Keep your installation private. Anyone who can reach the app can register.
+
+## Development
+
+- **Backend** — .NET 10, FastEndpoints, Entity Framework Core
+- **Frontend** — React, TypeScript, Vite
+- **Database** — PostgreSQL 17
+
+There’s also an experimental Angular client.
+
+<details>
+<summary>Docker ports and local settings</summary>
+
+| Service | Default address |
+| --- | --- |
+| React | http://localhost:4200 |
+| Angular | http://localhost:4300 |
+| API health check | http://localhost:7200/health/ready |
 | PostgreSQL | `localhost:5433` |
 
-Only your computer can reach these addresses. The default passwords are for development only. `docker compose down` stops everything and keeps your data.
+To override the defaults, create a `.env` file in the repository root.
 
-To change the defaults, set `DB_NAME`, `DB_USER`, `DB_PASSWD`, `JWT_SECRET_KEY` (at least 32 characters) or `POSTGRES_HOST_PORT` in a `.env` file in the repository root. The `DB_*` values must not contain a single quote. PostgreSQL uses them only when it creates the database, so keep the `.env` of an existing one.
+- `POSTGRES_HOST_PORT` changes the port on your computer.
+- `DB_NAME`, `DB_USER` and `DB_PASSWD` set up a new database. Avoid single quotes in these values. If you already have a database volume, keep its original settings.
+- `JWT_SECRET_KEY` sets the signing key. Use at least 32 characters.
 
-## Host it yourself
+</details>
 
-To use LifeSync every day on your own Linux computer, follow the [self-hosting guide](docs/self-hosting.md). It covers installation, backups and updates.
+### Run the API and React locally
 
-Do not put LifeSync on the internet: anyone who reaches the page can register.
+To see your changes without rebuilding images, run just PostgreSQL in Docker. You’ll also need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node.js 24](https://nodejs.org/).
 
-## Develop without rebuilding images
+If you tried the full Docker setup, run `docker compose down` first to free the API and React ports. Start both terminals in the repository root.
 
-You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and [Node.js 24](https://nodejs.org/). The database still runs in Docker.
+**One-time setup**
 
-**1. Set up once**, from the repository root:
+Set up the local HTTPS certificate.
 
 ```bash
 dotnet dev-certs https
-dotnet user-secrets --project src/backend/src/LifeSync.API set "ConnectionStrings:LifeSync" "Host=localhost;Port=5433;Database=LifeSync;Username=lifesync;Password=development-only"
-dotnet user-secrets --project src/backend/src/LifeSync.API set "Jwt:SigningKey" "development-only-signing-key-32-chars"
-echo 'VITE_APP_API_URL=https://localhost:7200/api/' > src/frontend/life-sync-react-client/.env.local
 ```
 
-**2. Start the database and the API.** The API applies database migrations when it starts.
+Set the .NET user secrets you haven’t already configured. These examples use the Docker defaults. If you changed them, match the database name, user, password and host port in the connection string.
+
+```bash
+dotnet user-secrets --project src/backend/src/LifeSync.API set "ConnectionStrings:LifeSync" "Host=localhost;Port=5433;Database=LifeSync;Username=lifesync;Password=development-only"
+dotnet user-secrets --project src/backend/src/LifeSync.API set "Jwt:SigningKey" "development-only-signing-key-32-chars"
+```
+
+Add or update this line in `src/frontend/life-sync-react-client/.env.local`. Create the file if it doesn’t exist.
+
+```dotenv
+VITE_APP_API_URL=https://localhost:7200/api/
+```
+
+**Terminal 1 — Database and API**
 
 ```bash
 docker compose up -d --wait database
 dotnet run --project src/backend/src/LifeSync.API
 ```
 
-**3. Start React** in a second terminal:
+The API applies migrations on startup. Open the [API health check](https://localhost:7200/health/ready) and accept the local development certificate if prompted.
+
+**Terminal 2 — React**
 
 ```bash
 cd src/frontend/life-sync-react-client
@@ -61,13 +104,11 @@ npm ci
 npm start
 ```
 
-Open `https://localhost:7200/health/ready` once and accept the certificate warning. Then open `https://localhost:4200` and accept it there too.
+Open [https://localhost:4200](https://localhost:4200). React uses its own development certificate, so you may see a second prompt.
 
-If the full Docker setup is running, stop it first with `docker compose down`, because it uses the same ports.
+### Run the backend tests
 
-## Run the tests
-
-The integration tests need Docker. They start their own database.
+Keep Docker running. The integration tests start their own PostgreSQL container. Run the tests from the repository root.
 
 ```bash
 cd src/backend
