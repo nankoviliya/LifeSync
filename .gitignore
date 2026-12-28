@@ -526,6 +526,10 @@ FodyWeavers.xsd
 ### dotenv ###
 .env
 
+### Hosting secrets ###
+/secrets/
+/secrets.*/
+
 ### DotnetCore ###
 # .NET Core build folders
 bin/

@@ -25,12 +25,15 @@ LifeSync/
 ├── .claude/                    # AI assistant documentation
 │   └── CLAUDE.md              # This file
 ├── src/
-│   ├── backend/               # .NET 10 API (FastEndpoints, EF Core, SQL Server)
+│   ├── backend/               # .NET 10 API (FastEndpoints, EF Core, PostgreSQL)
 │   ├── frontend/
 │   │   ├── life-sync-react-client/    # React + TypeScript + Vite
 │   │   └── life-sync-angular-client/  # Angular 19
 │   └── scripts/               # Development scripts
-├── docker-compose.yml         # Multi-container orchestration
+├── compose.yaml               # Shared services
+├── compose.override.yaml      # Development settings, loaded automatically
+├── compose.production.yaml    # Private installation, see docs/self-hosting.md
+├── hosting/                   # Creates the production secrets
 └── README.md
 ```
 
@@ -42,7 +45,7 @@ LifeSync/
 
 - **.NET 10** with C# 14
 - **FastEndpoints** for API endpoints (replaces MVC controllers)
-- **Entity Framework Core 10** with SQL Server
+- **Entity Framework Core 10** with PostgreSQL
 - **ASP.NET Core Identity** + JWT authentication
 - **Serilog** for structured logging
 - **xUnit** for testing
@@ -86,15 +89,14 @@ npm start
 **Docker Development:**
 
 ```bash
-docker-compose pull
-docker-compose up -d --build --wait  # Starts API, frontends, and SQL Server
+docker compose up -d --build --wait  # Starts API, frontends, and PostgreSQL
 ```
 
 ### Git Workflow
 
 - **Branch naming**: `feature/`, `fix/`, `hotfix/`
 - **Commit format**: Conventional commits (`feat:`, `fix:`, `docs:`, etc.)
-- **CI/CD**: GitHub Actions runs on push/PR to `master` (restore, build, test)
+- **CI/CD**: GitHub Actions runs on push/PR to `main` (restore, build, test)
 
 ---
 
