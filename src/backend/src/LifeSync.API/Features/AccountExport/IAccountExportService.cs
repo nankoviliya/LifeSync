@@ -47,6 +47,7 @@ public class AccountExportService : BaseService, IAccountExportService
 
         ExportAccountData? accountData = await _databaseContext.Users
             .AsNoTracking()
+            .AsSplitQuery()
             .Where(u => u.Id == userId)
             .Select(u => new ExportAccountData
             {
