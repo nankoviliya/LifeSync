@@ -46,6 +46,8 @@ public abstract class FinancialTransactionDto
 
     public DateOnly Date { get; init; }
 
+    [JsonIgnore] public DateTime CreatedAt { get; init; }
+
     public string Description { get; init; } = default!;
 
     public TransactionType TransactionType { get; init; }
