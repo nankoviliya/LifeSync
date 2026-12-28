@@ -18,6 +18,7 @@ const transactionDateEndpoints = new Set([
   endpoints.finances.addUserExpenseTransaction,
   endpoints.finances.addUserIncomeTransaction,
   endpoints.account.importAccountData,
+  endpoints.account.previewAccountDataImport,
 ]);
 
 apiClient.interceptors.request.use((config) => {
