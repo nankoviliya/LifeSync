@@ -34,11 +34,10 @@ public class ApplicationDbContext : DbContext
         return base.SaveChangesAsync(cancellationToken);
     }
 
-    // An update without a change makes other changes of this user wait until the current transaction ends.
     public Task LockUserAsync(RequiredString userId, CancellationToken cancellationToken) =>
         Users.Where(u => u.Id == userId.Value)
             .ExecuteUpdateAsync(
-                user => user.SetProperty(u => u.HasCompletedWelcome, u => u.HasCompletedWelcome),
+                user => user.SetProperty(u => u.Balance.Amount, u => u.Balance.Amount),
                 cancellationToken);
 
     private void UpdateTimestamps()
