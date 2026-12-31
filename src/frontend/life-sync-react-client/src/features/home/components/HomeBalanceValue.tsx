@@ -24,7 +24,7 @@ export const HomeBalanceValue = ({
   }
 
   if (formattedBalance) {
-    return <p className={className}>{formattedBalance}</p>;
+    return <p className={`${className} wrap-anywhere`}>{formattedBalance}</p>;
   }
 
   return (

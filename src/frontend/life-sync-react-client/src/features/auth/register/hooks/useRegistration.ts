@@ -12,7 +12,11 @@ export const useRegistration = () => {
   const startSession = useSessionStart();
   const navigate = useNavigate();
 
-  const { control, handleSubmit } = useForm<IRegisterRequestModel>({
+  const {
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm<IRegisterRequestModel>({
     defaultValues: {
       email: '',
       password: '',
@@ -29,14 +33,14 @@ export const useRegistration = () => {
     },
   });
 
-  const onSubmit: SubmitHandler<IRegisterRequestModel> = (data) => {
-    mutation.mutate(data);
-  };
+  // `isSubmitting` is set at once, so a double click sends one request.
+  const onSubmit: SubmitHandler<IRegisterRequestModel> = (data) =>
+    mutation.mutateAsync(data).catch(() => undefined);
 
   return {
     control,
     onSubmit: handleSubmit(onSubmit),
-    isSubmitting: mutation.isPending,
+    isSubmitting,
     error: mutation.error,
     isError: mutation.isError,
   };

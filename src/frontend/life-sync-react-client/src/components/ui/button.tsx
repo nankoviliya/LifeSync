@@ -41,6 +41,9 @@ const buttonVariants = cva(
   },
 );
 
+// A `disabled` button loses the keyboard focus, so a loading one only ignores clicks.
+const ignoreClick = (event: React.MouseEvent) => event.preventDefault();
+
 export interface ButtonProps
   extends React.ComponentProps<'button'>,
     VariantProps<typeof buttonVariants> {
@@ -57,6 +60,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       asChild = false,
       loading = false,
       disabled,
+      onClick,
       children,
       ...props
     },
@@ -74,6 +78,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           className={cn(buttonVariants({ variant, size, className }))}
           aria-disabled={loading || disabled || undefined}
           aria-busy={loading || undefined}
+          onClick={onClick}
           {...props}
         >
           {children}
@@ -88,8 +93,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         data-variant={variant}
         data-size={size}
         className={cn(buttonVariants({ variant, size, className }))}
-        disabled={loading || disabled}
+        disabled={disabled}
+        aria-disabled={loading || undefined}
         aria-busy={loading || undefined}
+        onClick={loading ? ignoreClick : onClick}
         {...props}
       >
         {loading && (

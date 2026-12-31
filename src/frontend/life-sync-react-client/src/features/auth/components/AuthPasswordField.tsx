@@ -45,6 +45,7 @@ export const AuthPasswordField = ({
             placeholder={placeholder}
             className="h-[45px]"
             aria-invalid={fieldState.invalid || isRejected}
+            aria-describedby={fieldState.invalid ? `${id}-error` : undefined}
             {...field}
           />
         </AuthField>

@@ -50,6 +50,7 @@ export const AuthEmailField = ({
             })}
             className="h-[45px]"
             aria-invalid={fieldState.invalid || isRejected}
+            aria-describedby={fieldState.invalid ? `${id}-error` : undefined}
             {...field}
           />
         </AuthField>

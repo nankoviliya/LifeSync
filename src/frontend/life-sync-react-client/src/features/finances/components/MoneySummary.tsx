@@ -61,7 +61,7 @@ export const MoneySummary = ({
           <p className="text-sm leading-[21px] font-medium text-[#665747] dark:text-muted-foreground">
             {translate('money-my-balance', { defaultValue: 'My balance' })}
           </p>
-          <p className="mt-[3px] text-[32px] leading-[1.16] font-medium tracking-[-1.9px] md:text-[40px]">
+          <p className="mt-[3px] text-[32px] leading-[1.16] font-medium tracking-[-1.9px] wrap-anywhere md:text-[40px]">
             {formatCurrency(user.balanceAmount, user.balanceCurrency)}
           </p>
         </div>

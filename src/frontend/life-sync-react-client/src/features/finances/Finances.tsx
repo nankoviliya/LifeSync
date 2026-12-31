@@ -64,6 +64,14 @@ export const Finances = () => {
   const savedAmount =
     savedNotice && formatCurrency(savedNotice.amount, savedNotice.currency);
 
+  // The buttons that call this disappear, so the focus needs a place to go.
+  const focusList = () => listRef.current?.focus({ preventScroll: true });
+
+  const retryLoading = () => {
+    refetch();
+    focusList();
+  };
+
   return (
     <div>
       <MoneySummary
@@ -143,7 +151,10 @@ export const Finances = () => {
                 <Button
                   variant="link"
                   className="h-[39px] px-0 text-[#265040] dark:text-foreground"
-                  onClick={resetAll}
+                  onClick={() => {
+                    resetAll();
+                    focusList();
+                  }}
                 >
                   {translate('money-reset-all', { defaultValue: 'Reset all' })}
                 </Button>
@@ -158,7 +169,7 @@ export const Finances = () => {
           variant="error"
           className="mb-3"
           message={loadErrorLabel}
-          onRetry={refetch}
+          onRetry={retryLoading}
           retryLabel={retryLabel}
         />
       )}
@@ -175,19 +186,74 @@ export const Finances = () => {
           isUpdating && 'opacity-60',
         )}
       >
-        {listState === 'loading' && (
-          <>
-            <p
-              role="status"
-              className="py-3.5 text-[15px] leading-[1.55] text-muted-foreground"
-            >
-              {translate('money-loading', {
-                defaultValue: 'Loading transactions…',
+        <div role="status">
+          {listState === 'loading' && (
+            <>
+              <p className="py-3.5 text-[15px] leading-[1.55] text-muted-foreground">
+                {translate('money-loading', {
+                  defaultValue: 'Loading transactions…',
+                })}
+              </p>
+              <TransactionsSkeleton />
+            </>
+          )}
+
+          {listState === 'empty-account' && (
+            <StateMessage
+              title={translate('money-empty-title', {
+                defaultValue: 'No transactions yet',
               })}
-            </p>
-            <TransactionsSkeleton />
-          </>
-        )}
+              description={translate('money-empty-description', {
+                defaultValue: 'Add an expense or income to start your history.',
+              })}
+            />
+          )}
+
+          {listState === 'empty-period' && (
+            <StateMessage
+              title={translate('money-empty-period-title', {
+                defaultValue: 'No transactions in this period',
+              })}
+              description={translate('money-empty-period-description', {
+                defaultValue: 'Choose another month or date range.',
+              })}
+              action={
+                isCurrentMonth(period)
+                  ? undefined
+                  : {
+                      label: translate('money-show-month', {
+                        defaultValue: 'Show {{month}}',
+                        month: formatPeriod(currentMonth, i18n.language),
+                      }),
+                      onClick: () => {
+                        showCurrentMonth();
+                        focusList();
+                      },
+                    }
+              }
+            />
+          )}
+
+          {listState === 'no-matches' && (
+            <StateMessage
+              title={translate('money-no-matches-title', {
+                defaultValue: 'No matches',
+              })}
+              description={translate('money-no-matches-description', {
+                defaultValue: 'Try another search or clear the filters.',
+              })}
+              action={{
+                label: translate('money-clear-filters', {
+                  defaultValue: 'Clear filters',
+                }),
+                onClick: () => {
+                  clearSearchAndFilters();
+                  searchRef.current?.focus();
+                },
+              }}
+            />
+          )}
+        </div>
 
         {listState === 'load-error' && (
           <div role="alert">
@@ -199,67 +265,11 @@ export const Finances = () => {
               })}
               action={{
                 label: retryLabel,
-                onClick: refetch,
+                onClick: retryLoading,
                 isLoading: isFetching,
               }}
             />
           </div>
-        )}
-
-        {listState === 'empty-account' && (
-          <StateMessage
-            title={translate('money-empty-title', {
-              defaultValue: 'No transactions yet',
-            })}
-            description={translate('money-empty-description', {
-              defaultValue: 'Add an expense or income to start your history.',
-            })}
-          />
-        )}
-
-        {listState === 'empty-period' && (
-          <StateMessage
-            title={translate('money-empty-period-title', {
-              defaultValue: 'No transactions in this period',
-            })}
-            description={translate('money-empty-period-description', {
-              defaultValue: 'Choose another month or date range.',
-            })}
-            action={
-              isCurrentMonth(period)
-                ? undefined
-                : {
-                    label: translate('money-show-month', {
-                      defaultValue: 'Show {{month}}',
-                      month: formatPeriod(currentMonth, i18n.language),
-                    }),
-                    onClick: () => {
-                      showCurrentMonth();
-                      listRef.current?.focus();
-                    },
-                  }
-            }
-          />
-        )}
-
-        {listState === 'no-matches' && (
-          <StateMessage
-            title={translate('money-no-matches-title', {
-              defaultValue: 'No matches',
-            })}
-            description={translate('money-no-matches-description', {
-              defaultValue: 'Try another search or clear the filters.',
-            })}
-            action={{
-              label: translate('money-clear-filters', {
-                defaultValue: 'Clear filters',
-              }),
-              onClick: () => {
-                clearSearchAndFilters();
-                searchRef.current?.focus();
-              },
-            }}
-          />
         )}
 
         {listState === 'rows' && data && (

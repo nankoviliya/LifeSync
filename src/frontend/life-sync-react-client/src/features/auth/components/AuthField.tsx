@@ -19,7 +19,11 @@ export const AuthField = ({
     </label>
     {children}
     {error && (
-      <span role="alert" className="text-sm text-destructive">
+      <span
+        id={`${htmlFor}-error`}
+        role="alert"
+        className="text-sm text-destructive"
+      >
         {error}
       </span>
     )}

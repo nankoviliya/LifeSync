@@ -38,7 +38,7 @@ export const HomeGreeting = ({ firstName }: HomeGreetingProps) => {
       <p className="text-[15px] font-[450] text-muted-foreground">
         {formattedDate}
       </p>
-      <h1 className="mt-2.5 text-[clamp(34px,3.8vw,52px)] leading-[1.13] font-medium tracking-[-0.055em] text-foreground">
+      <h1 className="mt-2.5 text-[clamp(34px,3.8vw,52px)] leading-[1.13] font-medium tracking-[-0.055em] wrap-anywhere text-foreground">
         {greetingText}
       </h1>
     </div>

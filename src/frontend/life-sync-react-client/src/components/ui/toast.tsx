@@ -41,6 +41,7 @@ export const Toast = ({
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const remainingMs = useRef(visibleMs);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const isPaused = isHovered || isFocused;
 
   useEffect(() => {
@@ -59,7 +60,11 @@ export const Toast = ({
     <div
       onPointerEnter={() => setIsHovered(true)}
       onPointerLeave={() => setIsHovered(false)}
-      onFocus={() => setIsFocused(true)}
+      onFocus={({ currentTarget, relatedTarget }) => {
+        setIsFocused(true);
+        if (!currentTarget.contains(relatedTarget))
+          previousFocusRef.current = relatedTarget as HTMLElement | null;
+      }}
       onBlur={() => setIsFocused(false)}
       className={cn(
         'pointer-events-auto flex max-w-[92vw] items-center rounded-[14px] bg-primary pl-[18px] text-primary-foreground',
@@ -90,7 +95,10 @@ export const Toast = ({
         <button
           type="button"
           aria-label={closeLabel}
-          onClick={onClose}
+          onClick={() => {
+            previousFocusRef.current?.focus({ preventScroll: true });
+            onClose();
+          }}
           className="size-9 shrink-0 cursor-pointer rounded-[var(--radius-control)] pt-1.5 text-xl font-semibold outline-none focus-visible:outline-2 focus-visible:outline-primary-foreground"
         >
           ×
