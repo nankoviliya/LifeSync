@@ -1,7 +1,9 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { createContext, PropsWithChildren, useContext, useMemo } from 'react';
 
 import { endpointsOptions } from '@/config/endpoints/endpointsOptions';
-import { useReadQuery } from '@/hooks/api/useReadQuery';
+import { get } from '@/lib/apiClient';
 import { IUserProfileDataModel } from '@/types/userProfileDataModel';
 
 interface AuthContextType {
@@ -14,23 +16,35 @@ export const AuthContext = createContext<AuthContextType | undefined>(
   undefined,
 );
 
+const accountQueryKey = [endpointsOptions.getUserAccountData.key];
+
+// Only a 401 means signed out. It arrives here after the session renewal failed too.
+const getSignedInUser = async () => {
+  try {
+    return await get<IUserProfileDataModel>(
+      endpointsOptions.getUserAccountData.endpoint,
+    );
+  } catch (error) {
+    if (isAxiosError(error) && error.response?.status === 401) return null;
+    throw error;
+  }
+};
+
 export const AuthProvider = ({ children }: PropsWithChildren) => {
-  const {
-    data: user,
-    isLoading,
-    isSuccess,
-  } = useReadQuery<IUserProfileDataModel>({
-    endpoint: endpointsOptions.getUserAccountData.endpoint,
-    queryKey: [endpointsOptions.getUserAccountData.key],
+  const queryClient = useQueryClient();
+  const { data, isLoading } = useQuery({
+    queryKey: accountQueryKey,
+    queryFn: getSignedInUser,
     staleTime: 86_400_000,
-    retry: false,
+    retry: () => Boolean(queryClient.getQueryData(accountQueryKey)),
+    retryDelay: 5_000,
   });
 
-  const isAuthenticated = isSuccess && user !== null;
+  const user = data ?? null;
 
   const value = useMemo(
-    () => ({ isAuthenticated, isLoading, user: user ?? null }),
-    [isAuthenticated, isLoading, user],
+    () => ({ isAuthenticated: user !== null, isLoading, user }),
+    [isLoading, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

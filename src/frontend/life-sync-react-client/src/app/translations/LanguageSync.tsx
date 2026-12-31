@@ -16,7 +16,7 @@ export const LanguageSync = ({ children }: PropsWithChildren) => {
 
     setReady(false);
 
-    const targetLang = user?.language.code ?? 'en';
+    const targetLang = user?.language.code ?? i18n.language;
 
     if (i18n.language === targetLang) {
       setReady(true);
