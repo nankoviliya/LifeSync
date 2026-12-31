@@ -19,12 +19,4 @@ export const endpointsOptions: IEndpointsOptions = {
     endpoint: endpoints.finances.getUserTransactions,
     key: 'user-transactions',
   },
-  getUserIncomeTransactions: {
-    endpoint: endpoints.finances.getUserIncomeTransactions,
-    key: 'user-income-transactions',
-  },
-  getUserExpenseTransactions: {
-    endpoint: endpoints.finances.getUserExpenseTransactions,
-    key: 'user-expense-transactions',
-  },
 };

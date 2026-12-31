@@ -7,7 +7,7 @@ export interface ApiRequestConfig extends AxiosRequestConfig {
   skipAuthRefresh?: boolean;
 }
 
-export const apiClient = axios.create({
+const apiClient = axios.create({
   baseURL: environment.xApiUrl,
   paramsSerializer: {
     indexes: true,

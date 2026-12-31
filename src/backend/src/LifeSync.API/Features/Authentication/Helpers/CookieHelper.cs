@@ -2,9 +2,6 @@ namespace LifeSync.API.Features.Authentication.Helpers;
 
 public static class CookieHelper
 {
-    public static string? GetAccessTokenFromCookie(HttpRequest request)
-        => GetCookie(request, AccessCookieType.AccessToken);
-
     public static string? GetRefreshTokenFromCookie(HttpRequest request)
         => GetCookie(request, AccessCookieType.RefreshToken);
 

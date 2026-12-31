@@ -24,7 +24,7 @@ const lifeSyncLogoVariants = cva(
   },
 );
 
-export interface LifeSyncLogoProps
+interface LifeSyncLogoProps
   extends React.ComponentProps<'span'>,
     VariantProps<typeof lifeSyncLogoVariants> {}
 
@@ -43,4 +43,4 @@ const LifeSyncLogo = React.forwardRef<HTMLSpanElement, LifeSyncLogoProps>(
 );
 LifeSyncLogo.displayName = 'LifeSyncLogo';
 
-export { LifeSyncLogo, lifeSyncLogoVariants };
+export { LifeSyncLogo };

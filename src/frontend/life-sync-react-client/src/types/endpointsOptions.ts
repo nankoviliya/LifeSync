@@ -5,6 +5,4 @@ export interface IEndpointsOptions {
   getTranslations: IReadQueryBaseOptions;
   getUserAccountData: IReadQueryBaseOptions;
   getUserTransactions: IReadQueryBaseOptions;
-  getUserIncomeTransactions: IReadQueryBaseOptions;
-  getUserExpenseTransactions: IReadQueryBaseOptions;
 }

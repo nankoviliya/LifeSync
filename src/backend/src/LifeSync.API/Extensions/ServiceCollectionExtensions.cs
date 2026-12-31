@@ -32,8 +32,6 @@ public static class ServiceCollectionExtensions
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection LifeSync => services;
-
         public IServiceCollection AddJsonOptions()
         {
             void ConfigureSerializer(JsonSerializerOptions serializerOptions)
