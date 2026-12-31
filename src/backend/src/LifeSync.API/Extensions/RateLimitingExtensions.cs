@@ -10,28 +10,31 @@ public static class RateLimitingExtensions
         services.AddRateLimiter(options =>
         {
             // Policy for public anonymous endpoints (translations, frontend settings, etc.)
-            options.AddFixedWindowLimiter("PublicApi", limiterOptions =>
-            {
-                limiterOptions.PermitLimit = 100;
-                limiterOptions.Window = TimeSpan.FromMinutes(1);
-                limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-                limiterOptions.QueueLimit = 10;
-            });
+            options.AddPolicy("PublicApi", httpContext =>
+                RateLimitPartition.GetFixedWindowLimiter(GetVisitorAddress(httpContext), _ =>
+                    new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 100,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                        QueueLimit = 10
+                    }));
 
             // Strict policy for login
-            options.AddSlidingWindowLimiter("AuthEndpoints", limiterOptions =>
-            {
-                limiterOptions.PermitLimit = 5;
-                limiterOptions.Window = TimeSpan.FromMinutes(5);
-                limiterOptions.SegmentsPerWindow = 5; // 1-minute segments
-                limiterOptions.QueueLimit = 0;
-            });
+            options.AddPolicy("AuthEndpoints", httpContext =>
+                RateLimitPartition.GetSlidingWindowLimiter(GetVisitorAddress(httpContext), _ =>
+                    new SlidingWindowRateLimiterOptions
+                    {
+                        PermitLimit = 5,
+                        Window = TimeSpan.FromMinutes(5),
+                        SegmentsPerWindow = 5, // 1-minute segments
+                        QueueLimit = 0
+                    }));
 
             // Global fallback rate limit
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
                 RateLimitPartition.GetFixedWindowLimiter(
-                    httpContext.User.Identity?.Name ??
-                    httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+                    httpContext.User.Identity?.Name ?? GetVisitorAddress(httpContext),
                     partition => new FixedWindowRateLimiterOptions
                     {
                         AutoReplenishment = true,
@@ -45,4 +48,7 @@ public static class RateLimitingExtensions
 
         return services;
     }
+
+    private static string GetVisitorAddress(HttpContext httpContext) =>
+        httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous";
 }
