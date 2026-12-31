@@ -123,7 +123,7 @@ public class UserTests
     [Fact]
     public void From_WithUserNameTooLong_ShouldThrowArgumentException()
     {
-        var longUserName = new string('a', 51);
+        var longUserName = new string('a', 321);
 
         Action act = () => User.From(
             longUserName.ToRequiredString(),
@@ -135,7 +135,7 @@ public class UserTests
             _testLanguageId.ToRequiredStruct());
 
         act.Should().Throw<ArgumentException>()
-            .WithMessage("Username cannot exceed 50 characters.*");
+            .WithMessage("Username cannot exceed 320 characters.*");
     }
 
     [Theory]

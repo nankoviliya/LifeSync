@@ -60,7 +60,11 @@ public static class ServiceCollectionExtensions
 
         public IServiceCollection AddIdentityServices()
         {
-            services.AddIdentity<User, IdentityRole>()
+            services.AddIdentity<User, IdentityRole>(options =>
+                {
+                    // The username is the email, which User checks itself.
+                    options.User.AllowedUserNameCharacters = string.Empty;
+                })
                 .AddEntityFrameworkStores<ApplicationDbContext>()
                 .AddDefaultTokenProviders();
 

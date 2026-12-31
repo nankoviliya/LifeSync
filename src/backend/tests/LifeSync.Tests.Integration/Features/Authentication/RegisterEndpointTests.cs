@@ -56,6 +56,22 @@ public class RegisterEndpointTests : IntegrationTestsBase
     }
 
     [Fact]
+    public async Task Register_CreatesUser_WhenEmailIsAsLongAsItsColumn()
+    {
+        RegisterRequest request = new()
+        {
+            Email = "o'brien@example.com".PadLeft(320, 'a'),
+            Password = "Test!Pa$$Wor1d"
+        };
+
+        HttpResponseMessage response = await HttpClient.PostAsJsonAsync("/api/auth/register", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        User user = await DbContext.Users.AsNoTracking().SingleAsync(x => x.Email == request.Email);
+        user.UserName.Should().Be(request.Email);
+    }
+
+    [Fact]
     public async Task Register_ReturnsBadRequest_WhenUserWithSameEmailAlreadyExists()
     {
         RegisterRequest request = new()
