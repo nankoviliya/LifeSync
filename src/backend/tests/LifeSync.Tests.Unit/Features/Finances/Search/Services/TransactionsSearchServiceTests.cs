@@ -419,6 +419,73 @@ public class TransactionsSearchServiceTests
     }
 
     [Fact]
+    public async Task SearchTransactionsAsync_ShouldReturnLastAddedFirst_WhenDatesAreEqual()
+    {
+        DateOnly date = new(2024, 10, 1);
+
+        foreach (string description in new[] { "First", "Second", "Third", "Fourth" })
+        {
+            await using ApplicationDbContext context = CreateContext();
+            context.Add(description is "First" or "Third"
+                ? CreateExpense(description, date)
+                : CreateIncome(description, date));
+            await context.SaveChangesAsync();
+        }
+
+        List<FinancialTransactionDto> transactions = await GetAllTransactionsAsync();
+
+        transactions.Select(t => t.Description).Should().Equal("Fourth", "Third", "Second", "First");
+    }
+
+    [Fact]
+    public async Task SearchTransactionsAsync_ShouldOrderById_WhenTransactionsWereAddedTogether()
+    {
+        DateOnly date = new(2024, 10, 1);
+
+        await using ApplicationDbContext context = CreateContext();
+        context.AddRange(Enumerable.Range(0, 10).Select(i => CreateExpense($"Expense {i}", date)));
+        context.AddRange(Enumerable.Range(0, 10).Select(i => CreateIncome($"Income {i}", date)));
+        await context.SaveChangesAsync();
+
+        List<FinancialTransactionDto> transactions = await GetAllTransactionsAsync();
+
+        transactions.Select(t => t.Id).Should().BeInDescendingOrder(StringComparer.Ordinal);
+    }
+
+    private async Task<List<FinancialTransactionDto>> GetAllTransactionsAsync()
+    {
+        SearchTransactionsRequest request = new()
+        {
+            Filters = new SearchTransactionsFilters
+            {
+                TransactionTypes = [TransactionType.Expense, TransactionType.Income]
+            }
+        };
+
+        TransactionsSearchService sut = new(CreateContext(), _logger);
+
+        DataResult<SearchTransactionsResponse> result =
+            await sut.SearchTransactionsAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
+
+        return result.Data!.Transactions;
+    }
+
+    private ExpenseTransaction CreateExpense(string description, DateOnly date) =>
+        ExpenseTransaction.From(
+            new Money(10, "BGN").ToRequiredReference(),
+            date.ToRequiredStruct(),
+            description.ToRequiredString(),
+            ExpenseType.Needs,
+            _testUserId.ToRequiredString());
+
+    private IncomeTransaction CreateIncome(string description, DateOnly date) =>
+        IncomeTransaction.From(
+            new Money(10, "BGN").ToRequiredReference(),
+            date.ToRequiredStruct(),
+            description.ToRequiredString(),
+            _testUserId.ToRequiredString());
+
+    [Fact]
     public async Task SearchTransactionsAsync_ShouldReturnEmptyList_WhenNoTransactionsMatchFilters()
     {
         await SeedTestDataAsync();

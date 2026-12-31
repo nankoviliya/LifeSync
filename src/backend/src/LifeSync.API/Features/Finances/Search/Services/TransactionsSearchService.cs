@@ -62,7 +62,11 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
             response.IncomeSummary = CalculateIncomeSummary(userIncomeTransactions);
         }
 
-        response.Transactions = response.Transactions.OrderByDescending(x => x.Date).ToList();
+        response.Transactions = response.Transactions
+            .OrderByDescending(x => x.Date)
+            .ThenByDescending(x => x.CreatedAt)
+            .ThenByDescending(x => x.Id)
+            .ToList();
         response.TransactionsCount = response.Transactions.Count;
 
         return Success(response);
@@ -134,7 +138,7 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
             query = query.Where(x => filters.ExpenseTypes.Contains(x.ExpenseType));
         }
 
-        query = query.AsNoTracking().OrderByDescending(x => x.Date);
+        query = query.AsNoTracking();
 
         return query;
     }
@@ -162,7 +166,7 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
             query = query.Where(x => x.Date <= request.EndDate.Value);
         }
 
-        query = query.AsNoTracking().OrderByDescending(x => x.Date);
+        query = query.AsNoTracking();
 
         return query;
     }
@@ -174,6 +178,7 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
             Amount = x.Amount.Amount,
             Currency = x.Amount.CurrencyCode,
             Date = x.Date,
+            CreatedAt = x.CreatedAt,
             Description = x.Description,
             ExpenseType = x.ExpenseType,
             TransactionType = TransactionType.Expense
@@ -186,6 +191,7 @@ public class TransactionsSearchService : BaseService, ITransactionsSearchService
             Amount = x.Amount.Amount,
             Currency = x.Amount.CurrencyCode,
             Date = x.Date,
+            CreatedAt = x.CreatedAt,
             Description = x.Description,
             TransactionType = TransactionType.Income
         };

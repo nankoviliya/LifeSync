@@ -288,6 +288,38 @@ public class UpdateAccountServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ModifyUserAccountDataAsync_ShouldKeepOtherFields_WhenTheyChangeAfterTheUserIsRead()
+    {
+        await using ApplicationDbContext readBefore = CreateContext();
+        await readBefore.Users.SingleAsync(u => u.Id == _testUserId);
+
+        await using (ApplicationDbContext other = CreateContext())
+        {
+            await other.Users.ExecuteUpdateAsync(user => user
+                .SetProperty(u => u.CurrencyPreference, "EUR")
+                .SetProperty(u => u.HasCompletedWelcome, false));
+        }
+
+        UpdateAccountRequest request = new()
+        {
+            FirstName = "Jane",
+            LastName = "Doe",
+            LanguageId = _testLanguageId.ToString()
+        };
+
+        UpdateAccountService sut = new(readBefore, _logger);
+
+        await sut.ModifyUserAccountDataAsync(_testUserId.ToRequiredString(), request, CancellationToken.None);
+
+        await using ApplicationDbContext verifyContext = CreateContext();
+        User updatedUser = await verifyContext.Users.SingleAsync(u => u.Id == _testUserId);
+
+        updatedUser.FirstName.Should().Be("Jane");
+        updatedUser.CurrencyPreference.Should().Be("EUR");
+        updatedUser.HasCompletedWelcome.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task ModifyUserAccountDataAsync_ShouldLogError_WhenExceptionOccurs()
     {
         UpdateAccountRequest request = new()
