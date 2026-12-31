@@ -6,7 +6,6 @@ using LifeSync.API.Shared.Services;
 using LifeSync.Common.Required;
 using LifeSync.Common.Results;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using System.Data;
 
 namespace LifeSync.API.Features.AccountExport;
@@ -47,51 +46,49 @@ public class AccountExportService : BaseService, IAccountExportService
             return Failure<ExportAccountResponse>(AccountExportResultMessages.ExportAccountDataFileFormatInvalid);
         }
 
-        await using IDbContextTransaction tx =
-            await _databaseContext.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken);
-
-        ExportAccountData? accountData = await _databaseContext.Users
-            .AsNoTracking()
-            .AsSplitQuery()
-            .Where(u => u.Id == userId)
-            .Select(u => new ExportAccountData
-            {
-                ProfileData = new ExportAccountProfile
+        ExportAccountData? accountData = await _databaseContext.ExecuteInTransactionAsync(
+            IsolationLevel.RepeatableRead, () => _databaseContext.Users
+                .AsNoTracking()
+                .AsSplitQuery()
+                .Where(u => u.Id == userId)
+                .Select(u => new ExportAccountData
                 {
-                    UserId = u.Id,
-                    UserName = u.UserName,
-                    Email = u.Email,
-                    FirstName = u.FirstName,
-                    LastName = u.LastName,
-                    BalanceAmount = u.Balance.Amount,
-                    BalanceCurrency = u.Balance.CurrencyCode,
-                    LanguageCode = u.Language.Code
-                },
-                IncomeTransactions = u.IncomeTransactions
-                    .Select(it => new ExportAccountIncomeTransaction
+                    ProfileData = new ExportAccountProfile
                     {
-                        Id = it.Id,
-                        Amount = it.Amount.Amount,
-                        Currency = it.Amount.CurrencyCode,
-                        Description = it.Description,
-                        Date = it.Date
-                    })
-                    .OrderBy(it => it.Date)
-                    .ToList(),
-                ExpenseTransactions = u.ExpenseTransactions
-                    .Select(et => new ExportAccountExpenseTransaction
-                    {
-                        Id = et.Id,
-                        Amount = et.Amount.Amount,
-                        Currency = et.Amount.CurrencyCode,
-                        Description = et.Description,
-                        ExpenseType = et.ExpenseType,
-                        Date = et.Date
-                    })
-                    .OrderBy(et => et.Date)
-                    .ToList()
-            })
-            .FirstOrDefaultAsync(cancellationToken);
+                        UserId = u.Id,
+                        UserName = u.UserName,
+                        Email = u.Email,
+                        FirstName = u.FirstName,
+                        LastName = u.LastName,
+                        BalanceAmount = u.Balance.Amount,
+                        BalanceCurrency = u.Balance.CurrencyCode,
+                        LanguageCode = u.Language.Code
+                    },
+                    IncomeTransactions = u.IncomeTransactions
+                        .Select(it => new ExportAccountIncomeTransaction
+                        {
+                            Id = it.Id,
+                            Amount = it.Amount.Amount,
+                            Currency = it.Amount.CurrencyCode,
+                            Description = it.Description,
+                            Date = it.Date
+                        })
+                        .OrderBy(it => it.Date)
+                        .ToList(),
+                    ExpenseTransactions = u.ExpenseTransactions
+                        .Select(et => new ExportAccountExpenseTransaction
+                        {
+                            Id = et.Id,
+                            Amount = et.Amount.Amount,
+                            Currency = et.Amount.CurrencyCode,
+                            Description = et.Description,
+                            ExpenseType = et.ExpenseType,
+                            Date = et.Date
+                        })
+                        .OrderBy(et => et.Date)
+                        .ToList()
+                })
+                .FirstOrDefaultAsync(cancellationToken), cancellationToken);
 
         if (accountData is null)
         {

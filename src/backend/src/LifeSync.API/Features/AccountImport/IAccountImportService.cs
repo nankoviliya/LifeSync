@@ -12,7 +12,6 @@ using LifeSync.API.Shared.Services;
 using LifeSync.Common.Required;
 using LifeSync.Common.Results;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using System.Data;
 
 namespace LifeSync.API.Features.AccountImport;
@@ -57,7 +56,7 @@ public class AccountImportService : BaseService, IAccountImportService
     public Task<DataResult<ImportResult>> ConfirmAsync(
         RequiredString userId,
         AccountImportRequest request,
-        CancellationToken ct) => ProcessFileAsync(userId, request, CompareAndSaveAsync, ct);
+        CancellationToken ct) => ProcessFileAsync(userId, request, CompareAndSaveInTransactionAsync, ct);
 
     private async Task<DataResult<ImportResult>> ProcessFileAsync(
         RequiredString userId,
@@ -103,14 +102,18 @@ public class AccountImportService : BaseService, IAccountImportService
         }
     }
 
+    private Task<DataResult<ImportResult>> CompareAndSaveInTransactionAsync(
+        RequiredString userId,
+        ImportAccountData data,
+        CancellationToken ct) =>
+        _databaseContext.ExecuteInTransactionAsync(
+            IsolationLevel.Serializable, () => CompareAndSaveAsync(userId, data, ct), ct);
+
     private async Task<DataResult<ImportResult>> CompareAndSaveAsync(
         RequiredString userId,
         ImportAccountData data,
         CancellationToken ct)
     {
-        await using IDbContextTransaction tx =
-            await _databaseContext.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-
         DataResult<ImportResult> result = await CompareAsync(userId, data, ct);
         if (!result.IsSuccess || result.Data.NewTransactions.Count == 0)
         {
@@ -126,7 +129,6 @@ public class AccountImportService : BaseService, IAccountImportService
         AddTransactions(result.Data.NewTransactions, userId);
 
         await _databaseContext.SaveChangesAsync(ct);
-        await tx.CommitAsync(ct);
 
         return result;
     }

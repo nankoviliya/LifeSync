@@ -35,7 +35,9 @@ builder.Services.AddJwtAuthentication();
 builder.Services.AddAuthorization();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("LifeSync")));
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("LifeSync"),
+        npgsql => npgsql.EnableRetryOnFailure(10, TimeSpan.FromMilliseconds(100), null)));
 
 builder.Services.AddHealthChecks().AddDbContextCheck<ApplicationDbContext>();
 
